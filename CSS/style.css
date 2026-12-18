@@ -1,0 +1,327 @@
+
+/* =========================================
+   MLB SALARY LAB
+   Website Main Stylesheet
+   Theme: Dark Navy + Baseball Red
+========================================= */
+
+
+/* 1. 全域設定 */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, "Microsoft JhengHei", sans-serif;
+    background-color: #0b1424;
+    color: #f8fafc;
+    line-height: 1.8;
+}
+
+
+/* 2. 網站導覽列 */
+
+.navbar {
+    background-color: #101e33;
+    padding: 15px 3%;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.logo {
+    color: #ef3b4a;
+    font-size: 27px;
+    font-weight: bold;
+    text-decoration: none;
+    letter-spacing: 1px;
+}
+
+.navbar nav {
+    display: flex;
+    gap: 28px;
+}
+
+.navbar nav a {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: bold;
+    transition: color 0.3s ease;
+}
+
+.navbar nav a:hover {
+    color: #ef3b4a;
+}
+
+
+/* 3. 首頁主視覺 */
+
+.hero {
+    min-height: 600px;
+    padding: 120px 20px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+}
+
+.hero h1 {
+    font-size: clamp(36px, 5vw, 58px);
+    margin: 12px 0;
+    font-weight: bold;
+}
+
+.hero h2 {
+    font-size: 19px;
+    color: #b9cce2;
+    font-weight: normal;
+}
+
+.hero p {
+    margin: 15px 0;
+    color: #cbd5e1;
+}
+
+.eyebrow,
+.section-label {
+    color: #ef3b4a;
+    letter-spacing: 2px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+
+/* 4. 開始探索按鈕 */
+
+.main-button {
+    display: inline-block;
+
+    margin-top: 28px;
+    padding: 12px 30px;
+
+    background-color: #ef3b4a;
+    color: #ffffff;
+
+    border-radius: 6px;
+    text-decoration: none;
+
+    transition: background-color 0.3s ease,
+                transform 0.3s ease;
+}
+
+.main-button:hover {
+    background-color: #c92b39;
+    transform: translateY(-3px);
+}
+
+
+/* 5. 各個內容區塊 */
+
+.section {
+    padding: 90px 10%;
+    scroll-margin-top: 85px;
+}
+
+.section h2 {
+    font-size: 34px;
+    margin: 8px 0;
+    font-weight: bold;
+}
+
+.section-intro {
+    color: #9fb2ca;
+    margin-bottom: 28px;
+    font-size: 16px;
+}
+
+.dark-section {
+    background-color: #101e33;
+}
+
+
+/* 6. 內容卡片 */
+
+.content-card {
+    background-color: #17263d;
+    border: 1px solid #293c56;
+
+    border-radius: 10px;
+    padding: 25px;
+    margin: 18px 0;
+
+    transition: border-color 0.3s ease,
+                transform 0.3s ease;
+}
+
+.content-card:hover {
+    border-color: #ef3b4a;
+    transform: translateY(-2px);
+}
+
+.content-card h3 {
+    color: #f04a57;
+    margin: 8px 0;
+    font-size: 20px;
+}
+
+.content-card p {
+    margin: 7px 0;
+    color: #d6e0ed;
+}
+
+
+/* 7. 尚未完成內容的提示框 */
+
+.placeholder {
+    margin-top: 16px;
+    padding: 25px;
+
+    border: 1px dashed #63758d;
+    border-radius: 8px;
+
+    text-align: center;
+    color: #9fb2ca;
+
+    background-color: #101e33;
+}
+
+
+/* 8. 成果卡片排列 */
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+
+/* 9. 合作歷程時間軸 */
+
+.timeline {
+    border-left: 3px solid #ef3b4a;
+    padding-left: 20px;
+}
+
+.timeline .content-card {
+    position: relative;
+}
+
+.note {
+    color: #9fb2ca;
+    margin-top: 15px;
+}
+
+
+/* 10. 網站頁尾 */
+
+footer {
+    background-color: #101e33;
+    text-align: center;
+    padding: 40px 20px;
+    color: #9fb2ca;
+}
+
+footer h2 {
+    color: #ef3b4a;
+    margin-bottom: 8px;
+}
+
+
+/* 11. 超連結與選取效果 */
+
+a {
+    transition: color 0.3s ease;
+}
+
+::selection {
+    background-color: #ef3b4a;
+    color: #ffffff;
+}
+
+
+/* 12. 手機與平板版排版 */
+
+@media (max-width: 768px) {
+
+    .navbar {
+        flex-direction: column;
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .navbar nav {
+        gap: 14px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .logo {
+        font-size: 23px;
+    }
+
+    .section {
+        padding: 65px 6%;
+    }
+
+    .section h2 {
+        font-size: 28px;
+    }
+
+    .card-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        min-height: 500px;
+        padding: 80px 20px;
+    }
+
+    .hero h1 {
+        font-size: 36px;
+    }
+
+    .hero h2 {
+        font-size: 16px;
+    }
+}
+
+
+/* 13. 小型手機版排版 */
+
+@media (max-width: 480px) {
+
+    .navbar nav {
+        gap: 10px;
+    }
+
+    .navbar nav a {
+        font-size: 14px;
+    }
+
+    .hero h1 {
+        font-size: 30px;
+    }
+
+    .section {
+        padding: 50px 5%;
+    }
+
+    .content-card {
+        padding: 18px;
+    }
+}
