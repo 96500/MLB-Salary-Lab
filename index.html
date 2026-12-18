@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MLB Salary Lab</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #0b1424;
+            color: white;
+        }
+
+        header {
+            background-color: #101e33;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            color: #e63946;
+            margin: 0;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+        }
+
+        nav a:hover {
+            color: #e63946;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 100px 20px;
+        }
+
+        .hero h2 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            color: #b8c4d6;
+            font-size: 18px;
+        }
+
+        .hero button {
+            background-color: #e63946;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+
+        .hero button:hover {
+            background-color: #b92532;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #8996a8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>MLB SALARY LAB</h1>
+
+        <nav>
+            <a href="index.html">首頁</a>
+            <a href="analytics.html">薪資分析</a>
+            <a href="players.html">球員資料</a>
+            <a href="predictor.html">薪資預測</a>
+            <a href="methodology.html">研究方法</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h2>MLB Salary Analysis</h2>
+
+        <p>
+            Exploring the Relationship Between
+            Player Performance and Salary
+        </p>
+
+        <p>透過數據分析，探索美國職棒球員薪資的影響因素。</p>
+
+        <button onclick="showMessage()">開始探索</button>
+    </section>
+
+    <footer>
+        MLB Salary Lab © 2026
+    </footer>
+
+    <script>
+        function showMessage() {
+            alert("Welcome to MLB Salary Lab!");
+        }
+    </script>
+
+</body>
+</html>
