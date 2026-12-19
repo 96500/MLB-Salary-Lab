@@ -75,6 +75,41 @@
 		.figure img { width: 100%; border-radius: 6px; background: white; }
 		.placeholder { color: #8996a8; text-align: center; padding: 80px 20px; }
 
+		/* ---- 補充資料（R 程式碼）---- */
+		.supplement {
+			background-color: #101e33;
+			border-radius: 8px;
+			padding: 30px;
+			margin-top: 35px;
+			border-left: 6px solid #2a6f97;
+		}
+		.supplement h3 { margin-top: 0; font-size: 24px; }
+		.downloads { display: flex; flex-wrap: wrap; gap: 12px; margin: 15px 0; }
+		.btn {
+			display: inline-block;
+			background-color: #2a6f97;
+			color: white;
+			text-decoration: none;
+			padding: 10px 18px;
+			border-radius: 5px;
+			font-size: 15px;
+		}
+		.btn:hover { background-color: #1f5574; }
+		details { margin-top: 15px; }
+		summary { cursor: pointer; color: #b8c4d6; }
+		summary:hover { color: white; }
+		pre {
+			background-color: #0b1424;
+			border: 1px solid #24344d;
+			border-radius: 6px;
+			padding: 16px;
+			overflow-x: auto;
+			max-height: 600px;
+			font-size: 13px;
+			line-height: 1.5;
+		}
+		pre code { font-family: Consolas, "Courier New", monospace; color: #e0e6ef; }
+
 		footer { text-align: center; padding: 25px; color: #8996a8; }
 		@media (max-width: 720px) {
 			header { padding: 20px; flex-direction: column; gap: 18px; }
@@ -94,52 +129,56 @@
 	<main>
 		<h2>研究方法</h2>
 		<p class="intro">
-			本研究比較兩種分析方法。方法一是初步嘗試，因預測力不足而未採用；
-			方法二是改良後的最終方法。以下依序說明兩者的做法、結果與取捨。
+			本研究比較兩種分析方法。方法一為<span style="color: #e63946;">初始想法</span>，但因預測力不足最終未採用；
+			方法二是改良後的最終方法。以下說明兩者做法。
 		</p>
 
 		<!-- ===== 方法一：未採用 ===== -->
 		<section class="method rejected">
-			<h3>方法一：四種迴歸模型比較 <span class="tag grey">未採用</span></h3>
+			<h3>方法一：預測薪資之四種回歸模型 <span class="tag grey">未採用</span></h3>
 
-			<h4>資料</h4>
+			<h4>資料處理與來源</h4>
 			<p>
-				只使用 2026 年資料，共 14 位 MLB 球員。應變數為薪資取對數 log(salary)，
+				使用 2026 年資料手動查詢之 14 位 MLB 球員。應變數為薪資log，
 				解釋變數包含年資、每年出賽數、打擊率、每年全壘打、每年打點等，
 				並由原始數據自行計算每年平均與長打率。
 			</p>
 
 			<h4>做法</h4>
-			<p>比較四個模型，並以「全部猜平均」的常數模型（Null）作為最低標準：</p>
-			<ol>
-				<li><b>簡單回歸（OLS）</b>：log(salary) ~ years + gamesyr + bavg + hrunsyr + rbisyr</li>
+			<p>比較四個模型，並以常數模型作為最低標準：</p>
+			<ol start="0">
+				<li><b>常數模型</b>：統一使用平均數猜測球員薪資</li>
+				<li><b>簡單回歸</b>：由大聯盟年資、平均每年出賽數、生涯打擊率、平均每年全壘打數、平均每年打點來解釋薪資</li>
 				<li><b>Lasso</b>：放入 22 個候選變數，讓模型自動挑選</li>
-				<li><b>穩健回歸（MM 估計）</b>：降低離群球員對係數的影響</li>
+				<li><b>穩健回歸</b>：降低離群球員對係數的影響</li>
 				<li><b>KNN 回歸</b>：找最相似的 k 位球員，取其薪資平均</li>
 			</ol>
 			<p>
-				評估方式為留一交叉驗證（LOOCV）：每次拿掉一位球員，用其餘 13 位訓練模型後預測他。
-				Lasso 的 λ 與 KNN 的 k 都在訓練資料內部再做一次 LOOCV 挑選（巢狀交叉驗證），避免偷看答案。
+				評估方式為留一交叉驗證：每次拿掉一位球員，用其餘 13 位訓練模型後預測他。
+				Lasso 的 λ 與 KNN 的 k 都在訓練資料內部再做一次交叉驗證。
 			</p>
 
 			<h4>結果（越小越好）</h4>
 			<table>
 				<tr><th>模型</th><th>RMSE（log）</th><th>平均絕對誤差（萬美元）</th><th>中位數誤差（萬美元）</th></tr>
-				<tr class="baseline"><td>Null（全部猜平均）</td><td>0.502</td><td>402.3</td><td>317.0</td></tr>
-				<tr class="best"><td>OLS</td><td>0.486</td><td>369.8</td><td>311.5</td></tr>
+				<tr class="baseline"><td>常數模型</td><td>0.502</td><td>402.3</td><td>317.0</td></tr>
+				<tr class="best"><td>簡單回歸</td><td>0.486</td><td>369.8</td><td>311.5</td></tr>
 				<tr><td>Lasso</td><td>0.502</td><td>402.3</td><td>317.0</td></tr>
 				<tr><td>穩健回歸</td><td>0.491</td><td>369.2</td><td>309.1</td></tr>
 				<tr><td>KNN（k = 4）</td><td>0.548</td><td>463.4</td><td>351.3</td></tr>
 			</table>
 			<p class="note">黃色為 RMSE 最低的模型；灰色為對照用的常數模型。</p>
-			
+						<div class="figure">
+				<img src="compare_4models.png" alt="四模型實際薪資與 LOOCV 預測薪資比較圖">
+				<p class="note">虛線代表完美預測；點離虛線越遠，誤差越大。</p>
+			</div>
 
 			<h4>為什麼不採用</h4>
 			<ul>
-				<li><b>預測力幾乎等於亂猜平均</b>：表現最好的 OLS，RMSE 只比常數模型低約 3%，平均仍差將近 370 萬美元。</li>
+				<li><b>預測力幾乎等於平均</b>：表現最好的簡單回歸，RMSE 只比常數模型低約 3%，平均仍差將近 370 萬美元。</li>
 				<li><b>Lasso 把所有變數都刪掉了</b>：交叉驗證認為沒有任何變數值得保留，結果和常數模型完全相同。</li>
-				<li><b>KNN 比亂猜還差</b>：14 位球員太少，「最相似的球員」其實並不相似。</li>
-				<li><b>係數不可信</b>：OLS 中只有年資顯著，而且方向為負（年資越高薪水越低），與常理不符；其餘變數都不顯著。</li>
+				<li><b>KNN 比亂猜還差</b>：14 位球員太少，最相似的球員其實並不相似。</li>
+				<li><b>係數不可信</b>：簡單回歸中只有年資顯著，而且方向為負（年資越高薪水越低），與常理不符；其餘變數都不顯著。</li>
 				<li><b>根本原因是樣本太小</b>：14 筆資料要估計 5 個以上的參數，模型很容易只是在配合雜訊。</li>
 			</ul>
 		</section>
@@ -151,6 +190,249 @@
 			<p>（說明改良後的方法，以及它如何解決方法一的問題。）</p>
 			<h4>結果</h4>
 			<p>（放入與方法一相同指標的比較，方便對照。）</p>
+		</section>
+
+		<!-- ===== 補充資料：R 程式碼 ===== -->
+		<section class="supplement">
+			<h3>補充資料：R 程式碼與資料</h3>
+			<p>
+				方法一的所有分析都以 R 語言完成，使用套件 glmnet（Lasso）、robustbase（穩健回歸）、
+				ggplot2、ggrepel 與 patchwork（繪圖）。下載下面兩個檔案放在同一個資料夾，
+				在 RStudio 將工作目錄設為該資料夾後執行，即可重現本頁所有結果與比較圖。
+			</p>
+			<div class="downloads">
+				<a class="btn" href="salary_4models.R" download>下載 R 程式（salary_4models.R）</a>
+				<a class="btn" href="players_2026.csv" download>下載資料（players_2026.csv）</a>
+			</div>
+			<p class="note">
+				需要先安裝套件：install.packages(c("glmnet", "robustbase", "ggplot2", "ggrepel", "patchwork"))
+			</p>
+			<details>
+				<summary>點我展開完整 R 程式碼</summary>
+				<pre><code># ============================================================
+# 2026 球員薪資預測：四模型比較
+#   1. 簡單回歸（OLS，基準）
+#   2. Lasso（glmnet）
+#   3. 穩健回歸（MM 估計，robustbase::lmrob）
+#   4. KNN 回歸（可比較球員法）
+# 資料：players_2026.csv（14 位球員，只用 2026 年資料）
+# 評估：留一交叉驗證（LOOCV）；Lasso 的 lambda 與 KNN 的 k
+#       都在每一折的訓練資料內部再用 LOOCV 挑選（巢狀 CV），避免偷看答案
+# 需要套件：install.packages(c(&quot;glmnet&quot;, &quot;robustbase&quot;, &quot;ggplot2&quot;, &quot;ggrepel&quot;, &quot;patchwork&quot;))
+# ============================================================
+
+library(glmnet)
+library(robustbase)
+set.seed(2026)
+
+# ---- 0. 讀資料與衍生變數 ----
+dat &lt;- read.csv(&quot;players_2026.csv&quot;, stringsAsFactors = FALSE)
+dat &lt;- within(dat, {
+  lsalary      &lt;- log(salary)
+  lteamsal     &lt;- log(teamsal)
+  gamesyr      &lt;- games / years
+  atbatsyr     &lt;- atbats / years
+  runsyr       &lt;- runs / years
+  hrunsyr      &lt;- hruns / years
+  rbisyr       &lt;- rbis / years
+  sbyr         &lt;- sb / years
+  bbyr         &lt;- bb / years
+  soyr         &lt;- so / years
+  allstar_rate &lt;- allstar / years
+  slugavg      &lt;- (hits + doubles + 2 * triples + 3 * hruns) / atbats
+})
+n &lt;- nrow(dat)
+
+# 簡單回歸與穩健回歸用同一組變數（經典 MLB 薪資模型）
+f_lin &lt;- lsalary ~ years + gamesyr + bavg + hrunsyr + rbisyr
+
+# Lasso：所有候選變數都放進去，讓模型自己挑
+x_lasso &lt;- c(&quot;years&quot;, &quot;gamesyr&quot;, &quot;atbatsyr&quot;, &quot;runsyr&quot;, &quot;hrunsyr&quot;, &quot;rbisyr&quot;,
+             &quot;sbyr&quot;, &quot;bbyr&quot;, &quot;soyr&quot;, &quot;bavg&quot;, &quot;slugavg&quot;, &quot;fldperc&quot;,
+             &quot;allstar_rate&quot;, &quot;lteamsal&quot;, &quot;frstbase&quot;, &quot;scndbase&quot;, &quot;shrtstop&quot;,
+             &quot;thrdbase&quot;, &quot;outfield&quot;, &quot;catcher&quot;, &quot;hispan&quot;, &quot;black&quot;)
+
+# KNN：用來衡量「球員像不像」的變數（不宜太多，否則距離失真）
+x_knn &lt;- c(&quot;years&quot;, &quot;bavg&quot;, &quot;slugavg&quot;, &quot;hrunsyr&quot;, &quot;rbisyr&quot;, &quot;sbyr&quot;)
+
+# ---- 1. 各模型的「訓練 + 預測」函數 ----
+fit_ols &lt;- function(tr, te) predict(lm(f_lin, data = tr), newdata = te)
+
+fit_robust &lt;- function(tr, te) {
+  m &lt;- tryCatch(lmrob(f_lin, data = tr, setting = &quot;KS2014&quot;),
+                error = function(e) MASS::rlm(f_lin, data = tr, maxit = 100))
+  predict(m, newdata = te)
+}
+
+fit_lasso &lt;- function(tr, te, s = &quot;lambda.1se&quot;) {
+  X  &lt;- as.matrix(tr[, x_lasso]); y &lt;- tr$lsalary
+  cv &lt;- cv.glmnet(X, y, alpha = 1, nfolds = nrow(tr), grouped = FALSE)
+  as.numeric(predict(cv, newx = as.matrix(te[, x_lasso, drop = FALSE]), s = s))
+}
+
+# KNN：先用訓練資料的平均與標準差標準化，再取最近 k 人的 log 薪資平均
+knn_pred &lt;- function(tr, te, k) {
+  mu &lt;- colMeans(tr[, x_knn]); sdv &lt;- apply(tr[, x_knn], 2, sd)
+  A  &lt;- scale(tr[, x_knn], mu, sdv)
+  B  &lt;- scale(te[, x_knn, drop = FALSE], mu, sdv)
+  apply(B, 1, function(b) {
+    d &lt;- sqrt(colSums((t(A) - b)^2))
+    mean(tr$lsalary[order(d)[1:k]])
+  })
+}
+choose_k &lt;- function(tr, ks = 1:6) {     # 在訓練資料內用 LOOCV 挑 k
+  err &lt;- sapply(ks, function(k) {
+    p &lt;- sapply(seq_len(nrow(tr)), function(i) knn_pred(tr[-i, ], tr[i, ], k))
+    mean((tr$lsalary - p)^2)
+  })
+  ks[which.min(err)]
+}
+fit_knn &lt;- function(tr, te) knn_pred(tr, te, choose_k(tr))
+
+# ---- 2. 外層 LOOCV ----
+models &lt;- list(OLS = fit_ols, Lasso = fit_lasso, Robust = fit_robust, KNN = fit_knn)
+cv_pred &lt;- sapply(models, function(fun) {
+  sapply(seq_len(n), function(i) fun(dat[-i, ], dat[i, , drop = FALSE]))
+})
+cv_pred &lt;- cbind(Null = sapply(seq_len(n), function(i) mean(dat$lsalary[-i])),
+                 cv_pred)       # 常數模型（全部猜平均）當最低標準
+
+score &lt;- t(apply(cv_pred, 2, function(p) c(
+  RMSE_log       = sqrt(mean((dat$lsalary - p)^2)),
+  MAE_萬美元     = mean(abs(dat$salary - exp(p))) / 1e4,
+  中位數誤差_萬  = median(abs(dat$salary - exp(p))) / 1e4)))
+cat(&quot;=== LOOCV 模型比較（越小越好；Null = 全部猜平均）===\n&quot;)
+print(round(score, 3))
+
+# ---- 3. 用全部 14 筆資料配適，看各模型的解讀 ----
+cat(&quot;\n=== 1. 簡單回歸 OLS ===\n&quot;)
+ols &lt;- lm(f_lin, data = dat)
+print(round(summary(ols)$coefficients, 4))
+
+cat(&quot;\n=== 2. Lasso ===\n&quot;)
+X &lt;- as.matrix(dat[, x_lasso])
+cv_las &lt;- cv.glmnet(X, dat$lsalary, alpha = 1, nfolds = n, grouped = FALSE)
+for (s in c(&quot;lambda.min&quot;, &quot;lambda.1se&quot;)) {
+  b &lt;- coef(cv_las, s = s)
+  b &lt;- b[b[, 1] != 0, , drop = FALSE]
+  cat(sprintf(&quot;\n%s = %.4f，留下的變數：\n&quot;, s, cv_las[[s]]))
+  print(round(b, 4))
+}
+
+cat(&quot;\n=== 3. 穩健回歸（MM 估計）===\n&quot;)
+rob &lt;- tryCatch(lmrob(f_lin, data = dat, setting = &quot;KS2014&quot;),
+                error = function(e) MASS::rlm(f_lin, data = dat, maxit = 100))
+cat(&quot;使用方法：&quot;, class(rob)[1], &quot;\n&quot;)
+print(round(cbind(OLS = coef(ols), Robust = coef(rob)), 4))
+w &lt;- if (inherits(rob, &quot;lmrob&quot;)) weights(rob, type = &quot;robustness&quot;) else rob$w
+cat(&quot;\n各球員的穩健權重（越接近 0 = 越被視為離群）：\n&quot;)
+print(data.frame(name = dat$name, weight = round(w, 3))[order(w), ],
+      row.names = FALSE)
+
+cat(&quot;\n=== 4. KNN 可比較球員 ===\n&quot;)
+k_best &lt;- choose_k(dat)
+cat(&quot;LOOCV 選出的 k =&quot;, k_best, &quot;\n&quot;)
+Z &lt;- scale(dat[, x_knn])
+D &lt;- as.matrix(dist(Z)); diag(D) &lt;- Inf
+comps &lt;- t(apply(D, 1, function(r) dat$name[order(r)[1:k_best]]))
+print(data.frame(name = dat$name, 最像的球員 = apply(comps, 1, paste, collapse = &quot;、&quot;)),
+      row.names = FALSE)
+
+# ---- 4. LOOCV 預測明細 ----
+tab &lt;- data.frame(name = dat$name, actual = dat$salary,
+                  round(exp(cv_pred[, c(&quot;OLS&quot;, &quot;Lasso&quot;, &quot;Robust&quot;, &quot;KNN&quot;)])))
+cat(&quot;\n=== LOOCV 預測薪資（美元；每位球員都是在「沒看過他」的情況下預測）===\n&quot;)
+print(tab[order(-tab$actual), ], row.names = FALSE)
+write.csv(tab, &quot;loocv_predictions_4models.csv&quot;, row.names = FALSE)
+
+# ---- 5. 預測新球員（四個模型都用全部資料重新配適）----
+new_player &lt;- data.frame(years = 6, games = 800, atbats = 2900, runs = 420,
+                         hits = 760, doubles = 150, triples = 10, hruns = 120,
+                         rbis = 400, sb = 60, bb = 280, so = 700, allstar = 1,
+                         bavg = 760 / 2900, fldperc = 0.985, teamsal = 250e6,
+                         frstbase = 0, scndbase = 0, shrtstop = 0, thrdbase = 0,
+                         outfield = 1, catcher = 0, hispan = 0, black = 0)
+new_player &lt;- within(new_player, {
+  lteamsal &lt;- log(teamsal); gamesyr &lt;- games / years; atbatsyr &lt;- atbats / years
+  runsyr &lt;- runs / years; hrunsyr &lt;- hruns / years; rbisyr &lt;- rbis / years
+  sbyr &lt;- sb / years; bbyr &lt;- bb / years; soyr &lt;- so / years
+  allstar_rate &lt;- allstar / years
+  slugavg &lt;- (hits + doubles + 2 * triples + 3 * hruns) / atbats
+})
+cat(&quot;\n=== 新球員預測薪資（美元）===\n&quot;)
+print(round(sapply(models, function(fun) unname(exp(fun(dat, new_player))))))
+
+# ---- 6. 圖 ----
+# 圖會同時「顯示在 RStudio 的 Plots 視窗」並「存成 png 到工作目錄」
+lim &lt;- range(c(dat$salary, exp(cv_pred))) / 1e6 + c(-1, 1)
+n_lab &lt;- 5                          # 每張圖標出誤差最大的幾位球員，可自行調整
+library(ggplot2)
+library(ggrepel)                    # 自動錯開標籤，避免名字疊在一起
+# 圖上各格標題用的中文名稱（左邊是程式內部名稱，右邊是顯示名稱）
+model_label &lt;- c(Null = &quot;常數模型&quot;, OLS = &quot;簡單回歸&quot;, Lasso = &quot;Lasso&quot;,
+                 Robust = &quot;穩健回歸&quot;, KNN = &quot;KNN 回歸&quot;)
+plot_df &lt;- do.call(rbind, lapply(names(model_label), function(m) {
+  err &lt;- abs(dat$lsalary - cv_pred[, m])
+  data.frame(model  = sprintf(&quot;%s   RMSE(log) = %.3f&quot;, model_label[m], score[m, &quot;RMSE_log&quot;]),
+             name   = dat$name,
+             actual = dat$salary / 1e6,
+             pred   = exp(cv_pred[, m]) / 1e6,
+             big    = rank(-err) &lt;= n_lab)
+}))
+plot_df$model &lt;- factor(plot_df$model, levels = unique(plot_df$model))
+
+# 畫一格（或多格）的共用函數；base = TRUE 時用灰色標題，表示「比較基準」
+one_panel &lt;- function(d, ncol = 1, base = FALSE) {
+  ggplot(d, aes(actual, pred)) +
+    geom_abline(slope = 1, intercept = 0, linetype = 2, colour = &quot;grey50&quot;) +
+    geom_point(aes(colour = big), size = 2.5) +
+    geom_text_repel(data = subset(d, big), aes(label = name),
+                    size = 3.2, min.segment.length = 0, box.padding = 0.5,
+                    max.overlaps = Inf, seed = 2026) +
+    scale_colour_manual(values = c(`FALSE` = &quot;#2a6f97&quot;, `TRUE` = &quot;#d1495b&quot;),
+                        labels = c(&quot;Others&quot;, paste(&quot;Top&quot;, n_lab, &quot;errors&quot;)),
+                        name = NULL) +
+    coord_equal(xlim = lim, ylim = lim) +
+    facet_wrap(~ model, ncol = ncol) +
+    labs(x = &quot;Actual salary (USD million)&quot;, y = &quot;LOOCV predicted (USD million)&quot;) +
+    theme_bw(base_size = 12) +
+    theme(legend.position = &quot;bottom&quot;,
+          strip.background = element_rect(fill = if (base) &quot;grey35&quot; else &quot;grey85&quot;),
+          strip.text = element_text(colour = if (base) &quot;white&quot; else &quot;black&quot;,
+                                    face = if (base) &quot;bold&quot; else &quot;plain&quot;))
+}
+
+# 左欄：常數模型（基準），上下留白讓它置中；右邊：四個模型 2 x 2
+library(patchwork)
+null_lab &lt;- levels(plot_df$model)[1]
+p_null &lt;- one_panel(droplevels(subset(plot_df, model == null_lab)), base = TRUE) +
+  labs(subtitle = &quot;比較基準：全部猜平均&quot;)
+p_four &lt;- one_panel(droplevels(subset(plot_df, model != null_lab)), ncol = 2)
+p_compare &lt;- (plot_spacer() / p_null / plot_spacer() +
+                plot_layout(heights = c(1, 2, 1))) | p_four
+p_compare &lt;- p_compare +
+  plot_layout(widths = c(1, 2), guides = &quot;collect&quot;) +
+  plot_annotation(title = &quot;2026 salary: actual vs LOOCV prediction (dashed = perfect)&quot;,
+                  subtitle = &quot;左：常數模型（基準）；右：四個模型。點越靠近虛線越準，RMSE 越小越好&quot;) &amp;
+  theme(legend.position = &quot;bottom&quot;)
+draw_compare &lt;- function() print(p_compare)
+draw_lasso &lt;- function() {
+  op &lt;- par(mfrow = c(1, 2)); on.exit(par(op))
+  plot(cv_las, main = &quot;Lasso: LOOCV error vs log(lambda)\n\n&quot;)
+  plot(cv_las$glmnet.fit, xvar = &quot;lambda&quot;, label = TRUE,
+       main = &quot;Lasso coefficient path\n\n&quot;)
+}
+
+draw_compare()                      # 顯示：常數模型 + 四模型 實際 vs 預測
+ggsave(&quot;compare_4models.png&quot;, p_compare, width = 14, height = 9.5, dpi = 150)
+
+draw_lasso()                        # 顯示：Lasso 路徑（Plots 視窗按左箭頭可看上一張）
+png(&quot;lasso_path.png&quot;, width = 1200, height = 600, res = 120)
+draw_lasso(); dev.off()
+
+cat(&quot;\n圖檔已存到：&quot;, getwd(), &quot;\n&quot;)
+</code></pre>
+			</details>
 		</section>
 	</main>
 	<footer>MLB Salary Lab © 2026</footer>
