@@ -5,6 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>薪資分析 | MLB Salary Lab</title>
 	<style>
+		* { box-sizing: border-box; }
 		body {
 			margin: 0;
 			font-family: Arial, "Microsoft JhengHei", sans-serif;
@@ -26,98 +27,337 @@
 			margin-left: 25px;
 		}
 		nav a:hover, nav a.active { color: #e63946; }
-		.hero { text-align: center; padding: 100px 20px; }
-		.hero h2 { font-size: 48px; margin-bottom: 20px; }
-		.hero p { color: #b8c4d6; font-size: 18px; }
-		.hero button {
-			background-color: #e63946;
-			color: white;
-			border: none;
-			padding: 15px 30px;
-			font-size: 16px;
-			cursor: pointer;
-			border-radius: 5px;
-			margin-top: 20px;
-		}
-		.hero button:hover { background-color: #b92532; }
 
-		/* ---- 內容頁共用 ---- */
-		main { max-width: 960px; margin: 0 auto; padding: 50px 20px; line-height: 1.7; }
-		main h2 { font-size: 34px; margin-top: 0; }
-		.intro { color: #b8c4d6; }
-		.method {
+		main { max-width: 1080px; margin: 0 auto; padding: 50px 20px; line-height: 1.7; }
+		main h2 { font-size: 34px; margin-top: 0; margin-bottom: 10px; }
+		.intro { color: #b8c4d6; margin-bottom: 24px; }
+		.intro a { color: #ffd166; text-decoration: none; }
+		.intro a:hover { text-decoration: underline; }
+
+		/* ---- 定義說明橫幅 ---- */
+		.legend-banner {
 			background-color: #101e33;
+			border: 1px solid #24344d;
+			border-left: 5px solid #ffd166;
 			border-radius: 8px;
-			padding: 30px;
-			margin-top: 35px;
-			border-left: 6px solid #e63946;
+			padding: 16px 20px;
+			margin-bottom: 26px;
+			font-size: 14px;
+			color: #d6e0ed;
 		}
-		.method.rejected { border-left-color: #6b7a90; }
-		.method h3 { margin-top: 0; font-size: 24px; }
-		.method h4 { color: #e63946; margin-bottom: 6px; }
-		.method.rejected h4 { color: #b8c4d6; }
-		.tag {
+		.legend-banner b { color: #ffffff; }
+		.legend-pills {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 12px;
+			margin-top: 10px;
+		}
+		.verdict-pill {
 			display: inline-block;
-			font-size: 13px;
+			font-size: 12px;
+			font-weight: bold;
 			padding: 3px 10px;
 			border-radius: 20px;
-			margin-left: 10px;
-			vertical-align: middle;
-			background-color: #e63946;
+			white-space: nowrap;
 		}
-		.tag.grey { background-color: #6b7a90; }
-		table { border-collapse: collapse; width: 100%; margin: 10px 0; }
-		th, td { padding: 8px 12px; text-align: center; border-bottom: 1px solid #24344d; }
-		th { color: #b8c4d6; font-weight: normal; }
-		tr.best td { color: #ffd166; }
-		tr.baseline td { color: #8996a8; }
-		.note { color: #8996a8; font-size: 14px; }
-		.figure img { width: 100%; border-radius: 6px; background: white; }
-		.placeholder { color: #8996a8; text-align: center; padding: 80px 20px; }
+		.verdict-pill.over {
+			background-color: rgba(230, 57, 70, 0.22);
+			color: #ff808b;
+			border: 1px solid #e63946;
+		}
+		.verdict-pill.under {
+			background-color: rgba(42, 157, 143, 0.22);
+			color: #6ee7d8;
+			border: 1px solid #2a9d8f;
+		}
+		.verdict-pill.fair {
+			background-color: rgba(255, 209, 102, 0.18);
+			color: #ffd166;
+			border: 1px solid #c9a23b;
+		}
 
-		/* ---- 補充資料（R 程式碼）---- */
-		.supplement {
+		/* ---- KPI 摘要卡片 ---- */
+		.kpi-grid {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 16px;
+			margin-bottom: 26px;
+		}
+		.kpi-card {
+			background-color: #101e33;
+			border: 1px solid #24344d;
+			border-radius: 8px;
+			padding: 18px 20px;
+			border-top: 4px solid #2a6f97;
+		}
+		.kpi-card.over { border-top-color: #e63946; }
+		.kpi-card.fair { border-top-color: #ffd166; }
+		.kpi-card.under { border-top-color: #2a9d8f; }
+		.kpi-label { font-size: 13px; color: #9fb2ca; }
+		.kpi-value { font-size: 30px; font-weight: bold; margin: 4px 0 2px; color: #ffffff; }
+		.kpi-sub { font-size: 12px; color: #7c93b0; }
+
+		/* ---- 控制列（模型口徑 / 篩選 / 排序）---- */
+		.controls-bar {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: space-between;
+			align-items: center;
+			gap: 14px;
+			background-color: #101e33;
+			border: 1px solid #24344d;
+			border-radius: 8px;
+			padding: 14px 18px;
+			margin-bottom: 26px;
+		}
+		.filter-group {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+			align-items: center;
+		}
+		.filter-btn {
+			background-color: #0b1424;
+			color: #b8c4d6;
+			border: 1px solid #2c415e;
+			padding: 7px 14px;
+			border-radius: 6px;
+			font-size: 13px;
+			cursor: pointer;
+			transition: all 0.18s;
+		}
+		.filter-btn:hover { border-color: #e63946; color: white; }
+		.filter-btn.active {
+			background-color: #e63946;
+			border-color: #e63946;
+			color: white;
+			font-weight: bold;
+		}
+		.select-group {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+			align-items: center;
+		}
+		.select-group label { font-size: 13px; color: #9fb2ca; }
+		.select-group select {
+			background-color: #0b1424;
+			color: white;
+			border: 1px solid #2c415e;
+			border-radius: 6px;
+			padding: 7px 11px;
+			font-size: 13px;
+			font-family: inherit;
+		}
+
+		/* ---- 內容面板共用 ---- */
+		.panel {
 			background-color: #101e33;
 			border-radius: 8px;
-			padding: 30px;
-			margin-top: 35px;
-			border-left: 6px solid #2a6f97;
+			padding: 26px 28px;
+			margin-bottom: 28px;
+			border-left: 6px solid #e63946;
 		}
-		.supplement h3 { margin-top: 0; font-size: 24px; }
-		.downloads { display: flex; flex-wrap: wrap; gap: 12px; margin: 15px 0; }
-		.btn {
+		.panel.blue { border-left-color: #2a6f97; }
+		.panel.gold { border-left-color: #ffd166; }
+		.panel h3 { margin-top: 0; margin-bottom: 6px; font-size: 22px; }
+		.panel-sub { color: #8996a8; font-size: 14px; margin-top: 0; margin-bottom: 18px; }
+
+		/* ---- 橫向視覺對比長條圖 ---- */
+		.chart-legend {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 18px;
+			font-size: 13px;
+			color: #b8c4d6;
+			margin-bottom: 14px;
+		}
+		.chart-legend span { display: inline-flex; align-items: center; gap: 7px; }
+		.swatch {
 			display: inline-block;
-			background-color: #2a6f97;
-			color: white;
-			text-decoration: none;
-			padding: 10px 18px;
-			border-radius: 5px;
-			font-size: 15px;
+			width: 14px;
+			height: 10px;
+			border-radius: 2px;
 		}
-		.btn:hover { background-color: #1f5574; }
-		details { margin-top: 15px; }
-		summary { cursor: pointer; color: #b8c4d6; }
-		summary:hover { color: white; }
-		pre {
+		.swatch.actual { background-color: #e63946; }
+		.swatch.pred { background-color: #3b82f6; }
+
+		.bar-chart { display: flex; flex-direction: column; gap: 12px; }
+		.bar-row {
+			display: grid;
+			grid-template-columns: 165px 1fr 145px;
+			gap: 12px;
+			align-items: center;
+			padding: 8px 10px;
+			background-color: #0b1424;
+			border: 1px solid #1e304a;
+			border-radius: 6px;
+			cursor: pointer;
+			transition: border-color 0.2s;
+		}
+		.bar-row:hover { border-color: #ffd166; }
+		.bar-name {
+			font-weight: bold;
+			font-size: 14px;
+			color: #f1f5f9;
+		}
+		.bar-name small {
+			display: block;
+			font-weight: normal;
+			font-size: 12px;
+			color: #7c93b0;
+		}
+		.bar-tracks { display: flex; flex-direction: column; gap: 5px; }
+		.bar-line {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		.bar-fill {
+			height: 12px;
+			border-radius: 3px;
+			min-width: 4px;
+			transition: width 0.35s ease;
+		}
+		.bar-fill.actual { background: linear-gradient(90deg, #e63946, #f46671); }
+		.bar-fill.pred { background: linear-gradient(90deg, #2a6f97, #60a5fa); }
+		.bar-val {
+			font-size: 12px;
+			color: #cbd5e1;
+			white-space: nowrap;
+		}
+		.bar-verdict { text-align: right; }
+		.bar-pct {
+			display: block;
+			font-size: 12px;
+			margin-top: 3px;
+			font-weight: bold;
+		}
+		.bar-pct.pos { color: #ff808b; }
+		.bar-pct.neg { color: #6ee7d8; }
+		.bar-pct.mid { color: #ffd166; }
+
+		/* ---- 對照總表 ---- */
+		.table-wrap { overflow-x: auto; }
+		table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 14px; }
+		th, td { padding: 10px 10px; text-align: center; border-bottom: 1px solid #24344d; }
+		th { color: #b8c4d6; font-weight: normal; white-space: nowrap; background-color: #0d192b; }
+		tbody tr { transition: background-color 0.15s; cursor: pointer; }
+		tbody tr:hover { background-color: #172a45; }
+		td.left { text-align: left; }
+		td.num { font-family: Consolas, "Courier New", monospace; white-space: nowrap; }
+		.diff-pos { color: #ff808b; font-weight: bold; }
+		.diff-neg { color: #6ee7d8; font-weight: bold; }
+		.diff-mid { color: #ffd166; font-weight: bold; }
+
+		/* ---- 逐一球員分析卡片 ---- */
+		.cards-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 18px;
+		}
+		.player-card {
 			background-color: #0b1424;
 			border: 1px solid #24344d;
-			border-radius: 6px;
-			padding: 16px;
-			overflow-x: auto;
-			max-height: 600px;
-			font-size: 13px;
-			line-height: 1.5;
+			border-top: 4px solid #6b7a90;
+			border-radius: 8px;
+			padding: 18px 20px;
+			display: flex;
+			flex-direction: column;
+			gap: 12px;
+			scroll-margin-top: 24px;
+			transition: border-color 0.2s, transform 0.2s;
 		}
-		pre code { font-family: Consolas, "Courier New", monospace; color: #e0e6ef; }
+		.player-card.over { border-top-color: #e63946; }
+		.player-card.under { border-top-color: #2a9d8f; }
+		.player-card.fair { border-top-color: #ffd166; }
+		.player-card.flash { box-shadow: 0 0 0 2px #ffd166; }
 
+		.pc-head {
+			display: flex;
+			justify-content: space-between;
+			align-items: flex-start;
+			gap: 10px;
+		}
+		.pc-name { font-size: 19px; font-weight: bold; color: #ffffff; margin: 0; }
+		.pc-meta { font-size: 13px; color: #8996a8; margin-top: 2px; }
+
+		.pc-nums {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 8px;
+			background-color: #101e33;
+			border-radius: 6px;
+			padding: 10px 12px;
+		}
+		.pc-num-box .lbl { font-size: 11px; color: #8996a8; }
+		.pc-num-box .val { font-size: 15px; font-weight: bold; color: #ffffff; margin-top: 2px; }
+
+		.pc-stats {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+		}
+		.stat-chip {
+			font-size: 12px;
+			background-color: #14243b;
+			border: 1px solid #243957;
+			color: #cbd5e1;
+			padding: 2px 8px;
+			border-radius: 4px;
+			font-family: Consolas, "Courier New", monospace;
+		}
+
+		.pc-reason {
+			font-size: 14px;
+			color: #d6e0ed;
+			margin: 0;
+			line-height: 1.65;
+		}
+		.pc-reason ul {
+			margin: 4px 0 0;
+			padding-left: 18px;
+		}
+		.pc-reason li { margin-bottom: 4px; }
+		.pc-reason b { color: #ffffff; }
+
+		/* ---- 綜合洞察 ---- */
+		.insight-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 16px;
+		}
+		.insight-item {
+			background-color: #0b1424;
+			border: 1px solid #24344d;
+			border-radius: 8px;
+			padding: 16px 18px;
+		}
+		.insight-item h4 {
+			margin: 0 0 6px;
+			font-size: 16px;
+			color: #ffd166;
+		}
+		.insight-item p {
+			margin: 0;
+			font-size: 14px;
+			color: #cbd5e1;
+		}
+
+		.note { color: #8996a8; font-size: 13px; margin-top: 12px; }
 		footer { text-align: center; padding: 25px; color: #8996a8; }
+
+		@media (max-width: 860px) {
+			.kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+			.cards-grid, .insight-grid { grid-template-columns: 1fr; }
+		}
 		@media (max-width: 720px) {
 			header { padding: 20px; flex-direction: column; gap: 18px; }
 			nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 			nav a { margin-left: 0; }
-			.hero h2 { font-size: 36px; }
-			.method { padding: 20px; }
-			th, td { padding: 6px 4px; font-size: 14px; }
+			.panel { padding: 20px; }
+			.bar-row { grid-template-columns: 1fr; gap: 8px; }
+			.bar-verdict { text-align: left; }
 		}
 	</style>
 </head>
@@ -126,10 +366,613 @@
 		<h1><a href="index.html">MLB SALARY LAB</a></h1>
 		<nav><a href="index.html">首頁</a><a href="analytics.html" class="active">薪資分析</a><a href="players.html">球員資料</a><a href="predictor.html">薪資預測</a><a href="methodology.html">研究方法</a></nav>
 	</header>
+
 	<main>
-		<h2>薪資分析</h2>
-		<p class="placeholder">此頁面建置中，敬請期待。</p>
+		<h2>2026 MLB 球員實際薪資 vs. 模型預測分析</h2>
+		<p class="intro">
+			本頁使用最終採用的「<a href="methodology.html">研究方法二（Ensemble v2：OLS v2 + Gamma GLM v2 集成模型）</a>」，
+			針對 2026 年 13 位樣本外 MLB 球員比較其<b>實際年薪</b>與<b>模型跨期預測薪資</b>，
+			評估每位球員在市場上屬於「高估（溢價）」、「低估（折價）」或「符合模型估值」，並結合數據特徵與棒球實務解析背後原因。
+			若想自行試算其他球員，可前往「<a href="predictor.html">薪資預測</a>」互動工具。
+		</p>
+
+		<!-- 評估標準說明 -->
+		<div class="legend-banner">
+			<b>高估／低估判定基準（以市場實際薪資相對於模型合理估值之溢折價比例定義）：</b>
+			<div class="legend-pills">
+				<span><span class="verdict-pill over">市場高估（實薪 &gt; 預測）</span> 實際年薪高於模型估值 <b>+15% 以上</b>（球團支付溢價，或含模型未計入之守備／制度／商業價值）</span>
+				<span><span class="verdict-pill fair">估值合理（±15% 內）</span> 實際年薪與模型估值差距在 <b>±15% 以內</b>（市場定價與生涯數據高度吻合）</span>
+				<span><span class="verdict-pill under">市場低估（實薪 &lt; 預測）</span> 實際年薪低於模型估值 <b>−15% 以上</b>（球團折價簽約，多反映高齡退化、近期低潮或傷病風險）</span>
+			</div>
+		</div>
+
+		<!-- KPI 摘要卡片 -->
+		<section class="kpi-grid">
+			<div class="kpi-card">
+				<div class="kpi-label">2026 驗證球員總數</div>
+				<div class="kpi-value" id="kpi-total">13 位</div>
+				<div class="kpi-sub" id="kpi-metrics">MAE 396.1 萬 ｜ 中位數誤差 277.5 萬</div>
+			</div>
+			<div class="kpi-card over">
+				<div class="kpi-label">市場高估（實薪 &gt; 預測 +15%）</div>
+				<div class="kpi-value" id="kpi-over">6 位</div>
+				<div class="kpi-sub" id="kpi-over-sub">最高溢價：Seiya Suzuki (+133.1%)</div>
+			</div>
+			<div class="kpi-card fair">
+				<div class="kpi-label">估值合理（±15% 區間內）</div>
+				<div class="kpi-value" id="kpi-fair">4 位</div>
+				<div class="kpi-sub" id="kpi-fair-sub">最貼近：Gleyber Torres (+4.7%)</div>
+			</div>
+			<div class="kpi-card under">
+				<div class="kpi-label">市場低估（實薪 &lt; 預測 −15%）</div>
+				<div class="kpi-value" id="kpi-under">3 位</div>
+				<div class="kpi-sub" id="kpi-under-sub">最大折價：Paul Goldschmidt (−50.7%)</div>
+			</div>
+		</section>
+
+		<!-- 篩選與模型切換列 -->
+		<div class="controls-bar">
+			<div class="filter-group">
+				<button type="button" class="filter-btn active" data-filter="all" onclick="setFilter('all')">全部球員</button>
+				<button type="button" class="filter-btn" data-filter="over" onclick="setFilter('over')">市場高估（實薪 &gt; 預測）</button>
+				<button type="button" class="filter-btn" data-filter="fair" onclick="setFilter('fair')">估值合理（±15%）</button>
+				<button type="button" class="filter-btn" data-filter="under" onclick="setFilter('under')">市場低估（實薪 &lt; 預測）</button>
+			</div>
+			<div class="select-group">
+				<label for="model-select">預測口徑：</label>
+				<select id="model-select" onchange="renderAll()">
+					<option value="ens" selected>Ensemble v2（AP 跨期基準）</option>
+					<option value="fa">Ensemble v2 + FA 市場校準（LOOCV）</option>
+				</select>
+				<label for="sort-select">排序：</label>
+				<select id="sort-select" onchange="renderAll()">
+					<option value="pct_desc" selected>溢折價幅度（高估 → 低估）</option>
+					<option value="abs_desc">誤差絕對值（大 → 小）</option>
+					<option value="actual_desc">2026 實際薪資（高 → 低）</option>
+					<option value="pred_desc">模型預測薪資（高 → 低）</option>
+				</select>
+			</div>
+		</div>
+
+		<!-- 區塊一：視覺化對比長條圖 -->
+		<section class="panel blue">
+			<h3>一、實際薪資 vs. 預測薪資視覺化對比</h3>
+			<p class="panel-sub">點選任一球員列，即可跳轉至下方詳細評估與理由說明。</p>
+			<div class="chart-legend">
+				<span><i class="swatch actual"></i> 2026 實際年薪（萬美元）</span>
+				<span><i class="swatch pred"></i> <b id="chart-pred-label" style="font-weight:normal;">Ensemble v2 預測年薪（萬美元）</b></span>
+			</div>
+			<div class="bar-chart" id="bar-chart"></div>
+		</section>
+
+		<!-- 區塊二：完整數據對照表 -->
+		<section class="panel">
+			<h3>二、2026 年 13 位球員薪資比較總表</h3>
+			<p class="panel-sub">差額定義為「實際薪資 − 預測薪資」；正值（紅色）代表市場實薪高於模型估值，負值（青綠色）代表市場實薪低於模型估值。</p>
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th>球員</th>
+							<th>守位</th>
+							<th>年資</th>
+							<th>2026 實際薪資</th>
+							<th>模型預測薪資</th>
+							<th>差額（實 − 預）</th>
+							<th>溢折價比例</th>
+							<th>評估結論</th>
+						</tr>
+					</thead>
+					<tbody id="summary-tbody"></tbody>
+				</table>
+			</div>
+			<p class="note">
+				註：所有預測值皆由 1993 年 353 位 MLB 球員大樣本模型直接跨期換算（AP 2026／1993 倍率 4.9624x），完全未以 2026 薪資訓練迴歸係數；切換至「FA 校準」則為留一交叉驗證（LOOCV）自由球員截距修正結果。
+			</p>
+		</section>
+
+		<!-- 區塊三：逐一球員高估／低估評估與理由 -->
+		<section class="panel">
+			<h3>三、個別球員高估／低估深度解析與理由</h3>
+			<p class="panel-sub">整合每位球員的生涯核心打擊指標、年資階段、守備位置與現實球團簽約脈絡，說明實薪偏離模型估值的原因。</p>
+			<div class="cards-grid" id="player-cards"></div>
+		</section>
+
+		<!-- 區塊四：跨球員綜合洞察 -->
+		<section class="panel gold">
+			<h3>四、跨球員綜合歸納：為何市場實薪會偏離統計模型？</h3>
+			<p class="panel-sub">歸納 13 位 2026 球員的殘差方向，可清楚整理出四項 MLB 薪資市場結構特徵：</p>
+			<div class="insight-grid">
+				<div class="insight-item">
+					<h4>1. 海外入札與制度門檻差異（導致市場顯著高估）</h4>
+					<p>
+						以 <b>Seiya Suzuki（+133.1%）</b> 為代表，MLB 本土球員須滿 6 年年資才進入自由市場，模型因此對年資 5 年的球員不給 FA 溢價；
+						但透過海外入札制度登陸的日職球星直接以自由球員等級議約，加上海外商業價值與零全明星紀錄的雙重影響，造成實薪遠高於純統計估值。
+					</p>
+				</div>
+				<div class="insight-item">
+					<h4>2. 進階守備與多守位工具人溢價（打擊模型看不見的價值）</h4>
+					<p>
+						<b>Daulton Varsho（+22.5%）</b>、<b>Mauricio Dubon（+38.4%）</b> 與 <b>Ramon Laureano（+54.5%）</b> 的共通點在於打擊率或出賽不算頂尖，
+						卻擁有金手套等級防守範圍、強肩阻殺或內外野全能調度彈性。現行模型主要以打擊效率（OBP、ISO）與出賽建模，未納入 DRS／OAA 進階守備指標，因此這類防守專家在市場上多呈現溢價。
+					</p>
+				</div>
+				<div class="insight-item">
+					<h4>3. 「生涯累計平均」vs.「高齡與近期衰退」（導致市場顯著低估）</h4>
+					<p>
+						<b>Paul Goldschmidt（−50.7%）</b> 與 <b>Ty France（−38.5%）</b> 皆曾繳出明星級表現，生涯累計平均數據非常亮眼；
+						但球團簽約定價看的是「未來產能」而非過去榮耀——高齡老將與近季成績下滑的球員，在自由市場上必須承受明顯的衰退折價，使實薪大幅低於生涯平均模型估值。
+					</p>
+				</div>
+				<div class="insight-item">
+					<h4>4. 傷病史與短期證明約的風險貼水</h4>
+					<p>
+						<b>Ha-Seong Kim（−29.3%）</b> 雖剛滿 6 年取得 FA 資格且生涯出賽與盜壘穩定，但因肩膀手術與出賽不確定性，
+						球團給予較低保障的短期合約以控管風險。相對地，健康且處於常態主力曲線的 <b>Gleyber Torres（+4.7%）</b>、<b>Gary Sanchez（+6.3%）</b> 與 <b>Luis Arraez（+10.4%，FA 校準後僅 +0.1%）</b>，模型估值皆極為精準。
+					</p>
+				</div>
+			</div>
+		</section>
 	</main>
+
 	<footer>MLB Salary Lab © 2026</footer>
+
+	<script>
+		// 與 1001.R 完全一致之 2026 年 13 位樣本外球員實測數據與分析理由
+		const PLAYERS_2026 = [
+			{
+				id: "seiya-suzuki",
+				name: "Seiya Suzuki",
+				zhName: "鈴木誠也",
+				pos: "OF",
+				posZh: "外野手",
+				years: 5,
+				gamesyr: 135.0,
+				bavg: 0.269,
+				obp: 0.350,
+				iso: 0.204,
+				hrunsyr: 22.6,
+				sbasesyr: 7.8,
+				allstar: 0.0,
+				actual: 22000000,
+				pred_ens: 9436188,
+				pred_fa: 9776158,
+				reasons: [
+					"<b>海外入札制度差異</b>：大聯盟年資僅 5 年，模型依 MLB 6 年門檻將其歸類為尚未取得自由球員資格的仲裁期球員，但實際上他透過日職海外入札直接簽下自由球員等級長約。",
+					"<b>尚無全明星紀錄拉低模型估計</b>：雖具優異火力（OBP≈ 0.350、ISO 0.204、年均 22.6 轟與 135 場穩定出賽），但全明星入選率為 0%，錯失模型高權重星度加分。",
+					"<b>日籍球星商業溢價</b>：海外轉播、贊助與票房外溢效益不在場上打擊數據之內，使實薪大幅高於統計估值。"
+				]
+			},
+			{
+				id: "jazz-chisholm",
+				name: "Jazz Chisholm Jr.",
+				zhName: "奇澤姆",
+				pos: "2B",
+				posZh: "二壘手",
+				years: 7,
+				gamesyr: 102.3,
+				bavg: 0.245,
+				obp: 0.323,
+				iso: 0.199,
+				hrunsyr: 18.1,
+				sbasesyr: 24.4,
+				allstar: 28.6,
+				actual: 17250000,
+				pred_ens: 10322121,
+				pred_fa: 10994896,
+				reasons: [
+					"<b>二壘位置與出賽數壓低模型估值</b>：模型中二壘手係數（−0.278）為全守位最低，加上生涯因傷年均出賽僅 102.3 場，壓低了基準估計。",
+					"<b>稀缺「長打＋速度」當打溢價</b>：Chisholm 具備 ISO 0.199、年均 18.1 轟與 24.4 次盜壘的雙重爆發力及 28.6% 全明星率，年資 7 年正值顛峰，市場願意為其上限與球星話題度支付高額溢價。"
+				]
+			},
+			{
+				id: "ramon-laureano",
+				name: "Ramon Laureano",
+				zhName: "勞雷亞諾",
+				pos: "OF",
+				posZh: "外野手",
+				years: 9,
+				gamesyr: 88.3,
+				bavg: 0.250,
+				obp: 0.312,
+				iso: 0.190,
+				hrunsyr: 12.6,
+				sbasesyr: 8.8,
+				allstar: 0.0,
+				actual: 10000000,
+				pred_ens: 6474573,
+				pred_fa: 6942020,
+				reasons: [
+					"<b>年均出賽偏低與無明星資歷</b>：9 年資歷已進入 FA 後下修區間，且過去傷病與缺賽使年均出賽僅 88.3 場（低於聯盟平均 90.1 場），模型因此給出較保守的 647 萬估值。",
+					"<b>頂級外野臂力與近況反彈</b>：具備不俗長打（ISO 0.190）及強肩守備價值，加上球團高度看重其近期打擊回溫與右打外野即戰力，形成顯著溢價。"
+				]
+			},
+			{
+				id: "jake-bauers",
+				name: "Jake Bauers",
+				zhName: "鮑爾斯",
+				pos: "1B",
+				posZh: "一壘手",
+				years: 7,
+				gamesyr: 108.1,
+				bavg: 0.223,
+				obp: 0.323,
+				iso: 0.168,
+				hrunsyr: 12.0,
+				sbasesyr: 7.1,
+				allstar: 0.0,
+				actual: 14500000,
+				pred_ens: 9656681,
+				pred_fa: 10378232,
+				reasons: [
+					"<b>傳統打擊率偏低且無明星光環</b>：生涯打擊率僅 0.223、全明星率 0%，雖具一定選球（OBP≈ 0.323）與長打（ISO 0.168），依歷史模型屬於約千萬等級的中段一壘手。",
+					"<b>左打長打稀缺與高溢價合約</b>：1,450 萬美元實薪明顯高出歷史數據估值約 484 萬，顯示球團更押注其強擊球品質與一壘／外野左打功能性，在成本效益上偏向高估。"
+				]
+			},
+			{
+				id: "mauricio-dubon",
+				name: "Mauricio Dubon",
+				zhName: "杜邦",
+				pos: "OF",
+				posZh: "外野／工具人",
+				years: 8,
+				gamesyr: 102.1,
+				bavg: 0.261,
+				obp: 0.299,
+				iso: 0.118,
+				hrunsyr: 6.4,
+				sbasesyr: 4.0,
+				allstar: 0.0,
+				actual: 10000000,
+				pred_ens: 7224967,
+				pred_fa: 7817706,
+				reasons: [
+					"<b>長打與上壘指標偏低</b>：Dubon 屬高擊球率型打者（AVG 0.261），但純長打力（ISO 0.118、年均 6.4 轟）與上壘率（OBP≈ 0.299）低於聯盟平均，模型估價偏向保守。",
+					"<b>金手套超級工具人價值未計入模型</b>：他能守滿內外野多個位置並曾獲工具人金手套，極大化球隊調度彈性；這項守備多功能性正是實薪比打擊模型高出約 278 萬的關鍵理由。"
+				]
+			},
+			{
+				id: "daulton-varsho",
+				name: "Daulton Varsho",
+				zhName: "瓦休",
+				pos: "OF",
+				posZh: "外野手",
+				years: 7,
+				gamesyr: 112.6,
+				bavg: 0.226,
+				obp: 0.295,
+				iso: 0.191,
+				hrunsyr: 15.9,
+				sbasesyr: 9.3,
+				allstar: 0.0,
+				actual: 12000000,
+				pred_ens: 9795165,
+				pred_fa: 10707091,
+				reasons: [
+					"<b>長打與出賽支撐基礎身價</b>：雖然打擊率僅 0.226 且未入選全明星，但純長打力 ISO 0.191 與年均 112.6 場穩定出賽，使模型估計約 980 萬美元（套用 FA 校準後更達 1,071 萬，僅差 +12.1%）。",
+					"<b>全聯盟頂尖中外野守備溢價</b>：Varsho 的防守貢獻屬於金手套級別，本模型未納入射程與守備省分指標，實薪多出的約 220 萬美元可視為合理的「頂級防守溢價」。"
+				]
+			},
+			{
+				id: "luis-arraez",
+				name: "Luis Arraez",
+				zhName: "阿萊茲",
+				pos: "2B",
+				posZh: "二壘手",
+				years: 8,
+				gamesyr: 123.9,
+				bavg: 0.316,
+				obp: 0.371,
+				iso: 0.098,
+				hrunsyr: 5.2,
+				sbasesyr: 5.1,
+				allstar: 50.0,
+				actual: 15000000,
+				pred_ens: 13591239,
+				pred_fa: 14986384,
+				reasons: [
+					"<b>高全明星率與穩定出賽精準平衡低長打</b>：雖純長打力（ISO 0.098）為全組最低並受二壘位置折價影響，但他高達 50% 的全明星入選率（多屆打擊王）與年均 123.9 場出賽為模型帶來大幅加分。",
+					"<b>與市場定價高度吻合</b>：基準模型預測 1,359 萬（+10.4%），套用 FA 市場校準後更達 1,499 萬（僅差 1.4 萬美元／+0.1%），屬於定價極為合理的指標案例。"
+				]
+			},
+			{
+				id: "gary-sanchez",
+				name: "Gary Sanchez",
+				zhName: "桑切斯",
+				pos: "C",
+				posZh: "捕手",
+				years: 12,
+				gamesyr: 78.8,
+				bavg: 0.223,
+				obp: 0.309,
+				iso: 0.235,
+				hrunsyr: 16.8,
+				sbasesyr: 0.5,
+				allstar: 16.7,
+				actual: 6500000,
+				pred_ens: 6112040,
+				pred_fa: 6760302,
+				reasons: [
+					"<b>精準捕捉資深長打捕手的身價修正</b>：年資已達 12 年（滿 6 年後下修顯著），且轉為半主力／替補使年均出賽降至 78.8 場。",
+					"<b>殘餘長打火力支撐 650 萬合約</b>：全組最高的純長打力（ISO 0.235）加上捕手基準位置，使實際年薪 650 萬緊貼模型估值 611 萬（誤差僅 +6.3%），估值相當合理。"
+				]
+			},
+			{
+				id: "gleyber-torres",
+				name: "Gleyber Torres",
+				zhName: "托雷斯",
+				pos: "2B",
+				posZh: "二壘手",
+				years: 9,
+				gamesyr: 125.4,
+				bavg: 0.264,
+				obp: 0.352,
+				iso: 0.164,
+				hrunsyr: 18.0,
+				sbasesyr: 6.3,
+				allstar: 33.3,
+				actual: 12000000,
+				pred_ens: 11460836,
+				pred_fa: 12692867,
+				reasons: [
+					"<b>各項場上數據最均衡的標準主力模板</b>：年均出賽 125.4 場、OBP≈ 0.352、ISO 0.164、年均 18 轟搭配 33.3% 全明星率，完美落在大樣本模型的常態主力區間。",
+					"<b>幾乎完全命中實薪</b>：1,200 萬美元實際年薪恰好落在基準預測（1,146 萬，+4.7%）與 FA 校準（1,269 萬，−5.5%）正中央，屬於極高合理性的市場定價。"
+				]
+			},
+			{
+				id: "alec-bohm",
+				name: "Alec Bohm",
+				zhName: "波姆",
+				pos: "3B",
+				posZh: "三壘手",
+				years: 7,
+				gamesyr: 124.9,
+				bavg: 0.274,
+				obp: 0.333,
+				iso: 0.136,
+				hrunsyr: 12.1,
+				sbasesyr: 2.9,
+				allstar: 14.3,
+				actual: 10000000,
+				pred_ens: 11334162,
+				pred_fa: 12732950,
+				reasons: [
+					"<b>穩定出賽與明星資歷支撐千萬以上身價</b>：年資 7 年、年均出賽 124.9 場、打擊率 0.274 且入選過全明星（14.3%），基準模型估計約 1,133 萬美元。",
+					"<b>實薪略低但仍屬合理區間</b>：因三壘角落守位市場對純長打力要求較高（Bohm 的 ISO 0.136 偏中庸），使實際年薪 1,000 萬略低於模型（−11.8%），具輕微性價比優勢。"
+				]
+			},
+			{
+				id: "ha-seong-kim",
+				name: "Ha-Seong Kim",
+				zhName: "金河成",
+				pos: "SS",
+				posZh: "游擊手",
+				years: 6,
+				gamesyr: 106.5,
+				bavg: 0.234,
+				obp: 0.317,
+				iso: 0.128,
+				hrunsyr: 8.7,
+				sbasesyr: 14.3,
+				allstar: 0.0,
+				actual: 5000000,
+				pred_ens: 7072762,
+				pred_fa: 8093713,
+				reasons: [
+					"<b>健康生涯數據對應約 700～800 萬身價</b>：年資剛好滿 6 年進入自由市場，生涯年均出賽 106.5 場、年均 14.3 次盜壘與穩定上壘率（OBP≈ 0.317），模型估計基準身價為 707 萬美元。",
+					"<b>傷病風險貼水導致市場大幅折價</b>：受到肩膀重大手術與復出出賽不確定性影響，球團僅願以低保障短期合約試水溫，使實薪（500 萬）明顯低於健康生涯表現估值（−29.3%）。"
+				]
+			},
+			{
+				id: "ty-france",
+				name: "Ty France",
+				zhName: "法蘭斯",
+				pos: "1B",
+				posZh: "一壘手",
+				years: 8,
+				gamesyr: 121.6,
+				bavg: 0.267,
+				obp: 0.322,
+				iso: 0.147,
+				hrunsyr: 12.8,
+				sbasesyr: 0.5,
+				allstar: 12.5,
+				actual: 7500000,
+				pred_ens: 12185616,
+				pred_fa: 14106530,
+				reasons: [
+					"<b>昔日明星表現拉高生涯累計均值</b>：早中期累積了年均出賽 121.6 場、打擊率 0.267 與 12.5% 全明星入選率，加上 Gamma GLM v2 對一壘手給予正向調整，將模型推升至 1,219 萬美元。",
+					"<b>近況明顯下滑引發市場大幅砍價</b>：近年火力退步並歷經轉隊與非續約（non-tender）壓力；由於模型採用生涯等權平均、未對近期成績加權，導致市場實際給薪（750 萬）遠低於模型估值（−38.5%）。"
+				]
+			},
+			{
+				id: "paul-goldschmidt",
+				name: "Paul Goldschmidt",
+				zhName: "高史密特",
+				pos: "1B",
+				posZh: "一壘手",
+				years: 16,
+				gamesyr: 136.2,
+				bavg: 0.286,
+				obp: 0.388,
+				iso: 0.215,
+				hrunsyr: 24.4,
+				sbasesyr: 10.9,
+				allstar: 43.8,
+				actual: 8000000,
+				pred_ens: 16219688,
+				pred_fa: 19126215,
+				reasons: [
+					"<b>名人堂級生涯履歷支撐高模型估值</b>：年資 16 年、全明星率高達 43.8%（7 度入選）、生涯年均 136.2 場出賽、OBP≈ 0.388 與年均 24.4 轟，即便方法二已透過年資上限 16 年將估值從基準模型的 3,478 萬大幅壓低至 1,622 萬，累積光環仍相當驚人。",
+					"<b>高齡一年短約的典型衰退折價</b>：年近不惑面臨明顯的體能老化與長打衰退風險，球團改以 800 萬美元短期約降低風險，造成實薪較生涯累計模型估值低 50.7%，凸顯「歷史累計 vs. 未來預期」的定價落差。"
+				]
+			}
+		];
+
+		let activeFilter = "all";
+
+		function fmtUSD(x) {
+			return "$" + Math.round(x).toLocaleString("en-US");
+		}
+		function fmtWan(x) {
+			return (x / 10000).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " 萬";
+		}
+
+		function classify(actual, pred) {
+			const diff = actual - pred;
+			const pct = (diff / pred) * 100;
+			if (pct > 15) return { code: "over", label: "市場高估（實薪 > 預測）", shortLabel: "市場高估", diff, pct };
+			if (pct < -15) return { code: "under", label: "市場低估（實薪 < 預測）", shortLabel: "市場低估", diff, pct };
+			return { code: "fair", label: "估值合理（±15% 內）", shortLabel: "估值合理", diff, pct };
+		}
+
+		function setFilter(code) {
+			activeFilter = code;
+			document.querySelectorAll(".filter-btn").forEach(btn => {
+				btn.classList.toggle("active", btn.getAttribute("data-filter") === code);
+			});
+			renderAll();
+		}
+
+		function jumpToCard(id) {
+			const el = document.getElementById("card-" + id);
+			if (!el) return;
+			el.scrollIntoView({ behavior: "smooth", block: "center" });
+			el.classList.add("flash");
+			setTimeout(() => el.classList.remove("flash"), 1400);
+		}
+
+		function renderAll() {
+			const mode = document.getElementById("model-select").value;
+			const sortBy = document.getElementById("sort-select").value;
+
+			document.getElementById("chart-pred-label").textContent =
+				mode === "fa"
+					? "Ensemble v2 + FA 校準（LOOCV）預測年薪（萬美元）"
+					: "Ensemble v2（AP 跨期基準）預測年薪（萬美元）";
+
+			// 計算全部 13 人的動態指標
+			const enriched = PLAYERS_2026.map(p => {
+				const pred = mode === "fa" ? p.pred_fa : p.pred_ens;
+				const cls = classify(p.actual, pred);
+				return Object.assign({}, p, { pred, cls });
+			});
+
+			// 更新上方 KPI（以全 13 人統計）
+			const overList  = enriched.filter(x => x.cls.code === "over").sort((a, b) => b.cls.pct - a.cls.pct);
+			const fairList  = enriched.filter(x => x.cls.code === "fair").sort((a, b) => Math.abs(a.cls.pct) - Math.abs(b.cls.pct));
+			const underList = enriched.filter(x => x.cls.code === "under").sort((a, b) => a.cls.pct - b.cls.pct);
+
+			const absErrs = enriched.map(x => Math.abs(x.cls.diff)).sort((a, b) => a - b);
+			const mae = absErrs.reduce((s, v) => s + v, 0) / absErrs.length;
+			const medae = absErrs[Math.floor(absErrs.length / 2)];
+
+			document.getElementById("kpi-total").textContent = enriched.length + " 位";
+			document.getElementById("kpi-metrics").textContent =
+				"MAE " + fmtWan(mae) + " ｜ 中位數誤差 " + fmtWan(medae);
+
+			document.getElementById("kpi-over").textContent = overList.length + " 位";
+			document.getElementById("kpi-over-sub").textContent = overList.length
+				? "最高溢價：" + overList[0].name + " (+" + overList[0].cls.pct.toFixed(1) + "%)"
+				: "此口徑無超過 +15% 球員";
+
+			document.getElementById("kpi-fair").textContent = fairList.length + " 位";
+			document.getElementById("kpi-fair-sub").textContent = fairList.length
+				? "最貼近：" + fairList[0].name + " (" + (fairList[0].cls.pct >= 0 ? "+" : "") + fairList[0].cls.pct.toFixed(1) + "%)"
+				: "無 ±15% 內球員";
+
+			document.getElementById("kpi-under").textContent = underList.length + " 位";
+			document.getElementById("kpi-under-sub").textContent = underList.length
+				? "最大折價：" + underList[0].name + " (" + underList[0].cls.pct.toFixed(1) + "%)"
+				: "此口徑無低於 −15% 球員";
+
+			// 篩選與排序
+			let visible = activeFilter === "all"
+				? enriched.slice()
+				: enriched.filter(x => x.cls.code === activeFilter);
+
+			if (sortBy === "pct_desc") visible.sort((a, b) => b.cls.pct - a.cls.pct);
+			else if (sortBy === "abs_desc") visible.sort((a, b) => Math.abs(b.cls.diff) - Math.abs(a.cls.diff));
+			else if (sortBy === "actual_desc") visible.sort((a, b) => b.actual - a.actual);
+			else if (sortBy === "pred_desc") visible.sort((a, b) => b.pred - a.pred);
+
+			// 1. 渲染橫向對比長條圖
+			const maxVal = Math.max(...enriched.map(x => Math.max(x.actual, x.pred)));
+			document.getElementById("bar-chart").innerHTML = visible.map(p => {
+				const wAct = Math.max((p.actual / maxVal) * 82, 2).toFixed(1);
+				const wPre = Math.max((p.pred / maxVal) * 82, 2).toFixed(1);
+				const sign = p.cls.pct >= 0 ? "+" : "";
+				const pctCls = p.cls.code === "over" ? "pos" : (p.cls.code === "under" ? "neg" : "mid");
+				return (
+					'<div class="bar-row" onclick="jumpToCard(\'' + p.id + '\')">' +
+						'<div class="bar-name">' + p.name + '<small>' + p.zhName + ' · ' + p.pos + ' · ' + p.years + '年</small></div>' +
+						'<div class="bar-tracks">' +
+							'<div class="bar-line"><div class="bar-fill actual" style="width:' + wAct + '%"></div><span class="bar-val">' + fmtWan(p.actual) + '</span></div>' +
+							'<div class="bar-line"><div class="bar-fill pred" style="width:' + wPre + '%"></div><span class="bar-val">' + fmtWan(p.pred) + '</span></div>' +
+						'</div>' +
+						'<div class="bar-verdict">' +
+							'<span class="verdict-pill ' + p.cls.code + '">' + p.cls.shortLabel + '</span>' +
+							'<span class="bar-pct ' + pctCls + '">' + sign + p.cls.pct.toFixed(1) + '%</span>' +
+						'</div>' +
+					'</div>'
+				);
+			}).join("");
+
+			// 2. 渲染完整比較總表
+			document.getElementById("summary-tbody").innerHTML = visible.map(p => {
+				const signD = p.cls.diff >= 0 ? "+" : "−";
+				const signP = p.cls.pct >= 0 ? "+" : "";
+				const clsDiff = p.cls.code === "over" ? "diff-pos" : (p.cls.code === "under" ? "diff-neg" : "diff-mid");
+				return (
+					'<tr onclick="jumpToCard(\'' + p.id + '\')">' +
+						'<td class="left"><b>' + p.name + '</b><br><span style="font-size:12px;color:#8996a8;">' + p.zhName + '</span></td>' +
+						'<td>' + p.pos + '</td>' +
+						'<td>' + p.years + '</td>' +
+						'<td class="num">' + fmtUSD(p.actual) + '</td>' +
+						'<td class="num">' + fmtUSD(p.pred) + '</td>' +
+						'<td class="num ' + clsDiff + '">' + signD + fmtWan(Math.abs(p.cls.diff)) + '</td>' +
+						'<td class="num ' + clsDiff + '">' + signP + p.cls.pct.toFixed(1) + '%</td>' +
+						'<td><span class="verdict-pill ' + p.cls.code + '">' + p.cls.shortLabel + '</span></td>' +
+					'</tr>'
+				);
+			}).join("");
+
+			// 3. 渲染逐一球員深度分析卡片
+			document.getElementById("player-cards").innerHTML = visible.map(p => {
+				const signD = p.cls.diff >= 0 ? "+" : "−";
+				const signP = p.cls.pct >= 0 ? "+" : "";
+				const clsDiff = p.cls.code === "over" ? "diff-pos" : (p.cls.code === "under" ? "diff-neg" : "diff-mid");
+				return (
+					'<article class="player-card ' + p.cls.code + '" id="card-' + p.id + '">' +
+						'<div class="pc-head">' +
+							'<div>' +
+								'<h4 class="pc-name">' + p.name + '（' + p.zhName + '）</h4>' +
+								'<div class="pc-meta">' + p.posZh + '（' + p.pos + '）｜大聯盟年資 ' + p.years + ' 年</div>' +
+							'</div>' +
+							'<span class="verdict-pill ' + p.cls.code + '">' + p.cls.label + '</span>' +
+						'</div>' +
+						'<div class="pc-nums">' +
+							'<div class="pc-num-box"><div class="lbl">2026 實際年薪</div><div class="val">' + fmtWan(p.actual) + '</div></div>' +
+							'<div class="pc-num-box"><div class="lbl">模型預測年薪</div><div class="val" style="color:#93c5fd;">' + fmtWan(p.pred) + '</div></div>' +
+							'<div class="pc-num-box"><div class="lbl">溢折價（實 − 預）</div><div class="val ' + clsDiff + '">' + signD + fmtWan(Math.abs(p.cls.diff)) + ' (' + signP + p.cls.pct.toFixed(1) + '%)</div></div>' +
+						'</div>' +
+						'<div class="pc-stats">' +
+							'<span class="stat-chip">年均出賽 ' + p.gamesyr.toFixed(1) + '</span>' +
+							'<span class="stat-chip">AVG ' + p.bavg.toFixed(3) + '</span>' +
+							'<span class="stat-chip">OBP≈ ' + p.obp.toFixed(3) + '</span>' +
+							'<span class="stat-chip">ISO ' + p.iso.toFixed(3) + '</span>' +
+							'<span class="stat-chip">年均HR ' + p.hrunsyr.toFixed(1) + '</span>' +
+							'<span class="stat-chip">全明星 ' + p.allstar.toFixed(1) + '%</span>' +
+						'</div>' +
+						'<div class="pc-reason"><ul>' +
+							p.reasons.map(r => '<li>' + r + '</li>').join("") +
+						'</ul></div>' +
+					'</article>'
+				);
+			}).join("");
+		}
+
+		window.addEventListener("DOMContentLoaded", renderAll);
+	</script>
 </body>
 </html>

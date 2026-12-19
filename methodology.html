@@ -108,7 +108,15 @@
 			font-size: 13px;
 			line-height: 1.5;
 		}
-		pre code { font-family: Consolas, "Courier New", monospace; color: #e0e6ef; }
+		pre code { font-family: Consolas, "Courier New", monospace; color: #e0e6ef; background: none; padding: 0; border-radius: 0; }
+		code {
+			font-family: Consolas, "Courier New", monospace;
+			background-color: #0b1424;
+			color: #93c5fd;
+			padding: 1px 6px;
+			border-radius: 4px;
+			font-size: 0.92em;
+		}
 
 		footer { text-align: center; padding: 25px; color: #8996a8; }
 		@media (max-width: 720px) {
@@ -129,8 +137,8 @@
 	<main>
 		<h2>研究方法</h2>
 		<p class="intro">
-			本研究比較兩種分析方法。方法一為<span style="color: #e63946;">初始想法</span>，但因預測力不足最終未採用；
-			方法二是改良後的最終方法。以下說明兩者做法。
+			本研究比較兩種分析方法。方法一為<span style="color: #e63946;">初始想法</span>，但因僅有 14 筆球員樣本、數據量太少導致預測力不足且難以進行有效統計推論，最終未採用；
+			方法二改以 353 筆大樣本資料建立跨期模型，擁有足夠多的數據驗證各項績效與薪資的顯著關係，為最終採用方法。以下說明兩者做法與結果。
 		</p>
 
 		<!-- ===== 方法一：未採用 ===== -->
@@ -183,32 +191,697 @@
 			</ul>
 		</section>
 
-		<!-- ===== 方法二：最終採用（由組員填入）===== -->
+		<!-- ===== 方法二：最終採用 ===== -->
 		<section class="method">
-			<h3>方法二：（方法名稱） <span class="tag">最終採用</span></h3>
+			<h3>方法二：大樣本跨期薪資模型（OLS v2 + Gamma GLM v2 集成） <span class="tag">最終採用</span></h3>
+
+			<h4>資料處理與來源</h4>
+			<p>
+				訓練資料採用經典 MLB 開季薪資資料集 <code>mlb1.new.xlsx</code>（1993 年球季），經防呆清理與缺值過濾後共保留
+				<b>353 位有效 MLB 球員樣本</b>（為方法一 14 筆樣本的 <b>25 倍</b>）。
+				原始欄位包含薪資、大聯盟年資、生涯出賽、打數、安打、二壘打、三壘打、全壘打、打點、保送、盜壘、全明星入選與守備位置；
+				我們進一步建構反映棒球經濟結構的衍生特徵：
+			</p>
+			<ul>
+				<li><b>分段年資與上限設計</b>：設定年資上限 <code>years_cap = min(years, 16)</code> 防止極端外插，並依 MLB 6 年自由球員制度建立門檻變數 <code>fa_eligible</code>（年資 ≥ 6）與自由球員後年資 <code>post_fa_yrs = max(years_cap − 6, 0)</code>。</li>
+				<li><b>進階打擊效率指標</b>：以近似上壘率 <code>obp_approx = (H + BB) / (AB + BB)</code> 與純長打力 <code>iso = SLG − AVG</code> 取代高度共線的傳統累計數據，搭配年均出賽 <code>gamesyr</code>、年均盜壘 <code>sbasesyr</code>、全明星入選率 <code>allstar</code>（0～100%）以及 5 個守備位置虛擬變數（1B、2B、SS、3B、OF，以捕手 C 為基準組）。</li>
+				<li><b>跨期薪資換算與驗證資料</b>：透過 AP 公布的 2026 與 1993 年開季平均薪資倍率（<code>$5,340,000 / $1,076,089 ≈ 4.9624 倍</code>）將 1993 年模型估值換算至 2026 年幣值，並設定 2026 MLB 最低年薪下限（<code>$780,000</code>），最後以 13 位 2026 年實際 MLB 球員進行跨期樣本外驗證。</li>
+			</ul>
+
 			<h4>做法</h4>
-			<p>（說明改良後的方法，以及它如何解決方法一的問題。）</p>
-			<h4>結果</h4>
-			<p>（放入與方法一相同指標的比較，方便對照。）</p>
+			<p>在 353 位大樣本資料上比較下列模型，並以常數模型作為最低標準：</p>
+			<ol start="0">
+				<li><b>常數模型（基準）</b>：統一使用訓練集平均數猜測球員薪資</li>
+				<li><b>基準模型 Base（5 變數 OLS + Smearing）</b>：沿用方法一的經典 5 變數（年資、年均出賽、打擊率、年均全壘打、年均打點），加上 Duan's Smearing 因子修正對數反轉換偏誤</li>
+				<li><b>優化 OLS v2（效率指標 + FA 門檻 + Smearing）</b>：納入 6 年 FA 分段年資、OBP 近似值、純長打力 ISO、年均盜壘、全明星入選率與守備位置虛擬變數，並套用 Smearing 修正（1.220）</li>
+				<li><b>優化 Gamma GLM v2（Log Link）</b>：改採 Gamma 廣義線性模型直接對原始薪資期望值 E[Y|X] 建模，免除對數回歸的 Smearing 偏誤修正</li>
+				<li><b>集成模型 Ensemble v2（OLS v2 + Gamma GLM v2 平均）</b>：取 OLS v2 與 Gamma GLM v2 預測值的算術平均以平衡高低薪區間誤差；套用於 2026 自由球員市場時，另以留一交叉驗證（LOOCV）評估自由球員市場截距校準（全域倍率約 1.1027 倍）</li>
+			</ol>
+			<p>
+				評估採兩階段驗證：第一階段在 1993 年 353 筆訓練集上進行 <b>10-Fold 交叉驗證</b>（每折 Smearing 因子皆於訓練折內部重新計算，杜絕資料洩漏）；
+				第二階段則<b>完全不以 2026 薪資重新訓練迴歸係數</b>，直接將 1993 模型透過 AP 薪資倍率換算後，在 13 位 2026 球員上檢驗跨期樣本外預測力。
+			</p>
+
+			<h4>結果（越小越好）</h4>
+			<p><b>一、1993 大樣本（N = 353）10-Fold 交叉驗證結果（1993 年幣值）</b></p>
+			<table>
+				<tr><th>模型</th><th>RMSE（log）</th><th>平均絕對誤差（萬美元）</th><th>中位數誤差（萬美元）</th><th>MAPE（%）</th><th>MdAPE（%）</th></tr>
+				<tr class="baseline"><td>常數模型（基準）</td><td>1.339</td><td>116.7</td><td>106.4</td><td>278.4%</td><td>94.7%</td></tr>
+				<tr><td>Base（5 變數 + Smearing）</td><td>0.781</td><td>76.3</td><td>35.9</td><td>99.2%</td><td>52.8%</td></tr>
+				<tr><td>OLS v2（效率指標 + FA 門檻 + Smearing）</td><td>0.667</td><td>65.6</td><td>34.6</td><td>74.2%</td><td>41.0%</td></tr>
+				<tr><td>Gamma GLM v2（免 Smearing）</td><td>0.668</td><td>63.1</td><td>36.5</td><td>73.4%</td><td>42.3%</td></tr>
+				<tr class="best"><td>Ensemble v2（OLS + Gamma 平均）</td><td>0.667</td><td>64.0</td><td>36.0</td><td>73.6%</td><td>41.6%</td></tr>
+			</table>
+			<p class="note">
+				全樣本（N = 353）配適下，OLS v2 解釋力達 <b>R² = 0.736（調整後 R² = 0.726，F = 72.76，p &lt; 2.2 × 10⁻¹⁶）</b>，
+				較 Base 5 變數模型（R² = 0.628）大幅提升，10-Fold CV 的 RMSE(log) 更較常數基準下降 <b>50.2%</b>。
+			</p>
+
+			<p style="margin-top: 22px;"><b>二、2026 年 13 位樣本外球員跨期預測對比（2026 年幣值，與方法一同指標對照）</b></p>
+			<table>
+				<tr><th>模型</th><th>RMSE（log）</th><th>平均絕對誤差（萬美元）</th><th>中位數誤差（萬美元）</th><th>MdAPE（%）</th></tr>
+				<tr class="baseline"><td>常數模型（2026 LOOCV 對照）</td><td>0.428</td><td>385.6</td><td>348.6</td><td>30.9%</td></tr>
+				<tr><td>Base（5 變數 + Smearing）</td><td>0.592</td><td>589.4</td><td>386.8</td><td>37.8%</td></tr>
+				<tr class="best"><td>OLS v2（未套 FA 校準）</td><td>0.411</td><td>376.5</td><td>302.9</td><td>37.0%</td></tr>
+				<tr><td>Gamma GLM v2（未套 FA 校準）</td><td>0.449</td><td>415.7</td><td>252.1</td><td>27.6%</td></tr>
+				<tr class="best"><td>Ensemble v2（未套 FA 校準）</td><td>0.427</td><td>396.1</td><td>277.5</td><td>33.4%</td></tr>
+				<tr><td>Ensemble v2 + FA 校準（LOOCV）</td><td>0.450</td><td>412.8</td><td>305.8</td><td>28.4%</td></tr>
+			</table>
+			<p class="note">
+				黃色為 2026 跨期驗證表現最佳的模型組（OLS v2 的 RMSE(log) 達 0.411、Ensemble v2 中位數誤差僅 277.5 萬美元，均優於方法一所有模型）；
+				套用 FA 市場截距校準後可進一步壓低中位數百分比誤差（MdAPE 降至 28.4%），但對高年資老將（如 Paul Goldschmidt）略有放大效果，因此在預測工具中提供自由選擇市場口徑。
+			</p>
+
+			<p style="margin-top: 22px;"><b>三、大樣本統計顯著性檢定（OLS v2 關鍵變數，N = 353）</b></p>
+			<table>
+				<tr><th>解釋變數</th><th>係數估計值</th><th>t 值</th><th>p 值</th><th>經濟與棒球意涵</th></tr>
+				<tr><td><code>years_cap</code>（年資，上限 16）</td><td>+0.319</td><td>7.76</td><td>&lt; 0.001 ***</td><td>前 6 年仲裁期薪資隨年資顯著攀升</td></tr>
+				<tr><td><code>post_fa_yrs</code>（滿 6 年後年資）</td><td>−0.380</td><td>−8.70</td><td>&lt; 0.001 ***</td><td>進入自由市場後薪資斜率轉為平緩下修</td></tr>
+				<tr><td><code>gamesyr</code>（年均出賽場數）</td><td>+0.013</td><td>8.88</td><td>&lt; 0.001 ***</td><td>穩定出賽與耐戰度顯著推升薪資</td></tr>
+				<tr><td><code>iso</code>（純長打力 SLG − AVG）</td><td>+1.706</td><td>2.42</td><td>0.016 *</td><td>長打火力對薪資具顯著正向溢價</td></tr>
+				<tr><td><code>allstar</code>（全明星入選率 %）</td><td>+0.015</td><td>6.77</td><td>&lt; 0.001 ***</td><td>明星光環與頂尖聲譽顯著提高身價</td></tr>
+			</table>
+
+			<div class="figure" style="margin-top: 20px;">
+				<img src="compare_method2.png" alt="方法二 1993 大樣本 10-Fold CV 與 2026 跨期樣本外預測比較圖">
+				<p class="note">上排：1993 年 353 位球員 10-Fold CV 預測結果；下排：2026 年 13 位樣本外球員跨期預測結果。虛線代表完美預測，點越靠近虛線誤差越小。</p>
+			</div>
+
+			<h4>為什麼採用（如何解決方法一數據量不足的問題）</h4>
+			<ul>
+				<li><b>拒絕方法一的核心原因在於數據量太少</b>：方法一僅靠 14 位球員估計多組參數，自由度嚴重不足，導致 Lasso 刪除全部變數、KNN 找不到真正相似的球員，且簡單回歸的年資係數方向違背常理，無法提出具有統計說服力的結論。</li>
+				<li><b>方法二擁有 353 筆大樣本作為充分證明</b>：樣本數擴大至方法一的 25 倍後，模型整體解釋力達 R² = 0.736（p &lt; 2.2 × 10⁻¹⁶），10-Fold CV 誤差較常數模型大幅降低 50.2%，足以穩健證明各項場上表現與年資對薪資的真實影響。</li>
+				<li><b>變數方向完全符合 MLB 薪資制度與棒球直覺</b>：在大樣本支持下，模型清楚分離出「前 6 年仲裁期薪資快速成長（+0.319***）」與「滿 6 年進入自由市場後隨年齡平緩修正（−0.380***）」的非線性軌跡，並驗證年均出賽、純長打力 ISO 與全明星資歷皆具顯著正向溢價。</li>
+				<li><b>有效修正高年資外插並優於方法一的 2026 預測表現</b>：相較 5 變數基準模型將 16 年資歷的 Paul Goldschmidt 過度外插至 3,478 萬美元，方法二透過年資上限與集成架構大幅收斂誤差，跨期套用至 2026 樣本外球員時，RMSE(log) 降至 0.411～0.427、中位數誤差降至 252～278 萬美元，表現超越方法一且具備完整的 95% 預測區間與雙模式輸入彈性，可直接用於「<a href="predictor.html" style="color: #ffd166;">薪資預測</a>」互動工具。</li>
+			</ul>
 		</section>
 
 		<!-- ===== 補充資料：R 程式碼 ===== -->
 		<section class="supplement">
 			<h3>補充資料：R 程式碼與資料</h3>
 			<p>
-				方法一的所有分析都以 R 語言完成，使用套件 glmnet（Lasso）、robustbase（穩健回歸）、
-				ggplot2、ggrepel 與 patchwork（繪圖）。下載下面兩個檔案放在同一個資料夾，
-				在 RStudio 將工作目錄設為該資料夾後執行，即可重現本頁所有結果與比較圖。
+				<b>方法二（最終採用）</b>使用 R 語言內建統計函式搭配 <code>readxl</code>（讀取 Excel）與選用套件 <code>car</code>（VIF 檢定）完成。
+				下載 <code>1001.R</code> 與 <code>mlb1.new.xlsx</code>（放入工作目錄下的 <code>data/</code> 資料夾，或將讀取路徑改為同層目錄）即可重現所有大樣本驗證結果、2026 跨期預測與互動函式。
 			</p>
 			<div class="downloads">
-				<a class="btn" href="salary_4models.R" download>下載 R 程式（salary_4models.R）</a>
-				<a class="btn" href="players_2026.csv" download>下載資料（players_2026.csv）</a>
+				<a class="btn" href="1001.R" download>下載方法二 R 程式（1001.R）</a>
+				<a class="btn" href="mlb1.new.xlsx" download>下載方法二資料（mlb1.new.xlsx）</a>
 			</div>
 			<p class="note">
-				需要先安裝套件：install.packages(c("glmnet", "robustbase", "ggplot2", "ggrepel", "patchwork"))
+				方法二建議安裝套件：install.packages(c("readxl", "car"))
 			</p>
 			<details>
-				<summary>點我展開完整 R 程式碼</summary>
+				<summary>點我展開方法二完整 R 程式碼（1001.R）</summary>
+				<pre><code>library(readxl)
+
+# ==============================================================================
+# 1. 常數設定（AP 2026 / 1993 開季薪資與 MLB 2026 最低年薪）
+# ==============================================================================
+AVG_SAL_1993 &lt;- 1076089
+AVG_SAL_2026 &lt;- 5340000
+MIN_SAL_2026 &lt;- 780000
+MULT_AP      &lt;- AVG_SAL_2026 / AVG_SAL_1993  # 約 4.9624 倍
+
+POS_COLS &lt;- c(&quot;frstbase&quot;, &quot;scndbase&quot;, &quot;shrtstop&quot;, &quot;thrdbase&quot;, &quot;outfield&quot;)
+
+# ==============================================================================
+# 2. 讀取 1993 訓練資料與防呆清理
+# ==============================================================================
+df_raw &lt;- read_excel(&quot;data/mlb1.new.xlsx&quot;, col_names = FALSE, na = &quot;.&quot;)
+colnames(df_raw) &lt;- c(
+  &quot;salary&quot;,&quot;teamsal&quot;,&quot;nl&quot;,&quot;years&quot;,&quot;games&quot;,&quot;atbats&quot;,&quot;runs&quot;,&quot;hits&quot;,
+  &quot;doubles&quot;,&quot;triples&quot;,&quot;hruns&quot;,&quot;rbis&quot;,&quot;bavg&quot;,&quot;bb&quot;,&quot;so&quot;,&quot;sbases&quot;,
+  &quot;fldperc&quot;,&quot;frstbase&quot;,&quot;scndbase&quot;,&quot;shrtstop&quot;,&quot;thrdbase&quot;,&quot;outfield&quot;,
+  &quot;catcher&quot;,&quot;yrsallst&quot;,&quot;hispan&quot;,&quot;black&quot;,&quot;whitepop&quot;,&quot;blackpop&quot;,
+  &quot;hisppop&quot;,&quot;pcinc&quot;,&quot;gamesyr&quot;,&quot;hrunsyr&quot;,&quot;atbatsyr&quot;,&quot;allstar&quot;,
+  &quot;slugavg&quot;,&quot;rbisyr&quot;,&quot;sbasesyr&quot;,&quot;runsyr&quot;,&quot;percwhte&quot;,&quot;percblck&quot;,
+  &quot;perchisp&quot;,&quot;blckpb&quot;,&quot;hispph&quot;,&quot;whtepw&quot;,&quot;blckph&quot;,&quot;hisppb&quot;,&quot;lsalary&quot;
+)
+
+# 強制轉數值，避免 Excel 混雜字元造成錯誤
+num_raw_cols &lt;- c(
+  &quot;salary&quot;,&quot;years&quot;,&quot;games&quot;,&quot;atbats&quot;,&quot;hits&quot;,&quot;doubles&quot;,&quot;triples&quot;,&quot;hruns&quot;,
+  &quot;rbis&quot;,&quot;bavg&quot;,&quot;bb&quot;,&quot;sbases&quot;,&quot;gamesyr&quot;,&quot;hrunsyr&quot;,&quot;atbatsyr&quot;,&quot;allstar&quot;,
+  &quot;slugavg&quot;,&quot;rbisyr&quot;,&quot;sbasesyr&quot;,&quot;yrsallst&quot;,&quot;lsalary&quot;, POS_COLS
+)
+for (col in num_raw_cols) {
+  df_raw[[col]] &lt;- suppressWarnings(as.numeric(df_raw[[col]]))
+}
+
+# 過濾無效列（薪資、年資、打數必須 &gt; 0）
+valid_idx &lt;- with(df_raw,
+                  !is.na(salary) &amp; salary &gt; 0 &amp;
+                    !is.na(years)  &amp; years &gt; 0 &amp;
+                    !is.na(atbats) &amp; atbats &gt; 0 &amp;
+                    !is.na(games)  &amp; games &gt; 0 &amp;
+                    !is.na(hits)   &amp; !is.na(doubles) &amp; !is.na(triples) &amp;
+                    !is.na(hruns)  &amp; !is.na(bb) &amp; !is.na(sbases)
+)
+df_train &lt;- df_raw[valid_idx, ]
+
+# 確認 allstar 單位為 0~100（若原始為 0~1 小數則自動轉為百分比）
+if (max(df_train$allstar, na.rm = TRUE) &lt;= 1.01) {
+  df_train$allstar &lt;- df_train$allstar * 100
+}
+df_train$allstar[is.na(df_train$allstar)] &lt;- ifelse(
+  !is.na(df_train$yrsallst[is.na(df_train$allstar)]),
+  (df_train$yrsallst[is.na(df_train$allstar)] / df_train$years[is.na(df_train$allstar)]) * 100,
+  0
+)
+df_train$lsalary &lt;- log(df_train$salary)
+
+# 訓練集特徵工程（與預測端共用邏輯）
+df_train$years_cap   &lt;- pmin(df_train$years, 16)
+df_train$fa_eligible &lt;- as.numeric(df_train$years &gt;= 6)
+df_train$post_fa_yrs &lt;- pmax(df_train$years_cap - 6, 0)
+df_train$gamesyr     &lt;- df_train$games / df_train$years
+df_train$sbasesyr    &lt;- df_train$sbases / df_train$years
+df_train$bbyr        &lt;- df_train$bb / df_train$years
+df_train$obp_approx  &lt;- (df_train$hits + df_train$bb) / (df_train$atbats + df_train$bb)
+df_train$slg_exact   &lt;- (df_train$hits + df_train$doubles +
+                           2 * df_train$triples + 3 * df_train$hruns) / df_train$atbats
+df_train$iso         &lt;- pmax(df_train$slg_exact - (df_train$hits / df_train$atbats), 0)
+
+# 清理訓練集剩餘 NA，確保 OLS 與 Gamma 使用完全相同樣本
+model_cols_needed &lt;- c(
+  &quot;salary&quot;, &quot;lsalary&quot;, &quot;years&quot;, &quot;years_cap&quot;, &quot;fa_eligible&quot;, &quot;post_fa_yrs&quot;,
+  &quot;gamesyr&quot;, &quot;bavg&quot;, &quot;slugavg&quot;, &quot;hrunsyr&quot;, &quot;rbisyr&quot;, &quot;obp_approx&quot;, &quot;iso&quot;,
+  &quot;sbasesyr&quot;, &quot;bbyr&quot;, &quot;allstar&quot;, POS_COLS
+)
+df_train &lt;- df_train[complete.cases(df_train[, model_cols_needed]), ]
+
+# 儲存訓練集基準統計值（供簡易模式與缺值預設使用）
+AVG_AB_PER_GAME &lt;- mean(df_train$atbats / df_train$games, na.rm = TRUE)
+AVG_POS         &lt;- colMeans(df_train[, POS_COLS], na.rm = TRUE)
+AVG_DEFAULTS    &lt;- list(
+  years      = mean(df_train$years,      na.rm = TRUE),
+  gamesyr    = mean(df_train$gamesyr,    na.rm = TRUE),
+  bavg       = mean(df_train$bavg,       na.rm = TRUE) / 1000,
+  slugavg    = mean(df_train$slugavg,    na.rm = TRUE) / 100,
+  obp_approx = mean(df_train$obp_approx, na.rm = TRUE),
+  iso        = mean(df_train$iso,        na.rm = TRUE),
+  bbyr       = mean(df_train$bbyr,       na.rm = TRUE),
+  sbasesyr   = mean(df_train$sbasesyr,   na.rm = TRUE),
+  allstar    = mean(df_train$allstar,    na.rm = TRUE)
+)
+
+# ==============================================================================
+# 3. 模型建立：基準 OLS vs. 優化 OLS v2 vs. 優化 Gamma GLM v2
+# ==============================================================================
+fml_base &lt;- lsalary ~ years + gamesyr + bavg + hrunsyr + rbisyr
+
+fml_v2_ols &lt;- lsalary ~ years_cap + fa_eligible + post_fa_yrs +
+  gamesyr + obp_approx + iso + sbasesyr + allstar +
+  frstbase + scndbase + shrtstop + thrdbase + outfield
+
+fml_v2_gamma &lt;- salary ~ years_cap + fa_eligible + post_fa_yrs +
+  gamesyr + obp_approx + iso + sbasesyr + allstar +
+  frstbase + scndbase + shrtstop + thrdbase + outfield
+
+model_base   &lt;- lm(fml_base, data = df_train)
+model_ols_v2 &lt;- lm(fml_v2_ols, data = df_train)
+
+# Gamma GLM (log link)：直接建模原始金額期望值 E[Y|X]，免 Smearing 修正
+model_gamma_v2 &lt;- tryCatch(
+  glm(fml_v2_gamma, family = Gamma(link = &quot;log&quot;),
+      data = df_train, start = coef(model_ols_v2),
+      control = list(maxit = 100)),
+  error = function(e) {
+    glm(fml_v2_gamma, family = Gamma(link = &quot;log&quot;),
+        data = df_train, control = list(maxit = 100))
+  }
+)
+
+smear_base   &lt;- mean(exp(residuals(model_base)),   na.rm = TRUE)
+smear_ols_v2 &lt;- mean(exp(residuals(model_ols_v2)), na.rm = TRUE)
+
+cat(&quot;=== 優化版 OLS v2 摘要 ===\n&quot;)
+print(summary(model_ols_v2))
+
+if (requireNamespace(&quot;car&quot;, quietly = TRUE)) {
+  cat(&quot;\n=== 多重共線性檢驗 (VIF) ===\n&quot;)
+  print(round(car::vif(model_ols_v2), 2))
+}
+
+# ==============================================================================
+# 4. 評估指標函式與 1993 訓練集 10-Fold 交叉驗證（無資料洩漏）
+# ==============================================================================
+calc_metrics &lt;- function(actual, pred, label) {
+  err &lt;- pred - actual
+  ape &lt;- abs(err / actual) * 100
+  data.frame(
+    Model = label,
+    MAE   = round(mean(abs(err), na.rm = TRUE), 0),
+    RMSE  = round(sqrt(mean(err^2, na.rm = TRUE)), 0),
+    MAPE  = round(mean(ape, na.rm = TRUE), 1),
+    MdAPE = round(median(ape, na.rm = TRUE), 1)
+  )
+}
+
+set.seed(42)
+k &lt;- 10
+folds &lt;- sample(rep(seq_len(k), length.out = nrow(df_train)))
+cv_base &lt;- cv_ols &lt;- cv_gam &lt;- numeric(nrow(df_train))
+
+for (f in seq_len(k)) {
+  tr &lt;- df_train[folds != f, ]
+  va &lt;- df_train[folds == f, ]
+  
+  mb &lt;- lm(fml_base, data = tr)
+  mo &lt;- lm(fml_v2_ols, data = tr)
+  mg &lt;- tryCatch(
+    glm(fml_v2_gamma, family = Gamma(link = &quot;log&quot;), data = tr,
+        start = coef(mo), control = list(maxit = 100)),
+    error = function(e) {
+      glm(fml_v2_gamma, family = Gamma(link = &quot;log&quot;), data = tr,
+          control = list(maxit = 100))
+    }
+  )
+  
+  sb &lt;- mean(exp(residuals(mb)), na.rm = TRUE)
+  so &lt;- mean(exp(residuals(mo)), na.rm = TRUE)
+  
+  cv_base[folds == f] &lt;- exp(predict(mb, newdata = va)) * sb
+  cv_ols[folds == f]  &lt;- exp(predict(mo, newdata = va)) * so
+  cv_gam[folds == f]  &lt;- predict(mg, newdata = va, type = &quot;response&quot;)
+}
+cv_ens &lt;- 0.5 * (cv_ols + cv_gam)
+
+cat(&quot;\n=== 1993 訓練集 10-Fold CV 表現（1993 年幣值）===\n&quot;)
+print(rbind(
+  calc_metrics(df_train$salary, cv_base, &quot;Base (5變數 + Smearing)&quot;),
+  calc_metrics(df_train$salary, cv_ols,  &quot;OLS v2 (效率指標 + FA門檻 + Smearing)&quot;),
+  calc_metrics(df_train$salary, cv_gam,  &quot;Gamma GLM v2 (免 Smearing)&quot;),
+  calc_metrics(df_train$salary, cv_ens,  &quot;Ensemble v2 (OLS + Gamma 平均)&quot;)
+))
+
+# ==============================================================================
+# 5. 2026 年 13 位樣本外驗證與自由球員市場截距校準（LOOCV）
+# ==============================================================================
+players_2026 &lt;- data.frame(
+  name     = c(&quot;Seiya Suzuki&quot;,&quot;Jake Bauers&quot;,&quot;Luis Arraez&quot;,&quot;Ha-Seong Kim&quot;,
+               &quot;Alec Bohm&quot;,&quot;Gary Sanchez&quot;,&quot;Ty France&quot;,&quot;Gleyber Torres&quot;,
+               &quot;Ramon Laureano&quot;,&quot;Mauricio Dubon&quot;,&quot;Jazz Chisholm Jr.&quot;,
+               &quot;Paul Goldschmidt&quot;,&quot;Daulton Varsho&quot;),
+  actual   = c(22000000,14500000,15000000,5000000,10000000,6500000,
+               7500000,12000000,10000000,10000000,17250000,8000000,12000000),
+  years    = c(5,7,8,6,7,12,8,9,9,8,7,16,7),
+  gamesyr  = c(675/5, 757/7, 123.875, 106.5, 124.8571, 78.75, 121.625,
+               125.4444, 88.3333, 102.125, 102.2857, 136.1875, 112.5714),
+  bavg     = c(683/2540, 487/2181, 0.3159, 0.2336, 0.2735, 0.2234, 0.2667,
+               0.2635, 0.2498, 0.2613, 0.2446, 0.2863, 0.2255) * 1000,
+  slugavg  = c(1200/2540, 853/2181, 0.4143, 0.3615, 0.4096, 0.4584, 0.4136,
+               0.4272, 0.4399, 0.3794, 0.4438, 0.5013, 0.4161) * 100,
+  # 僅 Suzuki 與 Bauers 已有完整精確打數，其餘先用 NA 由場數推估（若有精確值可填入）
+  atbats   = c(2540, 2181, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA),
+  hits     = c(683,  487,  NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA),
+  hrunsyr  = c(113/5, 84/7, 5.25, 8.6667, 12.1429, 16.75, 12.75, 18,
+               12.5556, 6.375, 18.1429, 24.375, 15.8571),
+  rbisyr   = c(382/5, 297/7, 46.5, 37.6667, 69, 45.5833, 54.5, 61.4444,
+               38.7778, 34.125, 51.8571, 80.25, 47.8571),
+  sbasesyr = c(39/5, 50/7, 5.125, 14.3333, 2.8571, 0.5, 0.5, 6.3333,
+               8.7778, 4, 24.4286, 10.9375, 9.2857),
+  bb       = c(316,321,264,238,237,358,241,475,222,136,253,1115,237),
+  allstar  = c(0,0,0.5,0,0.1429,0.1667,0.125,0.3333,0,0,0.2857,0.4375,0) * 100,
+  frstbase = c(0,1,0,0,0,0,1,0,0,0,0,1,0),
+  scndbase = c(0,0,1,0,0,0,0,1,0,0,1,0,0),
+  shrtstop = c(0,0,0,1,0,0,0,0,0,0,0,0,0),
+  thrdbase = c(0,0,0,0,1,0,0,0,0,0,0,0,0),
+  outfield = c(1,0,0,0,0,0,0,0,1,1,0,0,1)
+)
+
+# 轉換為優化模型特徵
+players_2026$years_cap   &lt;- pmin(players_2026$years, 16)
+players_2026$fa_eligible &lt;- as.numeric(players_2026$years &gt;= 6)
+players_2026$post_fa_yrs &lt;- pmax(players_2026$years_cap - 6, 0)
+players_2026$bbyr        &lt;- players_2026$bb / players_2026$years
+
+atbatsyr_use &lt;- ifelse(
+  !is.na(players_2026$atbats),
+  players_2026$atbats / players_2026$years,
+  players_2026$gamesyr * AVG_AB_PER_GAME
+)
+hitsyr_use &lt;- ifelse(
+  !is.na(players_2026$hits),
+  players_2026$hits / players_2026$years,
+  (players_2026$bavg / 1000) * atbatsyr_use
+)
+players_2026$obp_approx &lt;- pmin(pmax((hitsyr_use + players_2026$bbyr) / (atbatsyr_use + players_2026$bbyr), 0), 1)
+players_2026$iso        &lt;- pmax((players_2026$slugavg / 100) - (players_2026$bavg / 1000), 0)
+
+# 計算未校準 2026 基準預測值
+players_2026$pred_base_smear &lt;- pmax(exp(predict(model_base,   newdata = players_2026)) * smear_base   * MULT_AP, MIN_SAL_2026)
+players_2026$pred_ols_v2     &lt;- pmax(exp(predict(model_ols_v2, newdata = players_2026)) * smear_ols_v2 * MULT_AP, MIN_SAL_2026)
+players_2026$pred_gamma_v2   &lt;- pmax(predict(model_gamma_v2,   newdata = players_2026, type = &quot;response&quot;) * MULT_AP, MIN_SAL_2026)
+players_2026$pred_ens_raw    &lt;- 0.5 * (players_2026$pred_ols_v2 + players_2026$pred_gamma_v2)
+
+# 自由球員市場截距校準（LOOCV 評估；另保留全域倍率供外部新球員使用）
+log_resid_ens &lt;- log(players_2026$actual) - log(players_2026$pred_ens_raw)
+players_2026$pred_ens_fa_loocv &lt;- sapply(seq_len(nrow(players_2026)), function(i) {
+  fa_shift &lt;- mean(log_resid_ens[-i])
+  max(players_2026$pred_ens_raw[i] * exp(fa_shift), MIN_SAL_2026)
+})
+FA_MULT_GLOBAL &lt;- exp(mean(log_resid_ens))
+
+cat(&quot;\n=== 2026 年 13 位球員預測誤差對比 ===\n&quot;)
+print(rbind(
+  calc_metrics(players_2026$actual, players_2026$pred_base_smear,  &quot;Base (含 Smearing)&quot;),
+  calc_metrics(players_2026$actual, players_2026$pred_ols_v2,      &quot;OLS v2 (未套 FA 校準)&quot;),
+  calc_metrics(players_2026$actual, players_2026$pred_gamma_v2,    &quot;Gamma GLM v2 (未套 FA 校準)&quot;),
+  calc_metrics(players_2026$actual, players_2026$pred_ens_raw,     &quot;Ensemble v2 (未套 FA 校準)&quot;),
+  calc_metrics(players_2026$actual, players_2026$pred_ens_fa_loocv,&quot;Ensemble v2 + FA 校準 (LOOCV)&quot;)
+))
+cat(&quot;FA 市場全域校準倍率 (FA_MULT_GLOBAL):&quot;, round(FA_MULT_GLOBAL, 4), &quot;\n&quot;)
+
+cat(&quot;\n=== 個別球員預測明細（重點檢視 Seiya Suzuki &amp; Jake Bauers）===\n&quot;)
+out_cols &lt;- players_2026[, c(&quot;name&quot;, &quot;actual&quot;, &quot;pred_base_smear&quot;, &quot;pred_ens_raw&quot;, &quot;pred_ens_fa_loocv&quot;)]
+out_cols[, -1] &lt;- round(out_cols[, -1], 0)
+print(out_cols)
+
+# ==============================================================================
+# 6. 使用者專用：彈性預測函式（支援「完整原始數據」與「簡易率值」雙模式）
+# ==============================================================================
+parse_pos &lt;- function(pos_input) {
+  key &lt;- tolower(trimws(as.character(pos_input)))
+  pos_vec &lt;- if (nzchar(key)) {
+    switch(
+      key,
+      &quot;frstbase&quot; = , &quot;1b&quot; = , &quot;first&quot;     = c(1, 0, 0, 0, 0),
+      &quot;scndbase&quot; = , &quot;2b&quot; = , &quot;second&quot;    = c(0, 1, 0, 0, 0),
+      &quot;shrtstop&quot; = , &quot;ss&quot; = , &quot;shortstop&quot; = c(0, 0, 1, 0, 0),
+      &quot;thrdbase&quot; = , &quot;3b&quot; = , &quot;third&quot;     = c(0, 0, 0, 1, 0),
+      &quot;outfield&quot; = , &quot;of&quot; = , &quot;lf&quot; = , &quot;cf&quot; = , &quot;rf&quot; = c(0, 0, 0, 0, 1),
+      &quot;catcher&quot;  = , &quot;c&quot;  = c(0, 0, 0, 0, 0),
+      &quot;dh&quot;       = c(1, 0, 0, 0, 0),
+      NULL
+    )
+  } else {
+    NULL
+  }
+  note &lt;- NULL
+  if (key == &quot;dh&quot;) {
+    note &lt;- &quot;1993 國聯無 DH，暫以接近進攻定位的一壘 (1B) 基準估算。&quot;
+  }
+  if (is.null(pos_vec)) {
+    pos_vec &lt;- as.numeric(AVG_POS)
+    if (nzchar(key) &amp;&amp; key != &quot;unknown&quot;) {
+      note &lt;- paste0(&quot;無法辨識守備位置「&quot;, pos_input, &quot;」，已改用聯盟平均守位比例。&quot;)
+    }
+  }
+  list(vec = setNames(pos_vec, POS_COLS), note = note)
+}
+
+predict_salary_2026 &lt;- function(
+    name        = &quot;未命名球員&quot;,
+    years       = AVG_DEFAULTS$years,
+    # --- 模式 A：完整生涯累計數據（填入這組會自動算出最精準的 OBP / SLG / ISO）---
+    games       = NULL,
+    atbats      = NULL,
+    hits        = NULL,
+    doubles     = NULL,
+    triples     = NULL,
+    hruns       = NULL,
+    bb          = NULL,
+    sbases      = NULL,
+    yrsallst    = NULL,
+    # --- 模式 B：簡易年均與率值（未填模式 A 時自動啟用）---
+    gamesyr     = AVG_DEFAULTS$gamesyr,
+    atbatsyr    = NULL,
+    bavg        = AVG_DEFAULTS$bavg,     # 支援 0.270 或 270
+    slugavg     = AVG_DEFAULTS$slugavg,  # 支援 0.450 或 45 或 450
+    bbyr        = AVG_DEFAULTS$bbyr,     # 生涯年均保送
+    sbasesyr    = AVG_DEFAULTS$sbasesyr,
+    allstar     = AVG_DEFAULTS$allstar,  # 支援小數 (&lt;1 如 0.25) 或百分比 (1~100 如 25)
+    # --- 守位與市場參數 ---
+    pos         = &quot;unknown&quot;,             # 1B / 2B / SS / 3B / OF / C / DH / unknown
+    market_mode = c(&quot;auto&quot;, &quot;fa&quot;, &quot;league&quot;),
+    model_type  = c(&quot;ensemble&quot;, &quot;ols&quot;, &quot;gamma&quot;),
+    verbose     = TRUE
+) {
+  market_mode &lt;- match.arg(market_mode)
+  model_type  &lt;- match.arg(model_type)
+  notes &lt;- character(0)
+  
+  if (is.na(years) || years &lt;= 0) {
+    stop(&quot;years（大聯盟年資）必須大於 0。&quot;)
+  }
+  
+  # 計算出賽 / 盜壘 / 全明星比例
+  g_yr  &lt;- if (!is.null(games))    games / years              else gamesyr
+  sb_yr &lt;- if (!is.null(sbases))   sbases / years             else sbasesyr
+  as_pct &lt;- if (!is.null(yrsallst)) {
+    (yrsallst / years) * 100
+  } else {
+    if (allstar &gt; 0 &amp;&amp; allstar &lt; 1) allstar * 100 else allstar
+  }
+  as_pct &lt;- min(max(as_pct, 0), 100)
+  
+  # 判斷使用完整累計模式或簡易率值模式
+  use_raw &lt;- all(!sapply(list(atbats, hits, doubles, triples, hruns, bb), is.null))
+  if (use_raw) {
+    if (atbats &lt;= 0) stop(&quot;atbats（打數）必須大於 0。&quot;)
+    avg_val &lt;- hits / atbats
+    slg_val &lt;- (hits + doubles + 2 * triples + 3 * hruns) / atbats
+    obp_val &lt;- (hits + bb) / (atbats + bb)
+    iso_val &lt;- slg_val - avg_val
+    bb_yr   &lt;- bb / years
+    input_mode &lt;- &quot;完整累計數據（精算模式）&quot;
+  } else {
+    avg_val &lt;- if (bavg &gt;= 1) bavg / 1000 else bavg
+    slg_val &lt;- if (slugavg &gt;= 100) {
+      slugavg / 1000
+    } else if (slugavg &gt;= 2) {
+      slugavg / 100
+    } else {
+      slugavg
+    }
+    bb_yr &lt;- if (!is.null(bb)) bb / years else bbyr
+    ab_yr &lt;- if (!is.null(atbatsyr)) {
+      atbatsyr
+    } else if (!is.null(atbats)) {
+      atbats / years
+    } else {
+      g_yr * AVG_AB_PER_GAME
+    }
+    hits_yr &lt;- avg_val * ab_yr
+    obp_val &lt;- (hits_yr + bb_yr) / (ab_yr + bb_yr)
+    iso_val &lt;- slg_val - avg_val
+    input_mode &lt;- &quot;簡易率值數據（推估模式）&quot;
+  }
+  
+  if (iso_val &lt; 0) {
+    notes &lt;- c(notes, &quot;長打率 (SLG) 小於打擊率 (AVG)，已將純長打力 ISO 下修至 0。&quot;)
+    iso_val &lt;- 0
+  }
+  obp_val &lt;- min(max(obp_val, 0), 1)
+  iso_val &lt;- min(max(iso_val, 0), 1.5)
+  
+  if (years &gt; 16) {
+    notes &lt;- c(notes, &quot;年資超過 16 年，已以 years_cap = 16 防範極端外插。&quot;)
+  }
+  if (avg_val &lt; 0.200 || avg_val &gt; 0.350) {
+    notes &lt;- c(notes, sprintf(&quot;打擊率 %.3f 偏離 1993 樣本常態區間，預測不確定性較高。&quot;, avg_val))
+  }
+  
+  pos_info &lt;- parse_pos(pos)
+  if (!is.null(pos_info$note)) notes &lt;- c(notes, pos_info$note)
+  p &lt;- pos_info$vec
+  
+  y_cap &lt;- min(max(years, 0), 16)
+  nd &lt;- data.frame(
+    years_cap   = y_cap,
+    fa_eligible = as.numeric(years &gt;= 6),
+    post_fa_yrs = max(y_cap - 6, 0),
+    gamesyr     = g_yr,
+    obp_approx  = obp_val,
+    iso         = iso_val,
+    sbasesyr    = sb_yr,
+    allstar     = as_pct,
+    frstbase    = p[&quot;frstbase&quot;],
+    scndbase    = p[&quot;scndbase&quot;],
+    shrtstop    = p[&quot;shrtstop&quot;],
+    thrdbase    = p[&quot;thrdbase&quot;],
+    outfield    = p[&quot;outfield&quot;]
+  )
+  
+  # 決定市場倍率模式
+  if (market_mode == &quot;fa&quot;) {
+    fa_mult &lt;- FA_MULT_GLOBAL
+    mkt_lbl &lt;- &quot;自由球員市場校準 (FA)&quot;
+  } else if (market_mode == &quot;league&quot;) {
+    fa_mult &lt;- 1
+    mkt_lbl &lt;- &quot;全聯盟基準倍率 (AP 2026 / 1993)&quot;
+  } else {
+    if (years &gt;= 6) {
+      fa_mult &lt;- FA_MULT_GLOBAL
+      mkt_lbl &lt;- &quot;自動判斷 → 自由球員市場校準 (年資 ≥ 6)&quot;
+    } else {
+      fa_mult &lt;- 1
+      mkt_lbl &lt;- &quot;自動判斷 → 全聯盟基準倍率 (年資 &lt; 6)&quot;
+    }
+  }
+  
+  # 計算各模型預測值與 95% 預測區間
+  ols_pred_mat &lt;- predict(model_ols_v2, newdata = nd, interval = &quot;prediction&quot;, level = 0.95)
+  pred_ols_med &lt;- max(exp(as.numeric(ols_pred_mat[1, &quot;fit&quot;])) * MULT_AP * fa_mult, MIN_SAL_2026)
+  pred_ols_avg &lt;- max(exp(as.numeric(ols_pred_mat[1, &quot;fit&quot;])) * smear_ols_v2 * MULT_AP * fa_mult, MIN_SAL_2026)
+  pi95_low     &lt;- max(exp(as.numeric(ols_pred_mat[1, &quot;lwr&quot;])) * MULT_AP * fa_mult, MIN_SAL_2026)
+  pi95_high    &lt;- max(exp(as.numeric(ols_pred_mat[1, &quot;upr&quot;])) * MULT_AP * fa_mult, MIN_SAL_2026)
+  
+  pred_gam_raw &lt;- as.numeric(predict(model_gamma_v2, newdata = nd, type = &quot;response&quot;))
+  pred_gam_avg &lt;- if (is.finite(pred_gam_raw) &amp;&amp; !is.na(pred_gam_raw)) {
+    max(pred_gam_raw * MULT_AP * fa_mult, MIN_SAL_2026)
+  } else {
+    pred_ols_avg
+  }
+  
+  pred_rec &lt;- switch(
+    model_type,
+    &quot;ols&quot;      = pred_ols_avg,
+    &quot;gamma&quot;    = pred_gam_avg,
+    &quot;ensemble&quot; = 0.5 * (pred_ols_avg + pred_gam_avg)
+  )
+  if (pred_rec &lt;= MIN_SAL_2026) {
+    notes &lt;- c(notes, sprintf(&quot;原始估值低於 2026 MLB 最低年薪，已自動夾擠至 $%s。&quot;,
+                              format(MIN_SAL_2026, big.mark = &quot;,&quot;)))
+  }
+  
+  fmt_usd &lt;- function(x) paste0(&quot;$&quot;, format(round(x, 0), big.mark = &quot;,&quot;))
+  
+  if (verbose) {
+    cat(&quot;\n=================================================\n&quot;)
+    cat(&quot; 球員：&quot;, name, &quot;（&quot;, input_mode, &quot;）\n&quot;, sep = &quot;&quot;)
+    cat(&quot; 市場口徑：&quot;, mkt_lbl, &quot;\n&quot;, sep = &quot;&quot;)
+    cat(&quot;-------------------------------------------------\n&quot;)
+    cat(sprintf(&quot; 衍生指標：年資 %g | 年均出賽 %.1f | AVG %.3f | OBP≈ %.3f | SLG %.3f | ISO %.3f | 年均盜壘 %.1f\n&quot;,
+                years, g_yr, avg_val, obp_val, slg_val, iso_val, sb_yr))
+    cat(&quot;-------------------------------------------------\n&quot;)
+    cat(&quot; 建議預估 2026 年薪 (&quot;, model_type, &quot;)：&quot;, fmt_usd(pred_rec), &quot;\n&quot;, sep = &quot;&quot;)
+    cat(&quot;   • OLS 中位數估值  ：&quot;, fmt_usd(pred_ols_med), &quot;\n&quot;, sep = &quot;&quot;)
+    cat(&quot;   • OLS 平均數估值  ：&quot;, fmt_usd(pred_ols_avg), &quot;\n&quot;, sep = &quot;&quot;)
+    cat(&quot;   • Gamma GLM 估值  ：&quot;, fmt_usd(pred_gam_avg), &quot;\n&quot;, sep = &quot;&quot;)
+    cat(&quot;   • 95% 預測區間    ：&quot;, fmt_usd(pi95_low), &quot; ~ &quot;, fmt_usd(pi95_high), &quot;\n&quot;, sep = &quot;&quot;)
+    if (length(notes) &gt; 0) {
+      cat(&quot;-------------------------------------------------\n&quot;)
+      for (nt in notes) cat(&quot; [提醒] &quot;, nt, &quot;\n&quot;, sep = &quot;&quot;)
+    }
+    cat(&quot;=================================================\n&quot;)
+  }
+  
+  invisible(list(
+    name             = name,
+    pred_recommended = pred_rec,
+    pred_ols_median  = pred_ols_med,
+    pred_ols_mean    = pred_ols_avg,
+    pred_gamma_mean  = pred_gam_avg,
+    pi95_low         = pi95_low,
+    pi95_high        = pi95_high,
+    fa_mult_used     = fa_mult,
+    derived          = c(years = years, gamesyr = g_yr, bavg = avg_val,
+                         obp_approx = obp_val, slugavg = slg_val,
+                         iso = iso_val, sbasesyr = sb_yr, allstar_pct = as_pct)
+  ))
+}
+
+# ==============================================================================
+# 7. 互動式終端輸入介面（使用者直接打字輸入即可預測）
+# ==============================================================================
+interactive_predict &lt;- function() {
+  ask_num &lt;- function(label, default_val, allow_null = FALSE) {
+    def_txt &lt;- if (allow_null &amp;&amp; is.null(default_val)) &quot;選填&quot; else round(default_val, 3)
+    raw &lt;- trimws(readline(paste0(label, &quot; [直接按 Enter = &quot;, def_txt, &quot;]: &quot;)))
+    if (!nzchar(raw)) return(default_val)
+    val &lt;- suppressWarnings(as.numeric(raw))
+    if (is.na(val)) {
+      cat(&quot;  → 格式無效，改用預設值。\n&quot;)
+      return(default_val)
+    }
+    val
+  }
+  
+  cat(&quot;\n=== MLB 2026 球員薪資互動預測工具 ===\n&quot;)
+  nm &lt;- trimws(readline(&quot;球員姓名: &quot;))
+  if (!nzchar(nm)) nm &lt;- &quot;測試球員&quot;
+  
+  mode &lt;- trimws(readline(&quot;輸入模式 (1 = 完整累計數據 [推薦], 2 = 簡易年均率值) [預設 1]: &quot;))
+  if (mode != &quot;2&quot;) mode &lt;- &quot;1&quot;
+  
+  yrs &lt;- ask_num(&quot;大聯盟年資 (years)&quot;, round(AVG_DEFAULTS$years))
+  pos &lt;- trimws(readline(&quot;守備位置 (1B/2B/SS/3B/OF/C/DH/unknown) [預設 unknown]: &quot;))
+  if (!nzchar(pos)) pos &lt;- &quot;unknown&quot;
+  
+  mkt &lt;- trimws(readline(&quot;市場口徑 (auto/fa/league；海外入札自由球員請填 fa) [預設 auto]: &quot;))
+  if (!(mkt %in% c(&quot;auto&quot;, &quot;fa&quot;, &quot;league&quot;))) mkt &lt;- &quot;auto&quot;
+  
+  if (mode == &quot;1&quot;) {
+    g   &lt;- ask_num(&quot;生涯總出賽 (games)&quot;,      round(AVG_DEFAULTS$gamesyr * yrs))
+    ab  &lt;- ask_num(&quot;生涯總打數 (atbats)&quot;,     round(AVG_DEFAULTS$gamesyr * AVG_AB_PER_GAME * yrs))
+    h   &lt;- ask_num(&quot;生涯總安打 (hits)&quot;,       round(AVG_DEFAULTS$gamesyr * AVG_AB_PER_GAME * yrs * AVG_DEFAULTS$bavg))
+    d2  &lt;- ask_num(&quot;生涯二壘安打 (doubles)&quot;,  0)
+    d3  &lt;- ask_num(&quot;生涯三壘安打 (triples)&quot;,  0)
+    hr  &lt;- ask_num(&quot;生涯全壘打 (hruns)&quot;,      0)
+    bb  &lt;- ask_num(&quot;生涯總保送 (bb)&quot;,         round(AVG_DEFAULTS$bbyr * yrs))
+    sb  &lt;- ask_num(&quot;生涯總盜壘 (sbases)&quot;,     round(AVG_DEFAULTS$sbasesyr * yrs))
+    als &lt;- ask_num(&quot;入選全明星次數 (yrsallst)&quot;, 0)
+    
+    predict_salary_2026(
+      name = nm, years = yrs, games = g, atbats = ab, hits = h,
+      doubles = d2, triples = d3, hruns = hr, bb = bb, sbases = sb,
+      yrsallst = als, pos = pos, market_mode = mkt
+    )
+  } else {
+    g_yr   &lt;- ask_num(&quot;年均出賽 (gamesyr)&quot;,      AVG_DEFAULTS$gamesyr)
+    avg_in &lt;- ask_num(&quot;打擊率 (如 0.270 或 270)&quot;, AVG_DEFAULTS$bavg)
+    slg_in &lt;- ask_num(&quot;長打率 (如 0.450 或 45)&quot;,  AVG_DEFAULTS$slugavg)
+    bb_yr  &lt;- ask_num(&quot;年均保送 (bbyr)&quot;,          AVG_DEFAULTS$bbyr)
+    sb_yr  &lt;- ask_num(&quot;年均盜壘 (sbasesyr)&quot;,      AVG_DEFAULTS$sbasesyr)
+    as_in  &lt;- ask_num(&quot;全明星入選率% (如 0 或 25)&quot;, 0)
+    
+    predict_salary_2026(
+      name = nm, years = yrs, gamesyr = g_yr, bavg = avg_in,
+      slugavg = slg_in, bbyr = bb_yr, sbasesyr = sb_yr,
+      allstar = as_in, pos = pos, market_mode = mkt
+    )
+  }
+}
+
+# ==============================================================================
+# 8. 實際示範：用你提供的兩筆 2026 真實累計數據直接測試
+# ==============================================================================
+# 鈴木誠也（年資雖 5 年，但屬海外入札簽約，故示範 market_mode = &quot;fa&quot;）
+predict_salary_2026(
+  name = &quot;Seiya Suzuki&quot;, years = 5, games = 675, atbats = 2540,
+  hits = 683, doubles = 142, triples = 18, hruns = 113,
+  bb = 316, sbases = 39, yrsallst = 0, pos = &quot;OF&quot;, market_mode = &quot;fa&quot;
+)
+
+# Jake Bauers（年資 7 年，auto 會自動套用 FA 市場校準）
+predict_salary_2026(
+  name = &quot;Jake Bauers&quot;, years = 7, games = 757, atbats = 2181,
+  hits = 487, doubles = 100, triples = 7, hruns = 84,
+  bb = 321, sbases = 50, yrsallst = 0, pos = &quot;1B&quot;, market_mode = &quot;auto&quot;
+)
+
+# 取消下面註解即可啟動終端機互動輸入模式：
+# interactive_predict()</code></pre>
+			</details>
+
+			<hr style="border: none; border-top: 1px solid #24344d; margin: 28px 0;">
+
+			<p>
+				<b>方法一（未採用）</b>的所有分析亦以 R 語言完成，使用套件 glmnet（Lasso）、robustbase（穩健回歸）、
+				ggplot2、ggrepel 與 patchwork（繪圖）。下載下面兩個檔案放在同一個資料夾，
+				在 RStudio 將工作目錄設為該資料夾後執行，即可重現方法一結果與比較圖。
+			</p>
+			<div class="downloads">
+				<a class="btn" href="salary_4models.R" download>下載方法一 R 程式（salary_4models.R）</a>
+				<a class="btn" href="players_2026.csv" download>下載方法一資料（players_2026.csv）</a>
+			</div>
+			<p class="note">
+				方法一需要先安裝套件：install.packages(c("glmnet", "robustbase", "ggplot2", "ggrepel", "patchwork"))
+			</p>
+			<details>
+				<summary>點我展開方法一完整 R 程式碼（salary_4models.R）</summary>
 				<pre><code># ============================================================
 # 2026 球員薪資預測：四模型比較
 #   1. 簡單回歸（OLS，基準）

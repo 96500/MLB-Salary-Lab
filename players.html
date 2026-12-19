@@ -5,6 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>球員資料 | MLB Salary Lab</title>
 	<style>
+		* { box-sizing: border-box; }
 		body {
 			margin: 0;
 			font-family: Arial, "Microsoft JhengHei", sans-serif;
@@ -26,98 +27,248 @@
 			margin-left: 25px;
 		}
 		nav a:hover, nav a.active { color: #e63946; }
-		.hero { text-align: center; padding: 100px 20px; }
-		.hero h2 { font-size: 48px; margin-bottom: 20px; }
-		.hero p { color: #b8c4d6; font-size: 18px; }
-		.hero button {
-			background-color: #e63946;
-			color: white;
-			border: none;
-			padding: 15px 30px;
-			font-size: 16px;
-			cursor: pointer;
-			border-radius: 5px;
-			margin-top: 20px;
-		}
-		.hero button:hover { background-color: #b92532; }
 
-		/* ---- 內容頁共用 ---- */
-		main { max-width: 960px; margin: 0 auto; padding: 50px 20px; line-height: 1.7; }
-		main h2 { font-size: 34px; margin-top: 0; }
-		.intro { color: #b8c4d6; }
-		.method {
+		main { max-width: 1120px; margin: 0 auto; padding: 50px 20px; line-height: 1.7; }
+		main h2 { font-size: 34px; margin-top: 0; margin-bottom: 10px; }
+		.intro { color: #b8c4d6; margin-bottom: 22px; }
+		.intro a { color: #ffd166; text-decoration: none; }
+		.intro a:hover { text-decoration: underline; }
+
+		/* ---- 面板共用 ---- */
+		.panel {
 			background-color: #101e33;
 			border-radius: 8px;
-			padding: 30px;
-			margin-top: 35px;
-			border-left: 6px solid #e63946;
-		}
-		.method.rejected { border-left-color: #6b7a90; }
-		.method h3 { margin-top: 0; font-size: 24px; }
-		.method h4 { color: #e63946; margin-bottom: 6px; }
-		.method.rejected h4 { color: #b8c4d6; }
-		.tag {
-			display: inline-block;
-			font-size: 13px;
-			padding: 3px 10px;
-			border-radius: 20px;
-			margin-left: 10px;
-			vertical-align: middle;
-			background-color: #e63946;
-		}
-		.tag.grey { background-color: #6b7a90; }
-		table { border-collapse: collapse; width: 100%; margin: 10px 0; }
-		th, td { padding: 8px 12px; text-align: center; border-bottom: 1px solid #24344d; }
-		th { color: #b8c4d6; font-weight: normal; }
-		tr.best td { color: #ffd166; }
-		tr.baseline td { color: #8996a8; }
-		.note { color: #8996a8; font-size: 14px; }
-		.figure img { width: 100%; border-radius: 6px; background: white; }
-		.placeholder { color: #8996a8; text-align: center; padding: 80px 20px; }
-
-		/* ---- 補充資料（R 程式碼）---- */
-		.supplement {
-			background-color: #101e33;
-			border-radius: 8px;
-			padding: 30px;
-			margin-top: 35px;
+			padding: 24px 26px;
+			margin-bottom: 26px;
 			border-left: 6px solid #2a6f97;
 		}
-		.supplement h3 { margin-top: 0; font-size: 24px; }
-		.downloads { display: flex; flex-wrap: wrap; gap: 12px; margin: 15px 0; }
-		.btn {
-			display: inline-block;
-			background-color: #2a6f97;
-			color: white;
-			text-decoration: none;
-			padding: 10px 18px;
-			border-radius: 5px;
-			font-size: 15px;
+		.panel.red { border-left-color: #e63946; }
+		.panel h3 { margin-top: 0; margin-bottom: 6px; font-size: 21px; }
+		.panel-sub { color: #8996a8; font-size: 14px; margin-top: 0; margin-bottom: 16px; }
+
+		/* ---- 下載與快速連結列 ---- */
+		.dl-row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+			margin-top: 12px;
 		}
-		.btn:hover { background-color: #1f5574; }
-		details { margin-top: 15px; }
-		summary { cursor: pointer; color: #b8c4d6; }
-		summary:hover { color: white; }
-		pre {
+		.btn-dl {
+			display: inline-block;
+			background-color: #1b3250;
+			color: #e2e8f0;
+			border: 1px solid #2e4c73;
+			text-decoration: none;
+			padding: 7px 14px;
+			border-radius: 5px;
+			font-size: 13px;
+			transition: background-color 0.2s;
+		}
+		.btn-dl:hover { background-color: #2a6f97; color: white; }
+
+		/* ---- 年度切換頁籤 ---- */
+		.tabs {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 12px;
+			margin-bottom: 22px;
+		}
+		.tab-btn {
+			background-color: #101e33;
+			color: #b8c4d6;
+			border: 1px solid #2c415e;
+			padding: 12px 22px;
+			border-radius: 8px;
+			font-size: 16px;
+			font-weight: bold;
+			cursor: pointer;
+			transition: all 0.2s;
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+		}
+		.tab-btn:hover { border-color: #e63946; color: white; }
+		.tab-btn.active {
+			background-color: #e63946;
+			border-color: #e63946;
+			color: white;
+		}
+		.tab-count {
+			font-size: 12px;
+			font-weight: normal;
+			padding: 2px 8px;
+			border-radius: 999px;
+			background-color: rgba(11, 20, 36, 0.45);
+			color: #f1f5f9;
+		}
+
+		/* ---- KPI 摘要卡片 ---- */
+		.kpi-grid {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 14px;
+			margin-bottom: 20px;
+		}
+		.kpi-card {
 			background-color: #0b1424;
 			border: 1px solid #24344d;
-			border-radius: 6px;
-			padding: 16px;
-			overflow-x: auto;
-			max-height: 600px;
-			font-size: 13px;
-			line-height: 1.5;
+			border-top: 3px solid #2a6f97;
+			border-radius: 8px;
+			padding: 14px 16px;
 		}
-		pre code { font-family: Consolas, "Courier New", monospace; color: #e0e6ef; }
+		.kpi-card.accent { border-top-color: #e63946; }
+		.kpi-card.gold { border-top-color: #ffd166; }
+		.kpi-label { font-size: 12px; color: #9fb2ca; }
+		.kpi-value { font-size: 24px; font-weight: bold; margin: 4px 0 2px; color: #ffffff; }
+		.kpi-sub { font-size: 12px; color: #7c93b0; }
 
+		/* ---- 篩選工具列 ---- */
+		.toolbar {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px 14px;
+			align-items: center;
+			background-color: #0b1424;
+			border: 1px solid #24344d;
+			border-radius: 8px;
+			padding: 12px 14px;
+			margin-bottom: 16px;
+		}
+		.toolbar label {
+			font-size: 13px;
+			color: #9fb2ca;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+		}
+		.toolbar input[type="text"],
+		.toolbar select {
+			background-color: #101e33;
+			color: white;
+			border: 1px solid #2c415e;
+			border-radius: 5px;
+			padding: 7px 10px;
+			font-size: 13px;
+			font-family: inherit;
+			outline: none;
+		}
+		.toolbar input[type="text"]:focus,
+		.toolbar select:focus { border-color: #e63946; }
+		.toolbar .match-info {
+			margin-left: auto;
+			font-size: 13px;
+			color: #ffd166;
+		}
+
+		/* ---- 資料表格 ---- */
+		.table-wrap { overflow-x: auto; }
+		table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+		th, td { padding: 9px 8px; text-align: center; border-bottom: 1px solid #22324a; white-space: nowrap; }
+		th {
+			color: #b8c4d6;
+			font-weight: normal;
+			background-color: #0d192b;
+			position: sticky;
+			top: 0;
+		}
+		td.left { text-align: left; }
+		td.num { font-family: Consolas, "Courier New", monospace; }
+		tbody tr.data-row { cursor: pointer; transition: background-color 0.15s; }
+		tbody tr.data-row:hover { background-color: #172a45; }
+		tbody tr.data-row.expanded { background-color: #1a304f; }
+		tbody tr.detail-row td {
+			background-color: #09111f;
+			padding: 14px 18px;
+			text-align: left;
+			white-space: normal;
+			border-bottom: 2px solid #2a6f97;
+		}
+
+		.pos-badge {
+			display: inline-block;
+			font-family: Consolas, "Courier New", monospace;
+			font-size: 12px;
+			font-weight: bold;
+			padding: 2px 7px;
+			border-radius: 4px;
+			background-color: #1b314d;
+			color: #93c5fd;
+			border: 1px solid #2c4c73;
+		}
+		.lg-badge {
+			display: inline-block;
+			font-size: 11px;
+			padding: 2px 7px;
+			border-radius: 4px;
+			font-weight: bold;
+		}
+		.lg-badge.nl { background-color: rgba(230, 57, 70, 0.22); color: #ff8b94; border: 1px solid #e63946; }
+		.lg-badge.al { background-color: rgba(59, 130, 246, 0.22); color: #93c5fd; border: 1px solid #3b82f6; }
+		.use-badge {
+			display: inline-block;
+			font-size: 11px;
+			padding: 2px 8px;
+			border-radius: 999px;
+		}
+		.use-badge.both { background-color: rgba(255, 209, 102, 0.18); color: #ffd166; border: 1px solid #9e812c; }
+		.use-badge.m1 { background-color: rgba(107, 122, 144, 0.28); color: #cbd5e1; border: 1px solid #6b7a90; }
+
+		/* ---- 展開詳情格 ---- */
+		.detail-grid {
+			display: grid;
+			grid-template-columns: repeat(5, minmax(0, 1fr));
+			gap: 8px;
+			margin-top: 8px;
+		}
+		.detail-box {
+			background-color: #101e33;
+			border: 1px solid #21344f;
+			border-radius: 5px;
+			padding: 7px 10px;
+		}
+		.detail-box .dk { font-size: 11px; color: #8996a8; }
+		.detail-box .dv { font-size: 14px; font-weight: bold; color: #f1f5f9; font-family: Consolas, "Courier New", monospace; }
+		.detail-title { font-size: 13px; color: #ffd166; font-weight: bold; }
+
+		/* ---- 分頁列 ---- */
+		.pagination {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: space-between;
+			align-items: center;
+			gap: 10px;
+			margin-top: 16px;
+			font-size: 13px;
+			color: #9fb2ca;
+		}
+		.page-btns { display: flex; gap: 6px; align-items: center; }
+		.page-btn {
+			background-color: #0b1424;
+			color: #e2e8f0;
+			border: 1px solid #2c415e;
+			padding: 6px 12px;
+			border-radius: 5px;
+			cursor: pointer;
+			font-size: 13px;
+		}
+		.page-btn:hover:not(:disabled) { border-color: #e63946; color: white; }
+		.page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+		.hidden { display: none !important; }
+		.note { color: #8996a8; font-size: 13px; margin-top: 10px; }
 		footer { text-align: center; padding: 25px; color: #8996a8; }
+
+		@media (max-width: 900px) {
+			.kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+			.detail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+		}
 		@media (max-width: 720px) {
 			header { padding: 20px; flex-direction: column; gap: 18px; }
 			nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 			nav a { margin-left: 0; }
-			.hero h2 { font-size: 36px; }
-			.method { padding: 20px; }
-			th, td { padding: 6px 4px; font-size: 14px; }
+			.panel { padding: 18px; }
+			.toolbar .match-info { margin-left: 0; width: 100%; }
+			.detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 		}
 	</style>
 </head>
@@ -126,10 +277,916 @@
 		<h1><a href="index.html">MLB SALARY LAB</a></h1>
 		<nav><a href="index.html">首頁</a><a href="analytics.html">薪資分析</a><a href="players.html" class="active">球員資料</a><a href="predictor.html">薪資預測</a><a href="methodology.html">研究方法</a></nav>
 	</header>
+
 	<main>
-		<h2>球員資料</h2>
-		<p class="placeholder">此頁面建置中，敬請期待。</p>
+		<h2>MLB 球員基本資料（1993 &amp; 2026）</h2>
+		<p class="intro">
+			本頁收錄本研究所使用的兩份核心資料集：<b>1993 年 353 位 MLB 球員大樣本訓練資料</b>（<code>mlb1.new.xlsx</code>，方法二模型基礎）與
+			<b>2026 年 14 位實名 MLB 球員驗證資料</b>（<code>players_2026.csv</code>）。點選表格中任一位球員，即可展開檢視其完整生涯原始數據與衍生打擊效率指標。
+		</p>
+
+		<!-- 兩期資料總覽對比 -->
+		<section class="panel">
+			<h3>1993 vs. 2026 兩期資料集基本統計對照</h3>
+			<p class="panel-sub">對比兩期資料在樣本規模、薪資水準與進攻表現上的差異（1993 樣本量為 2026 的 25 倍）。</p>
+			<div class="table-wrap">
+				<table style="font-size: 13px;">
+					<thead>
+						<tr>
+							<th>資料集</th>
+							<th>樣本</th>
+							<th>平均年薪</th>
+							<th>中位數</th>
+							<th>薪資區間</th>
+							<th>年資</th>
+							<th>出賽/年</th>
+							<th>AVG</th>
+							<th>OBP≈</th>
+							<th>SLG</th>
+							<th>ISO</th>
+							<th>HR/年</th>
+							<th>全明星</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td class="left"><b>1993 訓練集</b></td>
+							<td class="num" style="color:#ffd166;font-weight:bold;">353 位</td>
+							<td class="num">$134.6萬</td>
+							<td class="num">$67.5萬</td>
+							<td class="num">$10.9萬～$632.9萬</td>
+							<td class="num">6.33 年</td>
+							<td class="num">90.1</td>
+							<td class="num">0.267</td>
+							<td class="num">0.325</td>
+							<td class="num">0.395</td>
+							<td class="num">0.129</td>
+							<td class="num">7.1</td>
+							<td class="num">29.2%</td>
+						</tr>
+						<tr>
+							<td class="left"><b>2026 驗證集</b></td>
+							<td class="num">14 位</td>
+							<td class="num">$1,096.4萬</td>
+							<td class="num">$1,000.0萬</td>
+							<td class="num">$375萬～$2,200萬</td>
+							<td class="num">8.43 年</td>
+							<td class="num">112.3</td>
+							<td class="num">0.256</td>
+							<td class="num">0.322</td>
+							<td class="num">0.424</td>
+							<td class="num">0.169</td>
+							<td class="num">14.2</td>
+							<td class="num">57.1%</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="dl-row">
+				<a class="btn-dl" href="players_2026.csv" download>下載 2026 原始資料（players_2026.csv）</a>
+				<a class="btn-dl" href="mlb1.new.xlsx" download>下載 1993 原始資料（mlb1.new.xlsx）</a>
+			</div>
+		</section>
+
+		<!-- 年度資料集切換頁籤 -->
+		<div class="tabs">
+			<button type="button" class="tab-btn active" id="tab-btn-2026" onclick="switchTab('2026')">
+				2026 年 MLB 球員資料 <span class="tab-count">14 位實名球員</span>
+			</button>
+			<button type="button" class="tab-btn" id="tab-btn-1993" onclick="switchTab('1993')">
+				1993 年 MLB 球員資料 <span class="tab-count">353 位大樣本訓練集</span>
+			</button>
+		</div>
+
+		<!-- ================= 2026 球員區塊 ================= -->
+		<section class="panel red" id="section-2026">
+			<h3>2026 年 MLB 球員基本資料（N = 14）</h3>
+			<p class="panel-sub">資料來源：<code>players_2026.csv</code>。包含方法二跨期驗證的 13 位球員，以及方法一另納入的 Cedric Mullins。點選任一列可展開完整生涯累積數據。</p>
+
+			<div class="kpi-grid">
+				<div class="kpi-card accent">
+					<div class="kpi-label">2026 實名樣本數</div>
+					<div class="kpi-value">14 位</div>
+					<div class="kpi-sub">13 位用於方法二驗證，14 位用於方法一</div>
+				</div>
+				<div class="kpi-card gold">
+					<div class="kpi-label">2026 平均年薪</div>
+					<div class="kpi-value">$1,096.4 萬</div>
+					<div class="kpi-sub">中位數 $1,000.0 萬</div>
+				</div>
+				<div class="kpi-card">
+					<div class="kpi-label">最高 ／ 最低年薪</div>
+					<div class="kpi-value">$2,200 萬</div>
+					<div class="kpi-sub">鈴木誠也最高 ｜ Mullins $375 萬最低</div>
+				</div>
+				<div class="kpi-card">
+					<div class="kpi-label">平均年資 ／ 年均出賽</div>
+					<div class="kpi-value">8.43 年</div>
+					<div class="kpi-sub">年資 5～16 年 ｜ 平均 112.3 場/年</div>
+				</div>
+			</div>
+
+			<div class="toolbar">
+				<label>搜尋姓名：<input type="text" id="q26" placeholder="輸入英文或中文姓名..." oninput="render2026()"></label>
+				<label>守備位置：
+					<select id="pos26" onchange="render2026()">
+						<option value="ALL">全部守位</option>
+						<option value="1B">一壘手 (1B)</option>
+						<option value="2B">二壘手 (2B)</option>
+						<option value="SS">游擊手 (SS)</option>
+						<option value="3B">三壘手 (3B)</option>
+						<option value="OF">外野手 (OF)</option>
+						<option value="C">捕手 (C)</option>
+					</select>
+				</label>
+				<label>研究用途：
+					<select id="use26" onchange="render2026()">
+						<option value="ALL">全部</option>
+						<option value="both">方法一＆二共用 (13)</option>
+						<option value="m1">僅方法一 (1)</option>
+					</select>
+				</label>
+				<label>排序：
+					<select id="sort26" onchange="render2026()">
+						<option value="sal_desc">2026 年薪（高 → 低）</option>
+						<option value="yrs_desc">大聯盟年資（高 → 低）</option>
+						<option value="avg_desc">打擊率 AVG（高 → 低）</option>
+						<option value="slg_desc">長打率 SLG（高 → 低）</option>
+						<option value="hr_desc">生涯全壘打（高 → 低）</option>
+						<option value="as_desc">全明星次數（高 → 低）</option>
+					</select>
+				</label>
+				<span class="match-info" id="info26">顯示 14 / 14 位</span>
+			</div>
+
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th>球員姓名</th>
+							<th>守位</th>
+							<th>年資</th>
+							<th>2026 年薪</th>
+							<th>年均出賽</th>
+							<th>AVG</th>
+							<th>OBP≈</th>
+							<th>SLG</th>
+							<th>ISO</th>
+							<th>生涯 HR</th>
+							<th>生涯 RBI</th>
+							<th>全明星</th>
+							<th>收錄範圍</th>
+						</tr>
+					</thead>
+					<tbody id="tbody-2026"></tbody>
+				</table>
+			</div>
+			<p class="note">提示：點擊任一球員列即可展開其總出賽、總打數、安打、長打分布、保送、三振、盜壘、守備率與所屬球隊總薪資。</p>
+		</section>
+
+		<!-- ================= 1993 球員區塊 ================= -->
+		<section class="panel hidden" id="section-1993">
+			<h3>1993 年 MLB 球員基本資料（N = 353 大樣本訓練集）</h3>
+			<p class="panel-sub">資料來源：Wooldridge 經典 MLB 開季薪資資料集 <code>mlb1.new.xlsx</code>（原始資料為去識別化球員紀錄，依序編號為 <code>#001</code>～<code>#353</code>）。點選任一列可展開完整 17 項生涯數據。</p>
+
+			<div class="kpi-grid">
+				<div class="kpi-card accent">
+					<div class="kpi-label">1993 有效訓練樣本</div>
+					<div class="kpi-value">353 位</div>
+					<div class="kpi-sub">國聯 NL 168 位 ｜ 美聯 AL 185 位</div>
+				</div>
+				<div class="kpi-card gold">
+					<div class="kpi-label">1993 平均年薪</div>
+					<div class="kpi-value">$134.6 萬</div>
+					<div class="kpi-sub">中位數 $67.5 萬（最低 $10.9 萬）</div>
+				</div>
+				<div class="kpi-card">
+					<div class="kpi-label">守備位置分布</div>
+					<div class="kpi-value">6 大守位</div>
+					<div class="kpi-sub">OF 136 · C 52 · SS 49 · 1B 45 · 2B 37 · 3B 34</div>
+				</div>
+				<div class="kpi-card">
+					<div class="kpi-label">自由球員資格（≥ 6 年）</div>
+					<div class="kpi-value" id="kpi93-fa">182 位</div>
+					<div class="kpi-sub">年資範圍 1～20 年 ｜ 平均 6.33 年</div>
+				</div>
+			</div>
+
+			<div class="toolbar">
+				<label>編號搜尋：<input type="text" id="q93" placeholder="例如 001 或 35..." style="width:130px;" oninput="page93=1; render1993()"></label>
+				<label>守位：
+					<select id="pos93" onchange="page93=1; render1993()">
+						<option value="ALL">全部 (353)</option>
+						<option value="OF">外野 OF (136)</option>
+						<option value="C">捕手 C (52)</option>
+						<option value="SS">游擊 SS (49)</option>
+						<option value="1B">一壘 1B (45)</option>
+						<option value="2B">二壘 2B (37)</option>
+						<option value="3B">三壘 3B (34)</option>
+					</select>
+				</label>
+				<label>聯盟：
+					<select id="lg93" onchange="page93=1; render1993()">
+						<option value="ALL">全部聯盟</option>
+						<option value="1">國聯 (NL)</option>
+						<option value="0">美聯 (AL)</option>
+					</select>
+				</label>
+				<label>年資階段：
+					<select id="fa93" onchange="page93=1; render1993()">
+						<option value="ALL">全部年資</option>
+						<option value="pre">年資 &lt; 6 年（仲裁期）</option>
+						<option value="fa">年資 ≥ 6 年（FA 資格）</option>
+					</select>
+				</label>
+				<label>排序：
+					<select id="sort93" onchange="page93=1; render1993()">
+						<option value="id_asc">原始編號（#001 → #353）</option>
+						<option value="sal_desc">1993 年薪（高 → 低）</option>
+						<option value="sal_asc">1993 年薪（低 → 高）</option>
+						<option value="yrs_desc">大聯盟年資（高 → 低）</option>
+						<option value="avg_desc">打擊率 AVG（高 → 低）</option>
+						<option value="slg_desc">長打率 SLG（高 → 低）</option>
+						<option value="hr_desc">生涯全壘打（高 → 低）</option>
+						<option value="as_desc">全明星次數（高 → 低）</option>
+					</select>
+				</label>
+				<label>每頁：
+					<select id="per93" onchange="page93=1; render1993()">
+						<option value="25" selected>25 筆</option>
+						<option value="50">50 筆</option>
+						<option value="100">100 筆</option>
+						<option value="500">全部顯示</option>
+					</select>
+				</label>
+				<span class="match-info" id="info93">符合 353 筆</span>
+			</div>
+
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th>編號</th>
+							<th>聯盟</th>
+							<th>守位</th>
+							<th>年資</th>
+							<th>1993 年薪</th>
+							<th>年均出賽</th>
+							<th>AVG</th>
+							<th>OBP≈</th>
+							<th>SLG</th>
+							<th>ISO</th>
+							<th>生涯 HR</th>
+							<th>生涯 RBI</th>
+							<th>全明星</th>
+						</tr>
+					</thead>
+					<tbody id="tbody-1993"></tbody>
+				</table>
+			</div>
+
+			<div class="pagination">
+				<span id="page93-status">第 1 / 15 頁（顯示第 1～25 筆，共 353 筆）</span>
+				<div class="page-btns">
+					<button type="button" class="page-btn" id="btn93-first" onclick="goPage93(1)">首頁</button>
+					<button type="button" class="page-btn" id="btn93-prev" onclick="goPage93(page93 - 1)">上一頁</button>
+					<button type="button" class="page-btn" id="btn93-next" onclick="goPage93(page93 + 1)">下一頁</button>
+					<button type="button" class="page-btn" id="btn93-last" onclick="goPage93(totalPages93)">末頁</button>
+				</div>
+			</div>
+			<p class="note">提示：點擊任一列可展開該位 1993 年球員的完整生涯累計數據（打數、得分、安打、二/三壘打、保送、三振、盜壘、守備率與團隊總薪資）。</p>
+		</section>
 	</main>
+
 	<footer>MLB Salary Lab © 2026</footer>
+
+	<script>
+		// =========================================================================
+		// 2026 年 14 位實名 MLB 球員原始資料（來源：players_2026.csv）
+		// =========================================================================
+		const DATA_2026 = [
+			{ id: 1,  name: "Seiya Suzuki",     zh: "鈴木誠也", pos: "OF", use: "both", salary: 22000000, teamsal: 218252715, years: 5,  games: 675,  atbats: 2540, runs: 374,  hits: 683,  d2: 142, d3: 18, hr: 113, rbi: 382,  bb: 316,  so: 719,  sb: 39,  fld: 0.9840, allstar: 0 },
+			{ id: 2,  name: "Jake Bauers",      zh: "鮑爾斯",   pos: "1B", use: "both", salary: 14500000, teamsal: 207988016, years: 7,  games: 757,  atbats: 2181, runs: 315,  hits: 487,  d2: 100, d3: 7,  hr: 84,  rbi: 297,  bb: 321,  so: 725,  sb: 50,  fld: 0.9904, allstar: 0 },
+			{ id: 3,  name: "Luis Arraez",      zh: "阿萊茲",   pos: "2B", use: "both", salary: 15000000, teamsal: 306689555, years: 8,  games: 991,  atbats: 3840, runs: 503,  hits: 1213, d2: 202, d3: 25, hr: 42,  rbi: 372,  bb: 264,  so: 243,  sb: 41,  fld: 0.9900, allstar: 4 },
+			{ id: 4,  name: "Ha-Seong Kim",     zh: "金河成",   pos: "SS", use: "both", salary: 5000000,  teamsal: 202081991, years: 6,  games: 639,  atbats: 2025, runs: 259,  hits: 473,  d2: 85,  d3: 9,  hr: 52,  rbi: 226,  bb: 238,  so: 449,  sb: 86,  fld: 0.9750, allstar: 0 },
+			{ id: 5,  name: "Alec Bohm",        zh: "波姆",     pos: "3B", use: "both", salary: 10000000, teamsal: 149648742, years: 7,  games: 874,  atbats: 3269, runs: 396,  hits: 894,  d2: 172, d3: 9,  hr: 85,  rbi: 483,  bb: 237,  so: 607,  sb: 20,  fld: 0.9740, allstar: 1 },
+			{ id: 6,  name: "Gary Sanchez",     zh: "桑切斯",   pos: "C",  use: "both", salary: 6500000,  teamsal: 83298123,  years: 12, games: 945,  atbats: 3152, runs: 454,  hits: 704,  d2: 130, d3: 4,  hr: 201, rbi: 547,  bb: 358,  so: 947,  sb: 6,   fld: 0.9890, allstar: 2 },
+			{ id: 7,  name: "Ty France",        zh: "法蘭斯",   pos: "1B", use: "both", salary: 7500000,  teamsal: 218252715, years: 8,  games: 973,  atbats: 3397, runs: 423,  hits: 906,  d2: 181, d3: 6,  hr: 102, rbi: 436,  bb: 241,  so: 708,  sb: 4,   fld: 0.9970, allstar: 1 },
+			{ id: 8,  name: "Gleyber Torres",   zh: "托雷斯",   pos: "2B", use: "both", salary: 12000000, teamsal: 291951676, years: 9,  games: 1129, atbats: 4171, runs: 596,  hits: 1099, d2: 189, d3: 4,  hr: 162, rbi: 553,  bb: 475,  so: 928,  sb: 57,  fld: 0.9720, allstar: 3 },
+			{ id: 9,  name: "Ramon Laureano",   zh: "勞雷亞諾", pos: "OF", use: "both", salary: 10000000, teamsal: 291951676, years: 9,  games: 795,  atbats: 2730, runs: 401,  hits: 682,  d2: 154, d3: 13, hr: 113, rbi: 349,  bb: 222,  so: 827,  sb: 79,  fld: 0.9840, allstar: 0 },
+			{ id: 10, name: "Mauricio Dubon",   zh: "杜邦",     pos: "OF", use: "both", salary: 10000000, teamsal: 263462438, years: 8,  games: 817,  atbats: 2491, runs: 314,  hits: 651,  d2: 127, d3: 7,  hr: 51,  rbi: 273,  bb: 136,  so: 367,  sb: 32,  fld: 0.9800, allstar: 0 },
+			{ id: 11, name: "Jazz Chisholm Jr.",zh: "奇澤姆",   pos: "2B", use: "both", salary: 17250000, teamsal: 275309179, years: 7,  games: 716,  atbats: 2580, runs: 385,  hits: 631,  d2: 95,  d3: 19, hr: 127, rbi: 363,  bb: 253,  so: 805,  sb: 171, fld: 0.9700, allstar: 2 },
+			{ id: 12, name: "Paul Goldschmidt", zh: "高史密特", pos: "1B", use: "both", salary: 8000000,  teamsal: 345165305, years: 16, games: 2179, atbats: 7953, runs: 1324, hits: 2277, d2: 490, d3: 25, hr: 390, rbi: 1284, bb: 1115, so: 2065, sb: 175, fld: 0.9970, allstar: 7 },
+			{ id: 13, name: "Daulton Varsho",   zh: "瓦休",     pos: "OF", use: "both", salary: 12000000, teamsal: 291951676, years: 7,  games: 788,  atbats: 2634, runs: 368,  hits: 594,  d2: 125, d3: 22, hr: 111, rbi: 335,  bb: 237,  so: 701,  sb: 65,  fld: 0.9890, allstar: 0 },
+			{ id: 14, name: "Cedric Mullins",   zh: "穆林斯",   pos: "OF", use: "m1",   salary: 3750000,  teamsal: 191262798, years: 9,  games: 963,  atbats: 3306, runs: 460,  hits: 798,  d2: 154, d3: 24, hr: 118, rbi: 385,  bb: 312,  so: 755,  sb: 168, fld: 0.9940, allstar: 1 }
+		];
+
+		// =========================================================================
+		// 1993 年 353 位 MLB 球員原始資料（來源：mlb1.new.xlsx）
+		// 格式：[id, salary, teamsal, nl, pos, years, games, atbats, runs, hits, d2, d3, hr, rbi, bb, so, sb, fld(千分比), yrsallst]
+		// =========================================================================
+		const DATA_1993 = [
+[1,6329213,38407380,1,"2B",12,1705,6705,1076,1939,320,67,231,836,619,948,314,989,9],
+[2,3375000,38407380,1,"SS",8,918,3333,407,863,156,38,73,342,137,582,133,968,2],
+[3,3100000,38407380,1,"1B",5,751,2807,370,840,148,18,46,355,341,228,41,994,0],
+[4,2900000,38407380,1,"3B",8,1056,3337,405,816,143,18,107,421,306,653,15,971,0],
+[5,1650000,38407380,1,"OF",12,1196,3603,437,928,19,16,124,541,316,725,32,977,0],
+[6,700000,38407380,1,"OF",17,2032,7489,1136,2145,270,142,40,574,416,1098,660,987,2],
+[7,695000,38407380,1,"OF",4,394,1293,179,303,51,13,37,141,77,358,67,965,0],
+[8,275000,38407380,1,"C",10,432,1005,78,240,35,5,13,95,39,140,1,990,0],
+[9,235000,38407380,1,"SS",4,223,491,37,118,16,5,1,29,23,62,6,963,0],
+[10,212500,38407380,1,"OF",3,156,434,45,116,16,0,10,59,18,48,6,971,0],
+[11,212500,38407380,1,"C",2,169,447,41,111,18,1,14,44,47,109,3,993,0],
+[12,180000,38407380,1,"SS",2,87,278,25,70,14,3,1,21,14,20,2,977,0],
+[13,3400000,18297546,1,"C",7,789,2872,312,758,124,15,85,375,139,516,62,980,4],
+[14,2000000,18297546,1,"1B",2,45,66,7,12,1,0,1,4,10,22,0,1000,0],
+[15,1250000,18297546,1,"OF",4,442,1617,230,419,69,22,35,209,122,383,46,973,0],
+[16,825000,18297546,1,"SS",6,528,1608,178,395,60,7,8,130,159,203,32,970,2],
+[17,750000,18297546,1,"3B",7,701,2088,275,610,110,11,21,254,347,248,5,989,0],
+[18,200000,18297546,1,"OF",5,478,1348,155,351,69,9,26,123,112,218,59,972,0],
+[19,190000,18297546,1,"2B",2,168,421,42,114,23,2,3,42,67,84,9,957,0],
+[20,138000,18297546,1,"C",3,109,330,19,71,10,1,8,33,23,61,0,987,0],
+[21,136000,18297546,1,"OF",2,86,197,19,44,8,1,4,27,24,62,0,1000,0],
+[22,125000,18297546,1,"OF",2,37,111,13,28,7,2,0,11,10,28,0,992,0],
+[23,123000,18297546,1,"OF",1,32,99,14,29,6,0,0,7,11,13,0,967,0],
+[24,123000,18297546,1,"OF",3,38,77,9,16,3,0,0,4,9,10,12,1000,0],
+[25,3000000,14671833,1,"OF",4,433,1481,207,409,79,9,58,212,137,324,54,990,1],
+[26,1537500,14671833,1,"2B",3,415,1592,234,433,62,18,21,152,215,355,144,972,0],
+[27,1500000,14671833,1,"OF",4,431,1573,230,422,78,17,24,136,115,231,177,983,0],
+[28,210000,14671833,1,"OF",2,131,361,57,100,28,3,9,56,25,49,16,979,0],
+[29,170000,14671833,1,"C",4,145,389,22,92,19,2,4,41,21,49,0,994,0],
+[30,142500,14671833,1,"OF",2,126,274,25,64,12,3,5,28,25,54,3,987,0],
+[31,126500,14671833,1,"SS",1,45,126,17,38,4,1,2,8,9,31,0,947,0],
+[32,117500,14671833,1,"OF",2,34,83,5,15,2,0,1,4,8,26,0,957,0],
+[33,115000,14671833,1,"C",1,37,74,7,14,5,0,3,14,9,18,1,986,0],
+[34,6200000,38553668,1,"OF",7,1046,3732,572,1040,224,37,135,596,463,570,32,958,4],
+[35,3375000,38553668,1,"1B",16,2444,9124,1343,2646,462,32,414,1562,1147,1224,90,993,8],
+[36,2312500,38553668,1,"OF",8,1021,4042,648,1071,124,62,18,255,380,716,610,974,2],
+[37,2300000,38553668,1,"SS",10,1328,5132,675,1465,251,70,48,479,396,480,181,980,4],
+[38,2150000,38553668,1,"3B",11,1279,4309,672,1092,225,17,204,672,576,1891,213,939,2],
+[39,650000,38553668,1,"OF",9,930,2935,384,817,131,29,37,265,221,266,82,985,0],
+[40,635000,38553668,1,"3B",10,411,1004,133,251,30,6,12,96,95,183,60,959,0],
+[41,500000,38553668,1,"C",7,339,889,87,182,48,3,12,92,87,11,0,988,0],
+[42,475000,38553668,1,"OF",6,533,1555,199,422,70,8,8,136,127,195,19,993,0],
+[43,195000,38553668,1,"C",3,180,485,45,97,23,1,8,41,31,108,3,995,0],
+[44,109000,38553668,1,"OF",1,30,108,15,24,7,1,3,10,8,24,2,988,0],
+[45,2466667,27037334,1,"OF",8,931,3219,533,916,190,28,52,283,384,342,220,989,1],
+[46,2450000,27037334,1,"1B",7,930,2946,434,875,142,29,79,446,473,530,48,994,2],
+[47,2416667,27037334,1,"C",9,706,2114,263,492,105,9,75,309,341,441,32,986,1],
+[48,2000000,27037334,1,"OF",7,788,2830,368,722,123,27,53,253,146,536,147,959,0],
+[49,1375000,27037334,1,"OF",9,980,2982,398,838,124,35,37,258,251,498,191,981,0],
+[50,1050000,27037334,1,"OF",7,904,3135,402,772,154,15,146,470,280,979,29,964,0],
+[51,1000000,27037334,1,"1B",5,500,1697,207,477,98,7,41,245,62,233,10,993,0],
+[52,600000,27037334,1,"OF",9,698,2144,251,594,121,23,25,237,150,228,67,987,0],
+[53,600000,27037334,1,"3B",3,284,851,136,224,38,6,38,129,103,164,10,950,0],
+[54,300000,27037334,1,"2B",3,250,826,94,212,23,12,5,53,60,128,24,988,0],
+[55,250000,27037334,1,"OF",3,195,704,86,176,37,3,24,95,42,137,17,978,0],
+[56,150000,27037334,1,"SS",4,159,362,41,66,12,3,2,23,26,82,6,972,0],
+[57,122500,27037334,1,"SS",2,54,163,11,34,4,0,1,11,5,26,0,930,0],
+[58,4950000,22987668,1,"OF",10,1390,4737,720,1308,251,82,144,688,558,895,220,986,2],
+[59,2600000,22987668,1,"SS",7,669,2444,349,627,125,26,39,239,222,445,38,968,0],
+[60,2350000,22987668,1,"C",9,736,2134,166,574,97,5,16,243,288,200,5,992,0],
+[61,1066667,22987668,1,"C",11,1004,3071,320,859,193,26,59,351,219,438,16,985,0],
+[62,1000000,22987668,1,"OF",15,1475,4888,853,1414,264,54,90,504,561,779,360,964,1],
+[63,675000,22987668,1,"3B",4,365,1175,149,270,52,7,37,155,82,155,14,975,0],
+[64,675000,22987668,1,"OF",6,431,931,120,232,39,2,29,123,116,137,15,983,0],
+[65,360000,22987668,1,"SS",10,952,2367,215,578,114,19,26,224,206,339,31,976,0],
+[66,305000,22987668,1,"1B",3,279,840,136,218,46,7,16,110,117,153,13,991,0],
+[67,120000,22987668,1,"SS",3,38,67,7,16,1,2,0,5,1,19,0,969,0],
+[68,112000,22987668,1,"3B",2,92,229,26,58,13,0,0,11,19,39,6,961,0],
+[69,109000,22987668,1,"OF",1,12,12,1,2,0,1,0,2,0,5,0,1000,0],
+[70,109000,22987668,1,"3B",1,10,7,2,4,0,0,0,4,2,0,1,800,0],
+[71,3897184,23387518,1,"SS",15,2208,8087,1079,2108,347,57,22,681,949,524,542,979,12],
+[72,2650000,23387518,1,"3B",6,617,2317,312,644,132,12,52,280,183,163,82,964,0],
+[73,2575000,23387518,1,"C",6,508,1487,119,379,77,8,13,151,99,228,13,993,1],
+[74,2050000,23387518,1,"2B",9,1001,2780,288,726,94,19,12,224,380,331,33,983,0],
+[75,1025000,23387518,1,"3B",4,453,1581,196,413,82,11,34,194,206,255,26,966,0],
+[76,966667,23387518,1,"1B",10,972,2890,346,761,134,11,52,357,289,327,140,987,0],
+[77,508333,23387518,1,"OF",3,297,1003,131,252,38,12,20,95,139,259,34,979,0],
+[78,290000,23387518,1,"OF",3,343,1290,182,353,73,22,32,167,126,288,94,990,0],
+[79,225000,23387518,1,"C",3,174,418,46,101,20,2,22,63,36,81,1,983,0],
+[80,175000,23387518,1,"OF",3,230,716,95,193,31,8,13,66,86,90,38,982,0],
+[81,170000,23387518,1,"2B",3,184,433,74,118,22,4,12,50,46,96,29,981,0],
+[82,160000,23387518,1,"2B",3,234,630,51,141,22,15,3,56,60,91,3,976,0],
+[83,3700000,37792000,1,"OF",6,701,2586,402,670,131,23,111,363,233,483,131,967,1],
+[84,2815000,37792000,1,"OF",10,869,1996,381,513,53,10,6,123,208,264,305,987,0],
+[85,2250000,37792000,1,"3B",9,1240,4659,596,1274,228,33,87,633,332,567,114,958,1],
+[86,2000000,37792000,1,"SS",6,578,1769,237,464,90,15,49,207,194,357,25,959,0],
+[87,1775000,37792000,1,"OF",4,396,1370,228,369,70,8,71,240,215,267,23,976,0],
+[88,1600000,37792000,1,"1B",10,925,2770,311,726,172,11,81,413,306,398,43,991,0],
+[89,1000000,37792000,1,"OF",4,222,593,101,145,11,18,17,57,46,110,46,974,0],
+[90,975000,37792000,1,"C",6,379,1191,98,281,60,2,28,146,69,238,3,985,0],
+[91,925000,37792000,1,"C",4,331,1013,109,250,51,3,16,107,108,130,4,994,1],
+[92,800000,37792000,1,"SS",11,777,1689,171,377,31,12,1,113,121,274,34,973,0],
+[93,675000,37792000,1,"3B",7,562,1353,195,336,65,10,20,127,142,195,50,979,0],
+[94,550000,37792000,1,"2B",5,423,1048,108,237,37,7,10,82,109,100,1,982,0],
+[95,205000,37792000,1,"1B",2,199,509,66,125,29,3,26,91,38,98,1,991,0],
+[96,181500,37792000,1,"C",4,126,268,24,69,14,1,13,51,13,48,2,985,0],
+[97,5700000,42668168,1,"SS",7,835,3122,478,924,150,30,70,368,273,291,148,973,4],
+[98,3900000,42668168,1,"OF",6,636,2091,378,626,103,22,20,158,218,266,151,972,1],
+[99,3750000,42668168,1,"OF",8,900,3109,469,859,162,20,171,548,352,542,26,963,2],
+[100,3133333,42668168,1,"OF",6,638,2277,320,637,110,12,56,258,168,1440,151,984,1],
+[101,3100000,42668168,1,"3B",5,616,2335,342,637,153,11,80,275,189,276,108,962,3],
+[102,1275000,42668168,1,"1B",5,388,1220,166,371,76,7,27,152,113,159,25,995,0],
+[103,1200000,42668168,1,"C",4,407,1269,110,314,67,1,32,173,96,231,3,989,0],
+[104,700000,42668168,1,"OF",10,1310,5146,718,1338,243,85,128,574,346,1208,349,973,3],
+[105,475000,42668168,1,"1B",6,554,1755,258,450,86,9,62,236,373,357,16,992,0],
+[106,400000,42668168,1,"OF",5,355,557,71,135,28,7,8,57,35,91,24,969,0],
+[107,200000,42668168,1,"OF",2,125,425,68,112,26,6,13,39,48,107,17,980,0],
+[108,120000,42668168,1,"OF",1,34,51,6,14,4,0,0,4,0,10,3,952,0],
+[109,1200000,8854000,1,"3B",5,530,1845,168,461,77,4,48,219,83,319,13,953,0],
+[110,725000,8854000,1,"OF",5,424,1365,144,347,69,6,38,176,60,291,40,979,0],
+[111,690000,8854000,1,"OF",5,340,1022,88,242,45,7,28,126,61,224,5,991,0],
+[112,670000,8854000,1,"C",4,304,893,73,234,39,3,3,70,53,120,10,985,0],
+[113,600000,8854000,1,"1B",8,942,3407,432,909,182,16,116,472,235,859,59,992,1],
+[114,550000,8854000,1,"OF",9,882,2261,321,565,114,21,65,224,205,392,97,976,0],
+[115,350000,8854000,1,"OF",3,290,916,145,259,26,14,0,49,114,152,83,971,0],
+[116,310000,8854000,1,"OF",6,605,1755,249,432,55,17,3,109,220,204,153,992,0],
+[117,225000,8854000,1,"OF",17,2154,7918,196,2105,349,39,398,1259,981,1733,161,982,7],
+[118,167500,8854000,1,"SS",2,98,236,25,58,11,1,1,20,11,49,1,974,0],
+[119,120000,8854000,1,"SS",2,21,21,2,5,1,0,0,1,1,6,0,963,0],
+[120,3150000,28970500,1,"OF",6,694,2492,271,639,121,11,44,295,206,405,27,952,0],
+[121,3050000,28970500,1,"2B",5,645,2280,306,624,106,12,30,192,256,338,109,987,2],
+[122,2900000,28970500,1,"OF",4,544,1884,249,520,78,29,18,171,147,211,117,986,0],
+[123,775000,28970500,1,"SS",6,641,1743,175,435,75,20,9,124,149,187,34,981,0],
+[124,655000,28970500,1,"1B",2,318,1140,166,323,60,10,33,178,159,213,17,993,0],
+[125,500000,28970500,1,"OF",11,1267,4112,509,1108,203,39,104,507,279,566,134,982,1],
+[126,500000,28970500,1,"OF",7,779,2665,283,694,122,19,72,333,148,398,24,982,0],
+[127,400000,28970500,1,"SS",9,993,3011,303,725,98,34,19,216,248,420,69,970,0],
+[128,350000,28970500,1,"OF",4,285,858,89,180,31,1,34,123,88,233,11,976,0],
+[129,325000,28970500,1,"OF",3,271,881,92,218,49,12,23,124,66,158,17,988,0],
+[130,162500,28970500,1,"C",2,130,363,28,82,17,1,5,36,36,94,2,990,0],
+[131,156500,28970500,1,"C",2,93,242,12,55,12,0,0,21,15,33,0,994,0],
+[132,135000,28970500,1,"SS",3,145,479,42,99,26,4,11,49,23,150,6,944,0],
+[133,130000,28970500,1,"3B",2,82,210,15,41,6,0,0,11,31,44,2,975,0],
+[134,3800000,36217500,1,"OF",10,1291,4564,768,1196,217,34,285,857,674,1119,204,979,8],
+[135,3362500,36217500,1,"3B",13,1767,6529,737,1694,360,31,204,905,514,1007,50,964,5],
+[136,3333333,36217500,1,"OF",12,1678,6169,1048,1777,216,99,44,439,857,673,437,992,1],
+[137,2500000,36217500,1,"2B",6,715,2658,361,743,180,7,17,227,319,227,23,979,0],
+[138,1500000,36217500,1,"OF",7,852,2987,360,729,139,12,132,414,165,798,23,978,0],
+[139,1000000,36217500,1,"OF",9,932,3124,575,828,127,19,182,564,460,824,266,984,2],
+[140,970000,36217500,1,"2B",6,477,106,135,313,56,5,8,111,133,135,20,966,1],
+[141,900000,36217500,1,"2B",5,548,1585,191,443,54,6,8,131,115,124,64,954,0],
+[142,600000,36217500,1,"OF",10,1041,3107,456,825,139,52,63,313,302,527,155,980,0],
+[143,435000,36217500,1,"1B",2,163,559,63,141,31,1,20,89,38,109,2,993,0],
+[144,300000,36217500,1,"SS",3,230,705,84,170,22,8,2,40,86,144,27,938,0],
+[145,175000,36217500,1,"C",3,94,207,14,52,6,0,3,19,11,28,1,980,0],
+[146,126000,36217500,1,"C",1,21,69,5,16,3,0,1,7,4,12,0,990,0],
+[147,4250000,24557332,1,"1B",7,883,3003,511,839,148,13,191,515,553,737,33,992,1],
+[148,4083333,24557332,1,"OF",11,1463,5701,842,1864,278,78,59,591,506,291,249,986,8],
+[149,3110000,24557332,1,"3B",5,440,1667,225,471,95,6,54,233,145,136,48,949,1],
+[150,1750000,24557332,1,"2B",7,873,2866,339,716,141,28,32,292,249,411,32,962,1],
+[151,762500,24557332,1,"2B",10,977,2912,389,739,174,10,79,348,360,492,21,979,0],
+[152,300000,24557332,1,"C",13,1441,4373,398,1131,198,12,68,446,567,307,29,988,2],
+[153,245000,24557332,1,"OF",3,175,512,74,137,27,1,18,68,71,127,3,975,0],
+[154,165000,24557332,1,"OF",2,79,189,28,43,6,3,2,16,21,39,10,984,0],
+[155,149000,24557332,1,"SS",5,131,265,22,64,11,0,1,19,6,47,1,958,0],
+[156,109000,24557332,1,"1B",1,15,23,1,7,0,0,1,5,1,7,0,941,0],
+[157,4750000,34136500,1,"1B",7,1028,3778,605,1139,222,35,162,636,443,676,50,993,5],
+[158,4416667,34136500,1,"OF",7,1010,3584,672,984,220,36,176,556,611,590,251,985,2],
+[159,2312500,34136500,1,"OF",11,1462,5669,773,1689,257,83,57,639,315,878,307,977,4],
+[160,2250000,34136500,1,"3B",6,682,2428,293,586,97,16,121,376,143,556,24,960,1],
+[161,1900000,34136500,1,"2B",7,983,3426,487,883,174,34,85,342,313,713,87,981,1],
+[162,1100000,34136500,1,"OF",7,836,2555,329,688,99,37,39,228,214,425,107,981,0],
+[163,735000,34136500,1,"C",6,315,863,66,199,30,8,5,79,51,117,5,988,0],
+[164,500000,34136500,1,"1B",6,722,2341,257,593,115,14,50,317,149,1430,19,994,0],
+[165,325000,34136500,1,"C",9,540,1425,103,332,63,6,13,19,140,203,2,988,0],
+[166,300000,34136500,1,"OF",6,373,932,107,240,37,1,31,106,64,131,8,980,0],
+[167,172500,34136500,1,"OF",3,197,577,83,137,13,4,2,34,72,80,43,1000,0],
+[168,155000,34136500,1,"SS",2,107,347,31,75,8,4,4,26,27,69,8,968,0],
+[169,5359973,26958972,0,"SS",12,1800,6942,1043,1922,369,34,273,1014,752,797,32,978,10],
+[170,3800000,26958972,0,"1B",9,985,3606,502,945,174,13,189,594,363,584,28,992,2],
+[171,3025000,26958972,0,"OF",6,584,2116,272,547,92,25,63,267,160,337,64,988,0],
+[172,1855000,26958972,0,"OF",5,549,1704,239,406,70,21,31,168,233,308,106,983,1],
+[173,1650000,26958972,0,"2B",10,1155,4090,543,1063,200,48,17,295,391,352,228,978,2],
+[174,1100000,26958972,0,"OF",13,1844,6744,865,1930,334,46,241,1066,647,1017,30,978,5],
+[175,350000,26958972,0,"C",4,232,723,92,181,29,1,32,78,90,136,0,996,0],
+[176,312500,26958972,0,"3B",3,267,898,105,224,41,2,33,110,111,167,3,957,0],
+[177,300000,26958972,0,"2B",7,402,1122,163,257,37,8,5,102,112,172,56,974,0],
+[178,237500,26958972,0,"1B",3,241,524,50,133,23,0,5,54,43,57,2,993,0],
+[179,197500,26958972,0,"OF",2,150,414,58,111,22,2,18,58,42,98,1,978,0],
+[180,120000,26958972,0,"OF",2,42,104,17,18,4,0,0,6,12,18,0,969,0],
+[181,4875000,37226584,0,"OF",17,2310,8890,1259,2504,444,94,399,1425,588,1313,310,984,8],
+[182,3325000,37226584,0,"OF",8,831,2980,418,912,167,26,84,489,312,230,60,979,2],
+[183,3000000,37226584,0,"OF",9,842,3073,444,851,190,23,103,422,285,523,93,975,1],
+[184,2200000,37226584,0,"C",13,1624,5550,584,1481,256,26,95,614,382,704,78,990,1],
+[185,1075000,37226584,0,"SS",7,638,1940,209,452,100,9,24,187,148,370,18,961,0],
+[186,750000,37226584,0,"OF",9,1004,3521,474,926,171,25,42,311,221,401,196,985,0],
+[187,700000,37226584,0,"C",8,595,1746,159,410,78,6,31,185,90,345,4,992,0],
+[188,675000,37226584,0,"2B",12,1361,4411,557,1155,193,31,25,437,442,465,74,978,0],
+[189,400000,37226584,0,"SS",8,825,2361,294,610,84,20,43,264,224,369,19,963,0],
+[190,340000,37226584,0,"1B",4,337,1073,132,306,54,1,18,146,122,155,2,989,0],
+[191,270000,37226584,0,"1B",2,187,574,63,140,28,2,17,89,73,110,5,983,0],
+[192,240000,37226584,0,"1B",3,139,373,40,109,25,2,5,40,39,36,1,983,0],
+[193,222000,37226584,0,"OF",2,142,417,49,112,19,1,4,46,26,66,2,971,0],
+[194,200000,37226584,0,"2B",3,116,326,23,72,15,0,5,29,32,61,0,967,0],
+[195,135000,37226584,0,"SS",1,58,185,21,51,13,0,5,25,20,17,1,963,0],
+[196,1600000,15589667,0,"OF",4,347,1287,164,335,62,7,70,247,90,288,13,963,0],
+[197,1300000,15589667,0,"C",5,280,948,93,248,52,2,12,105,49,106,7,988,3],
+[198,1200000,15589667,0,"2B",3,427,1562,218,457,77,5,38,221,99,207,13,965,1],
+[199,975000,15589667,0,"OF",4,277,902,118,221,35,6,39,113,64,201,25,971,0],
+[200,950000,15589667,0,"SS",6,578,1692,169,431,42,9,1,111,123,105,17,972,0],
+[201,750000,15589667,0,"C",9,564,1441,119,329,62,3,17,136,80,387,3,988,0],
+[202,500000,15589667,0,"1B",5,359,1162,112,308,52,6,19,121,48,173,9,975,0],
+[203,425000,15589667,0,"OF",2,168,650,105,179,16,8,5,42,73,73,68,981,0],
+[204,400000,15589667,0,"SS",7,517,1523,142,387,61,5,7,104,48,190,8,970,0],
+[205,350000,15589667,0,"1B",4,221,647,71,165,30,2,27,87,72,135,1,993,0],
+[206,335000,15589667,0,"C",11,625,1569,120,408,56,4,5,157,105,185,7,985,0],
+[207,325000,15589667,0,"OF",3,248,686,71,182,29,5,6,54,41,128,25,990,0],
+[208,300000,15589667,0,"2B",6,555,1764,199,495,84,12,26,163,116,151,12,976,0],
+[209,142500,15589667,0,"1B",2,55,197,19,51,9,2,4,19,5,41,0,993,0],
+[210,4200000,35948168,0,"1B",7,696,2297,353,590,91,3,161,473,287,628,0,990,2],
+[211,3866667,35948168,0,"OF",11,1292,4331,652,1120,190,37,68,450,634,762,97,967,0],
+[212,3433333,35948168,0,"2B",16,2095,7616,1211,2088,353,62,209,930,1047,965,134,984,5],
+[213,3333333,35948168,0,"C",9,932,2873,416,693,121,8,137,406,538,811,18,990,1],
+[214,2066667,35948168,0,"OF",9,1002,3365,503,746,128,12,205,536,503,1210,38,978,0],
+[215,1400000,35948168,0,"SS",16,1965,7179,1077,2050,356,51,162,876,759,755,212,977,6],
+[216,1150000,35948168,0,"OF",10,1106,4145,611,1120,187,38,61,390,316,575,214,984,0],
+[217,650000,35948168,0,"SS",3,379,1448,184,388,78,8,50,214,102,344,23,960,1],
+[218,500000,35948168,0,"OF",14,1351,4838,815,1298,216,44,210,701,599,1068,256,975,0],
+[219,425000,35948168,0,"OF",6,325,678,96,166,23,4,2,48,49,154,53,973,0],
+[220,275000,35948168,0,"OF",3,262,817,124,205,29,9,6,69,67,164,50,984,0],
+[221,250000,35948168,0,"3B",7,245,433,67,108,22,3,11,52,30,53,15,969,0],
+[222,240000,35948168,0,"C",5,195,425,43,87,15,1,8,32,62,101,0,988,0],
+[223,230000,35948168,0,"3B",2,161,481,62,137,26,0,6,57,31,61,3,967,0],
+[224,2700000,22840832,0,"OF",19,2729,10554,1570,3025,558,123,243,1355,922,1257,262,971,3],
+[225,2500000,22840832,0,"C",6,797,2783,314,745,119,16,32,350,205,219,83,988,0],
+[226,1640000,22840832,0,"OF",4,444,1538,227,360,71,9,72,260,167,362,28,984,0],
+[227,1333333,22840832,0,"2B",11,1425,5071,720,1353,216,39,84,491,703,597,208,983,0],
+[228,1100000,22840832,0,"OF",12,1656,5860,760,1454,287,29,255,856,721,1070,66,984,1],
+[229,1000000,22840832,0,"OF",4,383,1134,172,331,43,13,8,148,99,101,74,997,0],
+[230,750000,22840832,0,"SS",4,371,1138,161,298,398,12,14,125,72,168,36,968,0],
+[231,725000,22840832,0,"OF",5,363,1018,109,267,63,3,39,144,84,225,2,945,0],
+[232,350000,22840832,0,"SS",1,149,579,93,168,19,6,1,47,55,124,54,966,0],
+[233,250000,22840832,0,"SS",14,1302,4204,473,1110,183,41,70,402,326,619,161,964,1],
+[234,120000,22840832,0,"C",1,51,164,15,38,8,0,4,25,17,18,2,992,0],
+[235,118000,22840832,0,"1B",1,47,133,17,30,3,1,2,10,12,30,10,1000,0],
+[236,110000,22840832,0,"OF",1,22,9,5,1,0,0,0,1,0,0,3,1000,0],
+[237,5050000,41033000,0,"OF",9,946,3340,507,950,193,16,177,620,499,881,35,964,1],
+[238,3833333,41033000,0,"OF",8,799,2618,321,679,147,7,96,411,306,456,61,989,1],
+[239,3820000,41033000,0,"1B",11,1426,5643,808,1754,363,15,192,913,427,343,14,995,6],
+[240,2900000,41033000,0,"3B",11,1625,6213,1067,2098,422,47,85,687,1004,470,16,963,8],
+[241,2500000,41033000,0,"C",8,762,2379,269,610,83,4,117,362,174,333,8,990,1],
+[242,2250000,41033000,0,"SS",10,1277,4110,499,1000,173,52,40,354,473,450,74,978,0],
+[243,1575000,41033000,0,"2B",8,782,1916,243,448,70,10,26,174,216,293,21,978,0],
+[244,1050000,41033000,0,"SS",6,385,1062,128,263,51,6,20,104,91,218,11,954,0],
+[245,350000,41033000,0,"OF",8,711,2144,277,605,115,18,23,204,306,307,49,990,0],
+[246,325000,41033000,0,"C",7,520,1160,138,291,50,4,24,147,180,260,6,983,0],
+[247,255000,41033000,0,"1B",3,325,1040,146,245,35,1,55,139,151,267,9,983,0],
+[248,160000,41033000,0,"2B",2,202,616,73,144,34,6,10,50,40,124,20,964,0],
+[249,152000,41033000,0,"C",3,187,524,53,129,22,1,12,55,54,88,2,959,0],
+[250,150000,41033000,0,"OF",2,147,581,82,149,33,6,8,60,77,93,17,986,0],
+[251,5500000,42866000,0,"OF",10,1344,5201,727,1370,264,34,242,873,294,867,181,981,2],
+[252,4833333,42866000,0,"2B",5,761,2962,439,862,146,31,39,302,292,369,192,978,3],
+[253,3583333,42866000,0,"OF",8,921,3514,545,891,157,41,93,361,246,743,200,984,1],
+[254,3500000,42866000,0,"1B",15,1856,7520,1275,2281,405,86,160,790,755,882,412,968,5],
+[255,2100000,42866000,0,"OF",7,517,1433,181,361,57,9,51,168,76,264,27,988,0],
+[256,1487500,42866000,0,"1B",4,394,1278,177,344,73,2,47,182,195,221,1,994,0],
+[257,800000,42866000,0,"SS",10,1203,3818,452,875,122,29,52,314,390,591,109,977,0],
+[258,500000,42866000,0,"3B",10,761,2394,278,592,119,12,63,309,196,365,19,952,0],
+[259,500000,42866000,0,"SS",17,1916,6685,744,1668,242,78,24,524,335,651,192,961,1],
+[260,290000,42866000,0,"2B",3,252,812,89,212,29,4,11,72,33,55,12,978,0],
+[261,182500,42866000,0,"C",2,83,207,23,55,9,0,5,27,22,50,0,956,0],
+[262,115000,42866000,0,"SS",2,26,34,3,6,1,2,0,3,0,10,0,980,0],
+[263,112500,42866000,0,"C",2,11,20,1,5,0,0,1,2,2,6,0,1000,0],
+[264,109000,42866000,0,"1B",1,7,8,2,5,0,0,1,3,0,1,0,1000,0],
+[265,4333333,27705332,0,"3B",9,921,3094,421,800,145,24,114,434,195,493,80,956,2],
+[266,3000000,27705332,0,"3B",12,1643,6031,745,1523,287,28,231,872,412,1060,82,965,2],
+[267,2475000,27705332,0,"OF",6,753,2740,426,818,96,41,13,242,200,329,195,982,0],
+[268,1750000,27705332,0,"OF",12,1590,5698,79,1538,275,28,197,818,707,1087,117,971,2],
+[269,600000,27705332,0,"3B",8,482,1069,125,249,36,3,13,91,97,167,16,975,0],
+[270,600000,27705332,0,"OF",8,758,1798,250,442,67,17,10,147,191,309,83,988,0],
+[271,525000,27705332,0,"C",5,248,690,63,164,38,1,14,72,50,101,0,987,0],
+[272,450000,27705332,0,"OF",4,370,1192,176,308,52,7,12,85,105,215,46,982,0],
+[273,265000,27705332,0,"SS",4,195,632,91,148,22,1,3,45,26,64,10,964,0],
+[274,220000,27705332,0,"OF",1,139,441,59,114,16,2,10,46,51,71,43,978,0],
+[275,160000,27705332,0,"C",4,119,306,30,62,13,0,3,25,24,97,1,987,0],
+[276,115000,27705332,0,"OF",1,23,79,8,14,1,0,2,6,11,23,1,953,0],
+[277,112500,27705332,0,"2B",1,47,151,14,39,5,0,1,12,8,26,9,964,0],
+[278,110000,27705332,0,"1B",1,7,14,1,2,1,0,0,2,5,5,0,1000,0],
+[279,109000,27705332,0,"3B",3,63,159,10,27,5,1,2,8,20,29,1,963,0],
+[280,3650000,35228168,0,"OF",11,1485,5713,778,1613,291,32,252,938,318,722,66,964,3],
+[281,3500000,35228168,0,"OF",14,1704,6465,1138,1923,315,96,108,656,939,679,730,987,7],
+[282,2266667,35228168,0,"OF",6,583,2059,258,563,61,38,4,176,120,177,131,984,0],
+[283,2000000,35228168,0,"SS",8,1095,3841,432,1021,143,42,10,338,124,308,136,975,3],
+[284,1975000,35228168,0,"2B",12,1705,6797,891,1915,273,46,53,541,548,576,437,978,5],
+[285,1750000,35228168,0,"OF",8,816,2421,317,597,117,14,110,366,309,582,5,988,0],
+[286,1700000,35228168,0,"3B",4,480,1736,230,470,83,3,44,254,236,197,5,956,1],
+[287,1016667,35228168,0,"C",7,459,1171,145,265,55,3,36,145,94,346,20,990,0],
+[288,910000,35228168,0,"OF",6,534,1908,286,476,70,14,112,327,157,663,81,960,1],
+[289,900000,35228168,0,"1B",3,378,1323,251,426,88,7,63,255,304,254,7,992,0],
+[290,632500,35228168,0,"SS",3,254,630,68,160,40,6,10,75,76,98,1,975,0],
+[291,500000,35228168,0,"3B",6,722,2794,440,785,160,27,93,387,251,450,93,986,1],
+[292,285000,35228168,0,"2B",5,308,710,104,175,20,6,0,43,77,69,45,962,0],
+[293,4400000,39776560,0,"1B",7,995,3780,521,1079,206,13,123,584,378,381,39,994,0],
+[294,3666667,39776560,0,"OF",10,1341,4892,660,1307,251,29,196,744,465,617,89,986,0],
+[295,3666667,39776560,0,"SS",10,1140,3386,452,844,183,35,69,335,188,676,79,971,0],
+[296,3100000,39776560,0,"1B",20,2562,9789,1514,3005,634,134,298,1520,1057,840,194,970,13],
+[297,2400000,39776560,0,"2B",6,779,2816,292,717,111,23,8,249,180,288,50,987,0],
+[298,1525000,39776560,0,"OF",5,439,1566,190,449,81,10,33,210,118,308,61,983,1],
+[299,1175000,39776560,0,"C",6,484,1456,160,365,92,9,42,195,102,276,3,993,0],
+[300,1090000,39776560,0,"OF",2,55,58,4,11,4,0,0,6,5,16,0,875,0],
+[301,460000,39776560,0,"OF",6,290,475,58,124,15,5,11,60,24,79,2,1000,0],
+[302,400000,39776560,0,"SS",10,960,2424,271,596,78,23,8,179,137,397,79,962,0],
+[303,378500,39776560,0,"OF",3,347,1330,170,331,59,17,17,139,75,216,42,994,0],
+[304,250000,39776560,0,"1B",13,1536,5745,637,1546,276,31,147,786,374,968,63,952,2],
+[305,225000,39776560,0,"C",3,172,457,40,109,18,0,3,50,37,71,2,988,0],
+[306,115000,39776560,0,"OF",2,22,38,6,10,2,0,3,4,4,12,0,926,0],
+[307,5200000,27396932,0,"OF",9,1382,5645,820,1812,304,51,142,785,319,736,117,989,7],
+[308,3100000,27396932,0,"1B",12,1543,5526,809,1580,290,17,258,950,730,713,33,994,1],
+[309,3050000,27396932,0,"OF",5,585,1712,271,514,82,21,46,230,159,322,61,984,0],
+[310,2700000,27396932,0,"OF",19,2707,10047,1551,2866,493,83,432,1710,1126,1503,218,982,12],
+[311,2400000,27396932,0,"C",13,788,2363,264,697,145,6,47,323,95,140,7,985,0],
+[312,600000,27396932,0,"1B",6,702,2177,258,580,124,11,31,247,247,262,23,992,0],
+[313,500000,27396932,0,"2B",2,306,1165,182,337,43,12,3,106,147,100,59,983,1],
+[314,400000,27396932,0,"3B",9,1044,3290,380,774,165,14,121,434,302,687,12,953,0],
+[315,275000,27396932,0,"SS",3,252,633,89,165,26,4,8,59,66,98,11,962,0],
+[316,253600,27396932,0,"OF",3,200,641,72,175,27,5,19,102,28,137,10,986,0],
+[317,250000,27396932,0,"OF",11,1184,3000,387,756,152,26,92,406,341,492,33,985,0],
+[318,172000,27396932,0,"C",4,87,178,21,51,14,1,4,22,19,24,0,994,0],
+[319,4200000,35714832,0,"OF",7,1060,4144,588,1160,230,44,156,673,298,597,88,973,1],
+[320,4000000,35714832,0,"1B",7,916,3123,504,772,128,5,220,608,527,697,6,940,6],
+[321,3250000,35714832,0,"OF",14,1859,6879,1472,2000,329,54,199,725,1286,925,1042,980,10],
+[322,2800000,35714832,0,"C",7,733,2484,278,675,114,9,61,330,182,373,9,984,2],
+[323,2600000,35714832,0,"OF",12,1375,4550,646,1191,253,16,172,624,417,964,48,984,1],
+[324,627500,35714832,0,"2B",5,367,798,133,185,40,2,7,69,133,154,41,985,0],
+[325,625000,35714832,0,"3B",7,728,2417,341,657,101,21,17,222,294,266,65,975,0],
+[326,600000,35714832,0,"3B",7,889,3289,482,955,163,25,38,336,426,370,63,957,1],
+[327,400000,35714832,0,"SS",3,269,753,83,208,24,5,3,69,55,100,15,977,0],
+[328,120000,35714832,0,"OF",1,24,53,8,14,3,0,3,9,5,15,0,850,0],
+[329,4000000,31580834,0,"OF",4,578,2165,311,652,132,12,87,344,222,313,60,984,3],
+[330,3016667,31580834,0,"3B",6,521,1805,295,561,122,8,45,204,235,233,17,947,1],
+[331,2772500,31580834,0,"OF",6,490,1599,212,393,72,9,81,261,189,467,4,984,0],
+[332,2187500,31580834,0,"1B",11,1495,5227,624,1367,247,21,162,709,615,542,24,994,0],
+[333,1866667,31580834,0,"C",9,711,2079,231,479,85,10,59,255,177,300,3,991,0],
+[334,1112500,31580834,0,"SS",4,502,1551,155,388,46,13,4,100,123,137,27,980,0],
+[335,900000,31580834,0,"OF",9,776,1938,271,509,79,9,39,189,102,312,114,990,0],
+[336,850000,31580834,0,"OF",8,732,1803,277,464,50,25,13,140,142,168,143,983,0],
+[337,475000,31580834,0,"C",6,434,971,84,272,58,5,15,135,40,74,0,983,0],
+[338,287500,31580834,0,"1B",3,196,640,68,156,25,2,20,80,62,110,2,995,0],
+[339,200000,31580834,0,"2B",4,291,614,51,141,26,5,10,71,40,132,1,983,0],
+[340,150000,31580834,0,"2B",13,1092,3216,480,889,138,19,10,240,370,472,117,976,0],
+[341,4800000,35586456,0,"OF",8,972,3655,614,974,171,8,235,734,433,998,128,974,5],
+[342,4550000,35586456,0,"1B",7,886,3270,463,968,194,23,95,421,305,328,28,992,2],
+[343,2937500,35586456,0,"2B",11,1402,5416,807,1630,249,40,86,679,499,637,220,969,3],
+[344,1900000,35586456,0,"SS",8,753,2152,231,547,67,17,16,199,160,426,26,979,0],
+[345,650000,35586456,0,"C",11,750,1741,168,469,78,9,23,179,194,246,6,984,0],
+[346,525000,35586456,0,"OF",4,346,1279,172,331,68,4,75,230,85,296,4,978,0],
+[347,500000,35586456,0,"1B",11,1064,3258,561,813,170,47,84,319,454,647,318,983,0],
+[348,450000,35586456,0,"OF",5,443,1070,133,257,37,9,3,80,94,93,47,990,0],
+[349,312000,35586456,0,"SS",5,439,1098,150,260,41,8,6,83,136,138,43,964,0],
+[350,275000,35586456,0,"C",2,211,700,63,183,32,1,11,64,29,115,0,983,0],
+[351,250000,35586456,0,"3B",3,249,828,112,176,36,2,41,110,94,264,10,941,0],
+[352,200000,35586456,0,"2B",6,667,2087,217,510,92,5,13,168,137,239,20,987,0],
+[353,109000,35586456,0,"OF",1,12,24,1,4,0,0,0,2,0,3,0,857,0]
+];
+
+		// 整理 1993 物件與衍生指標
+		const PLAYERS_1993 = DATA_1993.map(r => {
+			const [id, salary, teamsal, nl, pos, years, games, atbats, runs, hits, d2, d3, hr, rbi, bb, so, sb, fldRaw, allstar] = r;
+			const avg = hits / atbats;
+			const slg = (hits + d2 + 2 * d3 + 3 * hr) / atbats;
+			const obp = (hits + bb) / (atbats + bb);
+			const iso = Math.max(slg - avg, 0);
+			return {
+				id, code: "#" + String(id).padStart(3, "0"),
+				salary, teamsal, nl, pos, years, games, atbats, runs, hits, d2, d3, hr, rbi, bb, so, sb,
+				fld: fldRaw / 1000, allstar,
+				gamesyr: games / years,
+				hryr: hr / years,
+				rbiyr: rbi / years,
+				sbyr: sb / years,
+				bbyr: bb / years,
+				asPct: (allstar / years) * 100,
+				avg, obp, slg, iso
+			};
+		});
+
+		const PLAYERS_2026 = DATA_2026.map(p => {
+			const avg = p.hits / p.atbats;
+			const slg = (p.hits + p.d2 + 2 * p.d3 + 3 * p.hr) / p.atbats;
+			const obp = (p.hits + p.bb) / (p.atbats + p.bb);
+			const iso = Math.max(slg - avg, 0);
+			return Object.assign({}, p, {
+				gamesyr: p.games / p.years,
+				hryr: p.hr / p.years,
+				rbiyr: p.rbi / p.years,
+				sbyr: p.sb / p.years,
+				bbyr: p.bb / p.years,
+				asPct: (p.allstar / p.years) * 100,
+				avg, obp, slg, iso
+			});
+		});
+
+		let open26 = null;
+		let open93 = null;
+		let page93 = 1;
+		let totalPages93 = 1;
+
+		function fmtUSD(x) {
+			return "$" + Math.round(x).toLocaleString("en-US");
+		}
+		function fmtInt(x) {
+			return Math.round(x).toLocaleString("en-US");
+		}
+		function fmtMil(x) {
+			return "$" + (x / 1e6).toFixed(2) + "M";
+		}
+
+		function switchTab(yr) {
+			const is26 = yr === "2026";
+			document.getElementById("tab-btn-2026").classList.toggle("active", is26);
+			document.getElementById("tab-btn-1993").classList.toggle("active", !is26);
+			document.getElementById("section-2026").classList.toggle("hidden", !is26);
+			document.getElementById("section-1993").classList.toggle("hidden", is26);
+		}
+
+		function buildDetailHtml(p, label) {
+			const boxes = [
+				["生涯總出賽", fmtInt(p.games) + " 場"],
+				["生涯總打數", fmtInt(p.atbats)],
+				["生涯總安打", fmtInt(p.hits)],
+				["得分 (R)", fmtInt(p.runs)],
+				["二壘安打 (2B)", fmtInt(p.d2)],
+				["三壘安打 (3B)", fmtInt(p.d3)],
+				["全壘打 (HR)", fmtInt(p.hr) + " (" + p.hryr.toFixed(1) + "/年)"],
+				["打點 (RBI)", fmtInt(p.rbi) + " (" + p.rbiyr.toFixed(1) + "/年)"],
+				["保送 (BB)", fmtInt(p.bb) + " (" + p.bbyr.toFixed(1) + "/年)"],
+				["三振 (SO)", fmtInt(p.so)],
+				["盜壘 (SB)", fmtInt(p.sb) + " (" + p.sbyr.toFixed(1) + "/年)"],
+				["守備率", p.fld.toFixed(3)],
+				["全明星入選率", p.asPct.toFixed(1) + "% (" + p.allstar + " 次)"],
+				["球隊總薪資", fmtMil(p.teamsal)],
+				["自由球員資格", p.years >= 6 ? "已取得 (年資 ≥ 6)" : "未滿 6 年"]
+			];
+			return (
+				'<div class="detail-title">' + label + ' — 完整生涯基本與原始統計數據</div>' +
+				'<div class="detail-grid">' +
+					boxes.map(([k, v]) => '<div class="detail-box"><div class="dk">' + k + '</div><div class="dv">' + v + '</div></div>').join("") +
+				'</div>'
+			);
+		}
+
+		function toggleDetail26(id) {
+			open26 = (open26 === id) ? null : id;
+			render2026();
+		}
+
+		function toggleDetail93(id) {
+			open93 = (open93 === id) ? null : id;
+			render1993();
+		}
+
+		function render2026() {
+			const q = document.getElementById("q26").value.trim().toLowerCase();
+			const pos = document.getElementById("pos26").value;
+			const use = document.getElementById("use26").value;
+			const sort = document.getElementById("sort26").value;
+
+			let list = PLAYERS_2026.filter(p => {
+				if (q && !(p.name.toLowerCase().includes(q) || p.zh.includes(q))) return false;
+				if (pos !== "ALL" && p.pos !== pos) return false;
+				if (use !== "ALL" && p.use !== use) return false;
+				return true;
+			});
+
+			if (sort === "sal_desc") list.sort((a, b) => b.salary - a.salary);
+			else if (sort === "yrs_desc") list.sort((a, b) => b.years - a.years || b.salary - a.salary);
+			else if (sort === "avg_desc") list.sort((a, b) => b.avg - a.avg);
+			else if (sort === "slg_desc") list.sort((a, b) => b.slg - a.slg);
+			else if (sort === "hr_desc") list.sort((a, b) => b.hr - a.hr);
+			else if (sort === "as_desc") list.sort((a, b) => b.allstar - a.allstar || b.salary - a.salary);
+
+			document.getElementById("info26").textContent = "顯示 " + list.length + " / " + PLAYERS_2026.length + " 位";
+
+			const rows = [];
+			list.forEach(p => {
+				const isOpen = open26 === p.id;
+				const useBadge = p.use === "both"
+					? '<span class="use-badge both">方法一＆二</span>'
+					: '<span class="use-badge m1">僅方法一</span>';
+				rows.push(
+					'<tr class="data-row' + (isOpen ? ' expanded' : '') + '" onclick="toggleDetail26(' + p.id + ')">' +
+						'<td class="left"><b>' + p.name + '</b> <span style="font-size:12px;color:#8996a8;">' + p.zh + '</span></td>' +
+						'<td><span class="pos-badge">' + p.pos + '</span></td>' +
+						'<td class="num">' + p.years + '</td>' +
+						'<td class="num" style="color:#ffd166;font-weight:bold;">' + fmtUSD(p.salary) + '</td>' +
+						'<td class="num">' + p.gamesyr.toFixed(1) + '</td>' +
+						'<td class="num">' + p.avg.toFixed(3) + '</td>' +
+						'<td class="num">' + p.obp.toFixed(3) + '</td>' +
+						'<td class="num">' + p.slg.toFixed(3) + '</td>' +
+						'<td class="num">' + p.iso.toFixed(3) + '</td>' +
+						'<td class="num">' + fmtInt(p.hr) + '</td>' +
+						'<td class="num">' + fmtInt(p.rbi) + '</td>' +
+						'<td class="num">' + p.allstar + ' 次</td>' +
+						'<td>' + useBadge + '</td>' +
+					'</tr>'
+				);
+				if (isOpen) {
+					rows.push(
+						'<tr class="detail-row"><td colspan="13">' +
+							buildDetailHtml(p, p.name + "（" + p.zh + " · 2026）") +
+						'</td></tr>'
+					);
+				}
+			});
+			document.getElementById("tbody-2026").innerHTML = rows.length
+				? rows.join("")
+				: '<tr><td colspan="13" style="padding:24px;color:#8996a8;">找不到符合篩選條件的 2026 年球員。</td></tr>';
+		}
+
+		function goPage93(p) {
+			page93 = Math.min(Math.max(p, 1), totalPages93);
+			render1993();
+		}
+
+		function render1993() {
+			const q = document.getElementById("q93").value.trim().replace(/^#/, "");
+			const pos = document.getElementById("pos93").value;
+			const lg = document.getElementById("lg93").value;
+			const fa = document.getElementById("fa93").value;
+			const sort = document.getElementById("sort93").value;
+			const perPage = Number(document.getElementById("per93").value);
+
+			let list = PLAYERS_1993.filter(p => {
+				if (q && !(String(p.id).includes(q) || p.code.includes(q))) return false;
+				if (pos !== "ALL" && p.pos !== pos) return false;
+				if (lg !== "ALL" && String(p.nl) !== lg) return false;
+				if (fa === "pre" && p.years >= 6) return false;
+				if (fa === "fa" && p.years < 6) return false;
+				return true;
+			});
+
+			if (sort === "id_asc") list.sort((a, b) => a.id - b.id);
+			else if (sort === "sal_desc") list.sort((a, b) => b.salary - a.salary);
+			else if (sort === "sal_asc") list.sort((a, b) => a.salary - b.salary);
+			else if (sort === "yrs_desc") list.sort((a, b) => b.years - a.years || b.salary - a.salary);
+			else if (sort === "avg_desc") list.sort((a, b) => b.avg - a.avg);
+			else if (sort === "slg_desc") list.sort((a, b) => b.slg - a.slg);
+			else if (sort === "hr_desc") list.sort((a, b) => b.hr - a.hr);
+			else if (sort === "as_desc") list.sort((a, b) => b.allstar - a.allstar || b.salary - a.salary);
+
+			totalPages93 = Math.max(1, Math.ceil(list.length / perPage));
+			if (page93 > totalPages93) page93 = totalPages93;
+
+			const startIdx = (page93 - 1) * perPage;
+			const pageItems = list.slice(startIdx, startIdx + perPage);
+
+			document.getElementById("info93").textContent = "符合 " + list.length + " / " + PLAYERS_1993.length + " 筆";
+
+			const rows = [];
+			pageItems.forEach(p => {
+				const isOpen = open93 === p.id;
+				const lgHtml = p.nl === 1
+					? '<span class="lg-badge nl">NL</span>'
+					: '<span class="lg-badge al">AL</span>';
+				rows.push(
+					'<tr class="data-row' + (isOpen ? ' expanded' : '') + '" onclick="toggleDetail93(' + p.id + ')">' +
+						'<td class="num" style="font-weight:bold;">' + p.code + '</td>' +
+						'<td>' + lgHtml + '</td>' +
+						'<td><span class="pos-badge">' + p.pos + '</span></td>' +
+						'<td class="num">' + p.years + '</td>' +
+						'<td class="num" style="color:#ffd166;font-weight:bold;">' + fmtUSD(p.salary) + '</td>' +
+						'<td class="num">' + p.gamesyr.toFixed(1) + '</td>' +
+						'<td class="num">' + p.avg.toFixed(3) + '</td>' +
+						'<td class="num">' + p.obp.toFixed(3) + '</td>' +
+						'<td class="num">' + p.slg.toFixed(3) + '</td>' +
+						'<td class="num">' + p.iso.toFixed(3) + '</td>' +
+						'<td class="num">' + fmtInt(p.hr) + '</td>' +
+						'<td class="num">' + fmtInt(p.rbi) + '</td>' +
+						'<td class="num">' + p.allstar + ' 次</td>' +
+					'</tr>'
+				);
+				if (isOpen) {
+					rows.push(
+						'<tr class="detail-row"><td colspan="13">' +
+							buildDetailHtml(p, "1993 年球員 " + p.code + "（" + (p.nl === 1 ? "國聯 NL" : "美聯 AL") + " · " + p.pos + "）") +
+						'</td></tr>'
+					);
+				}
+			});
+
+			document.getElementById("tbody-1993").innerHTML = rows.length
+				? rows.join("")
+				: '<tr><td colspan="13" style="padding:24px;color:#8996a8;">找不到符合篩選條件的 1993 年球員。</td></tr>';
+
+			const endIdx = Math.min(startIdx + pageItems.length, list.length);
+			document.getElementById("page93-status").textContent = list.length
+				? "第 " + page93 + " / " + totalPages93 + " 頁（顯示第 " + (startIdx + 1) + "～" + endIdx + " 筆，共 " + list.length + " 筆）"
+				: "無符合資料";
+
+			document.getElementById("btn93-first").disabled = (page93 <= 1);
+			document.getElementById("btn93-prev").disabled  = (page93 <= 1);
+			document.getElementById("btn93-next").disabled  = (page93 >= totalPages93);
+			document.getElementById("btn93-last").disabled  = (page93 >= totalPages93);
+		}
+
+		window.addEventListener("DOMContentLoaded", function () {
+			const faCount = PLAYERS_1993.filter(p => p.years >= 6).length;
+			document.getElementById("kpi93-fa").textContent = faCount + " 位";
+			render2026();
+			render1993();
+		});
+	</script>
 </body>
 </html>

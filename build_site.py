@@ -119,7 +119,15 @@ LAYOUT = """<!DOCTYPE html>
 			font-size: 13px;
 			line-height: 1.5;
 		}}
-		pre code {{ font-family: Consolas, "Courier New", monospace; color: #e0e6ef; }}
+		pre code {{ font-family: Consolas, "Courier New", monospace; color: #e0e6ef; background: none; padding: 0; border-radius: 0; }}
+		code {{
+			font-family: Consolas, "Courier New", monospace;
+			background-color: #0b1424;
+			color: #93c5fd;
+			padding: 1px 6px;
+			border-radius: 4px;
+			font-size: 0.92em;
+		}}
 
 		footer {{ text-align: center; padding: 25px; color: #8996a8; }}
 		@media (max-width: 720px) {{
@@ -170,8 +178,8 @@ HOME = """	<section class="hero">
 METHODOLOGY = """	<main>
 		<h2>研究方法</h2>
 		<p class="intro">
-			本研究比較兩種分析方法。方法一為<span style="color: #e63946;">初始想法</span>，但因預測力不足最終未採用；
-			方法二是改良後的最終方法。以下說明兩者做法。
+			本研究比較兩種分析方法。方法一為<span style="color: #e63946;">初始想法</span>，但因僅有 14 筆球員樣本、數據量太少導致預測力不足且難以進行有效統計推論，最終未採用；
+			方法二改以 353 筆大樣本資料建立跨期模型，擁有足夠多的數據驗證各項績效與薪資的顯著關係，為最終採用方法。以下說明兩者做法與結果。
 		</p>
 
 		<!-- ===== 方法一：未採用 ===== -->
@@ -221,29 +229,117 @@ METHODOLOGY = """	<main>
 			</ul>
 		</section>
 
-		<!-- ===== 方法二：最終採用（由組員填入）===== -->
+		<!-- ===== 方法二：最終採用 ===== -->
 		<section class="method">
-			<h3>方法二：（方法名稱） <span class="tag">最終採用</span></h3>
+			<h3>方法二：大樣本跨期薪資模型（OLS v2 + Gamma GLM v2 集成） <span class="tag">最終採用</span></h3>
+
+			<h4>資料處理與來源</h4>
+			<p>
+				訓練資料採用經典 MLB 開季薪資資料集 <code>mlb1.new.xlsx</code>（1993 年球季），經防呆清理與缺值過濾後共保留
+				<b>353 位有效 MLB 球員樣本</b>（為方法一 14 筆樣本的 <b>25 倍</b>）。
+				原始欄位包含薪資、大聯盟年資、生涯出賽、打數、安打、二壘打、三壘打、全壘打、打點、保送、盜壘、全明星入選與守備位置；
+				我們進一步建構反映棒球經濟結構的衍生特徵：
+			</p>
+			<ul>
+				<li><b>分段年資與上限設計</b>：設定年資上限 <code>years_cap = min(years, 16)</code> 防止極端外插，並依 MLB 6 年自由球員制度建立門檻變數 <code>fa_eligible</code>（年資 ≥ 6）與自由球員後年資 <code>post_fa_yrs = max(years_cap − 6, 0)</code>。</li>
+				<li><b>進階打擊效率指標</b>：以近似上壘率 <code>obp_approx = (H + BB) / (AB + BB)</code> 與純長打力 <code>iso = SLG − AVG</code> 取代高度共線的傳統累計數據，搭配年均出賽 <code>gamesyr</code>、年均盜壘 <code>sbasesyr</code>、全明星入選率 <code>allstar</code>（0～100%）以及 5 個守備位置虛擬變數（1B、2B、SS、3B、OF，以捕手 C 為基準組）。</li>
+				<li><b>跨期薪資換算與驗證資料</b>：透過 AP 公布的 2026 與 1993 年開季平均薪資倍率（<code>$5,340,000 / $1,076,089 ≈ 4.9624 倍</code>）將 1993 年模型估值換算至 2026 年幣值，並設定 2026 MLB 最低年薪下限（<code>$780,000</code>），最後以 13 位 2026 年實際 MLB 球員進行跨期樣本外驗證。</li>
+			</ul>
+
 			<h4>做法</h4>
-			<p>（說明改良後的方法，以及它如何解決方法一的問題。）</p>
-			<h4>結果</h4>
-			<p>（放入與方法一相同指標的比較，方便對照。）</p>
+			<p>在 353 位大樣本資料上比較下列模型，並以常數模型作為最低標準：</p>
+			<ol start="0">
+				<li><b>常數模型（基準）</b>：統一使用訓練集平均數猜測球員薪資</li>
+				<li><b>基準模型 Base（5 變數 OLS + Smearing）</b>：沿用方法一的經典 5 變數（年資、年均出賽、打擊率、年均全壘打、年均打點），加上 Duan's Smearing 因子修正對數反轉換偏誤</li>
+				<li><b>優化 OLS v2（效率指標 + FA 門檻 + Smearing）</b>：納入 6 年 FA 分段年資、OBP 近似值、純長打力 ISO、年均盜壘、全明星入選率與守備位置虛擬變數，並套用 Smearing 修正（1.220）</li>
+				<li><b>優化 Gamma GLM v2（Log Link）</b>：改採 Gamma 廣義線性模型直接對原始薪資期望值 E[Y|X] 建模，免除對數回歸的 Smearing 偏誤修正</li>
+				<li><b>集成模型 Ensemble v2（OLS v2 + Gamma GLM v2 平均）</b>：取 OLS v2 與 Gamma GLM v2 預測值的算術平均以平衡高低薪區間誤差；套用於 2026 自由球員市場時，另以留一交叉驗證（LOOCV）評估自由球員市場截距校準（全域倍率約 1.1027 倍）</li>
+			</ol>
+			<p>
+				評估採兩階段驗證：第一階段在 1993 年 353 筆訓練集上進行 <b>10-Fold 交叉驗證</b>（每折 Smearing 因子皆於訓練折內部重新計算，杜絕資料洩漏）；
+				第二階段則<b>完全不以 2026 薪資重新訓練迴歸係數</b>，直接將 1993 模型透過 AP 薪資倍率換算後，在 13 位 2026 球員上檢驗跨期樣本外預測力。
+			</p>
+
+			<h4>結果（越小越好）</h4>
+			<p><b>一、1993 大樣本（N = 353）10-Fold 交叉驗證結果（1993 年幣值）</b></p>
+			<table>
+				<tr><th>模型</th><th>RMSE（log）</th><th>平均絕對誤差（萬美元）</th><th>中位數誤差（萬美元）</th><th>MAPE（%）</th><th>MdAPE（%）</th></tr>
+				<tr class="baseline"><td>常數模型（基準）</td><td>1.339</td><td>116.7</td><td>106.4</td><td>278.4%</td><td>94.7%</td></tr>
+				<tr><td>Base（5 變數 + Smearing）</td><td>0.781</td><td>76.3</td><td>35.9</td><td>99.2%</td><td>52.8%</td></tr>
+				<tr><td>OLS v2（效率指標 + FA 門檻 + Smearing）</td><td>0.667</td><td>65.6</td><td>34.6</td><td>74.2%</td><td>41.0%</td></tr>
+				<tr><td>Gamma GLM v2（免 Smearing）</td><td>0.668</td><td>63.1</td><td>36.5</td><td>73.4%</td><td>42.3%</td></tr>
+				<tr class="best"><td>Ensemble v2（OLS + Gamma 平均）</td><td>0.667</td><td>64.0</td><td>36.0</td><td>73.6%</td><td>41.6%</td></tr>
+			</table>
+			<p class="note">
+				全樣本（N = 353）配適下，OLS v2 解釋力達 <b>R² = 0.736（調整後 R² = 0.726，F = 72.76，p &lt; 2.2 × 10⁻¹⁶）</b>，
+				較 Base 5 變數模型（R² = 0.628）大幅提升，10-Fold CV 的 RMSE(log) 更較常數基準下降 <b>50.2%</b>。
+			</p>
+
+			<p style="margin-top: 22px;"><b>二、2026 年 13 位樣本外球員跨期預測對比（2026 年幣值，與方法一同指標對照）</b></p>
+			<table>
+				<tr><th>模型</th><th>RMSE（log）</th><th>平均絕對誤差（萬美元）</th><th>中位數誤差（萬美元）</th><th>MdAPE（%）</th></tr>
+				<tr class="baseline"><td>常數模型（2026 LOOCV 對照）</td><td>0.428</td><td>385.6</td><td>348.6</td><td>30.9%</td></tr>
+				<tr><td>Base（5 變數 + Smearing）</td><td>0.592</td><td>589.4</td><td>386.8</td><td>37.8%</td></tr>
+				<tr class="best"><td>OLS v2（未套 FA 校準）</td><td>0.411</td><td>376.5</td><td>302.9</td><td>37.0%</td></tr>
+				<tr><td>Gamma GLM v2（未套 FA 校準）</td><td>0.449</td><td>415.7</td><td>252.1</td><td>27.6%</td></tr>
+				<tr class="best"><td>Ensemble v2（未套 FA 校準）</td><td>0.427</td><td>396.1</td><td>277.5</td><td>33.4%</td></tr>
+				<tr><td>Ensemble v2 + FA 校準（LOOCV）</td><td>0.450</td><td>412.8</td><td>305.8</td><td>28.4%</td></tr>
+			</table>
+			<p class="note">
+				黃色為 2026 跨期驗證表現最佳的模型組（OLS v2 的 RMSE(log) 達 0.411、Ensemble v2 中位數誤差僅 277.5 萬美元，均優於方法一所有模型）；
+				套用 FA 市場截距校準後可進一步壓低中位數百分比誤差（MdAPE 降至 28.4%），但對高年資老將（如 Paul Goldschmidt）略有放大效果，因此在預測工具中提供自由選擇市場口徑。
+			</p>
+
+			<p style="margin-top: 22px;"><b>三、大樣本統計顯著性檢定（OLS v2 關鍵變數，N = 353）</b></p>
+			<table>
+				<tr><th>解釋變數</th><th>係數估計值</th><th>t 值</th><th>p 值</th><th>經濟與棒球意涵</th></tr>
+				<tr><td><code>years_cap</code>（年資，上限 16）</td><td>+0.319</td><td>7.76</td><td>&lt; 0.001 ***</td><td>前 6 年仲裁期薪資隨年資顯著攀升</td></tr>
+				<tr><td><code>post_fa_yrs</code>（滿 6 年後年資）</td><td>−0.380</td><td>−8.70</td><td>&lt; 0.001 ***</td><td>進入自由市場後薪資斜率轉為平緩下修</td></tr>
+				<tr><td><code>gamesyr</code>（年均出賽場數）</td><td>+0.013</td><td>8.88</td><td>&lt; 0.001 ***</td><td>穩定出賽與耐戰度顯著推升薪資</td></tr>
+				<tr><td><code>iso</code>（純長打力 SLG − AVG）</td><td>+1.706</td><td>2.42</td><td>0.016 *</td><td>長打火力對薪資具顯著正向溢價</td></tr>
+				<tr><td><code>allstar</code>（全明星入選率 %）</td><td>+0.015</td><td>6.77</td><td>&lt; 0.001 ***</td><td>明星光環與頂尖聲譽顯著提高身價</td></tr>
+			</table>
+
+			{figure2}
+
+			<h4>為什麼採用（如何解決方法一數據量不足的問題）</h4>
+			<ul>
+				<li><b>拒絕方法一的核心原因在於數據量太少</b>：方法一僅靠 14 位球員估計多組參數，自由度嚴重不足，導致 Lasso 刪除全部變數、KNN 找不到真正相似的球員，且簡單回歸的年資係數方向違背常理，無法提出具有統計說服力的結論。</li>
+				<li><b>方法二擁有 353 筆大樣本作為充分證明</b>：樣本數擴大至方法一的 25 倍後，模型整體解釋力達 R² = 0.736（p &lt; 2.2 × 10⁻¹⁶），10-Fold CV 誤差較常數模型大幅降低 50.2%，足以穩健證明各項場上表現與年資對薪資的真實影響。</li>
+				<li><b>變數方向完全符合 MLB 薪資制度與棒球直覺</b>：在大樣本支持下，模型清楚分離出「前 6 年仲裁期薪資快速成長（+0.319***）」與「滿 6 年進入自由市場後隨年齡平緩修正（−0.380***）」的非線性軌跡，並驗證年均出賽、純長打力 ISO 與全明星資歷皆具顯著正向溢價。</li>
+				<li><b>有效修正高年資外插並優於方法一的 2026 預測表現</b>：相較 5 變數基準模型將 16 年資歷的 Paul Goldschmidt 過度外插至 3,478 萬美元，方法二透過年資上限與集成架構大幅收斂誤差，跨期套用至 2026 樣本外球員時，RMSE(log) 降至 0.411～0.427、中位數誤差降至 252～278 萬美元，表現超越方法一且具備完整的 95% 預測區間與雙模式輸入彈性，可直接用於「<a href="predictor.html" style="color: #ffd166;">薪資預測</a>」互動工具。</li>
+			</ul>
 		</section>
 
 		<!-- ===== 補充資料：R 程式碼 ===== -->
 		<section class="supplement">
 			<h3>補充資料：R 程式碼與資料</h3>
 			<p>
-				方法一的所有分析都以 R 語言完成，使用套件 glmnet（Lasso）、robustbase（穩健回歸）、
-				ggplot2、ggrepel 與 patchwork（繪圖）。下載下面兩個檔案放在同一個資料夾，
-				在 RStudio 將工作目錄設為該資料夾後執行，即可重現本頁所有結果與比較圖。
+				<b>方法二（最終採用）</b>使用 R 語言內建統計函式搭配 <code>readxl</code>（讀取 Excel）與選用套件 <code>car</code>（VIF 檢定）完成。
+				下載 <code>1001.R</code> 與 <code>mlb1.new.xlsx</code>（放入工作目錄下的 <code>data/</code> 資料夾，或將讀取路徑改為同層目錄）即可重現所有大樣本驗證結果、2026 跨期預測與互動函式。
 			</p>
 			<div class="downloads">
-				<a class="btn" href="salary_4models.R" download>下載 R 程式（salary_4models.R）</a>
-				<a class="btn" href="players_2026.csv" download>下載資料（players_2026.csv）</a>
+				<a class="btn" href="1001.R" download>下載方法二 R 程式（1001.R）</a>
+				<a class="btn" href="mlb1.new.xlsx" download>下載方法二資料（mlb1.new.xlsx）</a>
 			</div>
 			<p class="note">
-				需要先安裝套件：install.packages(c("glmnet", "robustbase", "ggplot2", "ggrepel", "patchwork"))
+				方法二建議安裝套件：install.packages(c("readxl", "car"))
+			</p>
+			{rcode2}
+
+			<hr style="border: none; border-top: 1px solid #24344d; margin: 28px 0;">
+
+			<p>
+				<b>方法一（未採用）</b>的所有分析亦以 R 語言完成，使用套件 glmnet（Lasso）、robustbase（穩健回歸）、
+				ggplot2、ggrepel 與 patchwork（繪圖）。下載下面兩個檔案放在同一個資料夾，
+				在 RStudio 將工作目錄設為該資料夾後執行，即可重現方法一結果與比較圖。
+			</p>
+			<div class="downloads">
+				<a class="btn" href="salary_4models.R" download>下載方法一 R 程式（salary_4models.R）</a>
+				<a class="btn" href="players_2026.csv" download>下載方法一資料（players_2026.csv）</a>
+			</div>
+			<p class="note">
+				方法一需要先安裝套件：install.packages(c("glmnet", "robustbase", "ggplot2", "ggrepel", "patchwork"))
 			</p>
 			{rcode}
 		</section>
@@ -254,20 +350,25 @@ FIGURE = """			<div class="figure">
 				<p class="note">虛線代表完美預測；點離虛線越遠，誤差越大。</p>
 			</div>"""
 
+FIGURE2 = """			<div class="figure" style="margin-top: 20px;">
+				<img src="compare_method2.png" alt="方法二 1993 大樣本 10-Fold CV 與 2026 跨期樣本外預測比較圖">
+				<p class="note">上排：1993 年 353 位球員 10-Fold CV 預測結果；下排：2026 年 13 位樣本外球員跨期預測結果。虛線代表完美預測，點越靠近虛線誤差越小。</p>
+			</div>"""
+
 PLACEHOLDER = """	<main>
 		<h2>{title}</h2>
 		<p class="placeholder">此頁面建置中，敬請期待。</p>
 	</main>"""
 
 
-def r_code_block():
-	"""讀取同資料夾的 salary_4models.R，做成可展開的程式碼區塊；檔案不在就不顯示。"""
-	r_path = os.path.join(BASE_DIR, "salary_4models.R")
+def r_code_block(filename="salary_4models.R", summary_text="點我展開方法一完整 R 程式碼（salary_4models.R）"):
+	"""讀取同資料夾的 R 程式，做成可展開的程式碼區塊；檔案不在就不顯示。"""
+	r_path = os.path.join(BASE_DIR, filename)
 	if not os.path.isfile(r_path):
-		return '<p class="note">（找不到 salary_4models.R，請把它放在和 MLB.py 同一個資料夾。）</p>'
+		return f'<p class="note">（找不到 {filename}，請把它放在和 build_site.py 同一個資料夾。）</p>'
 	with open(r_path, encoding="utf-8") as f:
 		code = html.escape(f.read())
-	return ('<details>\n\t\t\t\t<summary>點我展開完整 R 程式碼</summary>\n'
+	return ('<details>\n\t\t\t\t<summary>' + summary_text + '</summary>\n'
 			'\t\t\t\t<pre><code>' + code + '</code></pre>\n\t\t\t</details>')
 
 
@@ -289,8 +390,17 @@ def build_page(path):
 		body = HOME
 	elif path == "/methodology.html":
 		has_fig = os.path.exists(os.path.join(BASE_DIR, "compare_4models.png"))
+		has_fig2 = os.path.exists(os.path.join(BASE_DIR, "compare_method2.png"))
 		body = METHODOLOGY.replace("{figure}", FIGURE if has_fig else "")
-		body = body.replace("{rcode}", r_code_block())
+		body = body.replace("{figure2}", FIGURE2 if has_fig2 else "")
+		body = body.replace("{rcode}", r_code_block("salary_4models.R", "點我展開方法一完整 R 程式碼（salary_4models.R）"))
+		body = body.replace("{rcode2}", r_code_block("1001.R", "點我展開方法二完整 R 程式碼（1001.R）"))
+	elif path in ("/predictor.html", "/analytics.html", "/players.html"):
+		page_path = os.path.join(BASE_DIR, path.lstrip("/"))
+		if os.path.isfile(page_path):
+			with open(page_path, encoding="utf-8") as f:
+				return 200, f.read()
+		body = PLACEHOLDER.format(title=title)
 	else:
 		body = PLACEHOLDER.format(title=title)
 
@@ -316,12 +426,19 @@ class MLBPageHandler(BaseHTTPRequestHandler):
 					self.send(200, f.read(), "image/png")
 				return
 
-		# R 程式與資料：只提供同資料夾的 .R / .csv 檔
+		# R 程式與資料：只提供同資料夾的 .R / .csv / .xlsx 檔
 		if path.endswith((".R", ".csv")) and "/" not in path[1:]:
 			file_path = os.path.join(BASE_DIR, path[1:])
 			if os.path.isfile(file_path):
 				with open(file_path, "rb") as f:
 					self.send(200, f.read(), "text/plain; charset=utf-8")
+				return
+
+		if path.endswith(".xlsx") and "/" not in path[1:]:
+			file_path = os.path.join(BASE_DIR, path[1:])
+			if os.path.isfile(file_path):
+				with open(file_path, "rb") as f:
+					self.send(200, f.read(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 				return
 
 		status, page_html = build_page(path)
@@ -334,6 +451,9 @@ class MLBPageHandler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
 	# 執行 python build_site.py：把每一頁輸出成 .html 檔（給 GitHub Pages 用）
 	for url, _ in NAV_ITEMS:
+		if url in ("predictor.html", "analytics.html", "players.html") and os.path.isfile(os.path.join(BASE_DIR, url)):
+			print(f"已保留獨立互動頁：{url}")
+			continue
 		status, page_html = build_page("/" + url)
 		if status == 200:
 			with open(os.path.join(BASE_DIR, url), "w", encoding="utf-8") as f:
