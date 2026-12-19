@@ -1,142 +1,279 @@
+```html
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>首頁 | MLB Salary Lab</title>
-	<style>
-		body {
-			margin: 0;
-			font-family: Arial, "Microsoft JhengHei", sans-serif;
-			background-color: #0b1424;
-			color: white;
-		}
-		header {
-			background-color: #101e33;
-			padding: 20px 50px;
-			display: flex;
-			justify-content: space-between;
-			align-items: center;
-		}
-		header h1 { color: #e63946; margin: 0; }
-		header h1 a { color: inherit; text-decoration: none; }
-		nav a {
-			color: white;
-			text-decoration: none;
-			margin-left: 25px;
-		}
-		nav a:hover, nav a.active { color: #e63946; }
-		.hero { text-align: center; padding: 100px 20px; }
-		.hero h2 { font-size: 48px; margin-bottom: 20px; }
-		.hero p { color: #b8c4d6; font-size: 18px; }
-		.hero button {
-			background-color: #e63946;
-			color: white;
-			border: none;
-			padding: 15px 30px;
-			font-size: 16px;
-			cursor: pointer;
-			border-radius: 5px;
-			margin-top: 20px;
-		}
-		.hero button:hover { background-color: #b92532; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首頁 | MLB Salary Lab</title>
 
-		/* ---- 內容頁共用 ---- */
-		main { max-width: 960px; margin: 0 auto; padding: 50px 20px; line-height: 1.7; }
-		main h2 { font-size: 34px; margin-top: 0; }
-		.intro { color: #b8c4d6; }
-		.method {
-			background-color: #101e33;
-			border-radius: 8px;
-			padding: 30px;
-			margin-top: 35px;
-			border-left: 6px solid #e63946;
-		}
-		.method.rejected { border-left-color: #6b7a90; }
-		.method h3 { margin-top: 0; font-size: 24px; }
-		.method h4 { color: #e63946; margin-bottom: 6px; }
-		.method.rejected h4 { color: #b8c4d6; }
-		.tag {
-			display: inline-block;
-			font-size: 13px;
-			padding: 3px 10px;
-			border-radius: 20px;
-			margin-left: 10px;
-			vertical-align: middle;
-			background-color: #e63946;
-		}
-		.tag.grey { background-color: #6b7a90; }
-		table { border-collapse: collapse; width: 100%; margin: 10px 0; }
-		th, td { padding: 8px 12px; text-align: center; border-bottom: 1px solid #24344d; }
-		th { color: #b8c4d6; font-weight: normal; }
-		tr.best td { color: #ffd166; }
-		tr.baseline td { color: #8996a8; }
-		.note { color: #8996a8; font-size: 14px; }
-		.figure img { width: 100%; border-radius: 6px; background: white; }
-		.placeholder { color: #8996a8; text-align: center; padding: 80px 20px; }
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, "Microsoft JhengHei", sans-serif;
+            background-color: #0b1424;
+            color: white;
+        }
 
-		/* ---- 補充資料（R 程式碼）---- */
-		.supplement {
-			background-color: #101e33;
-			border-radius: 8px;
-			padding: 30px;
-			margin-top: 35px;
-			border-left: 6px solid #2a6f97;
-		}
-		.supplement h3 { margin-top: 0; font-size: 24px; }
-		.downloads { display: flex; flex-wrap: wrap; gap: 12px; margin: 15px 0; }
-		.btn {
-			display: inline-block;
-			background-color: #2a6f97;
-			color: white;
-			text-decoration: none;
-			padding: 10px 18px;
-			border-radius: 5px;
-			font-size: 15px;
-		}
-		.btn:hover { background-color: #1f5574; }
-		details { margin-top: 15px; }
-		summary { cursor: pointer; color: #b8c4d6; }
-		summary:hover { color: white; }
-		pre {
-			background-color: #0b1424;
-			border: 1px solid #24344d;
-			border-radius: 6px;
-			padding: 16px;
-			overflow-x: auto;
-			max-height: 600px;
-			font-size: 13px;
-			line-height: 1.5;
-		}
-		pre code { font-family: Consolas, "Courier New", monospace; color: #e0e6ef; }
+        /* ---- 導覽列 ---- */
+        header {
+            background-color: #101e33;
+            padding: 14px 45px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
-		footer { text-align: center; padding: 25px; color: #8996a8; }
-		@media (max-width: 720px) {
-			header { padding: 20px; flex-direction: column; gap: 18px; }
-			nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-			nav a { margin-left: 0; }
-			.hero h2 { font-size: 36px; }
-			.method { padding: 20px; }
-			th, td { padding: 6px 4px; font-size: 14px; }
-		}
-	</style>
+        header h1 {
+            color: #e63946;
+            margin: 0;
+            font-size: 36px;
+        }
+
+        header h1 a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: #e63946;
+        }
+
+        /* ---- 首頁主視覺 ---- */
+        .hero {
+            text-align: center;
+            padding: 65px 20px 55px;
+        }
+
+        .hero h2 {
+            font-size: 48px;
+            margin: 0 0 20px;
+        }
+
+        .hero p {
+            color: #b8c4d6;
+            font-size: 18px;
+            margin: 20px 0;
+        }
+
+        .hero button {
+            background-color: #e63946;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+
+        .hero button:hover {
+            background-color: #b92532;
+        }
+
+        /* ---- 專題摘要區塊 ---- */
+        .abstract-section {
+            background-color: #f1f3f6;
+            color: #172b45;
+            padding: 18px 20px 25px;
+            min-height: 250px;
+            box-sizing: border-box;
+        }
+
+        .abstract-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .abstract-heading {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .abstract-heading h2 {
+            font-size: 25px;
+            margin: 0 0 8px;
+            color: #172b45;
+        }
+
+        .abstract-heading h3 {
+            font-size: 18px;
+            color: #52657d;
+            margin: 0;
+        }
+
+        .abstract-line {
+            width: 55px;
+            height: 3px;
+            background-color: #e63946;
+            margin: 10px auto 0;
+            border-radius: 3px;
+        }
+
+        .abstract-content {
+            font-size: 16px;
+            line-height: 2;
+            color: #354b67;
+            text-align: justify;
+            margin: 12px 0;
+        }
+
+        .abstract-group {
+            font-size: 14px;
+            color: #52657d;
+            margin-top: 12px;
+        }
+
+        /* ---- 向下箭頭 ---- */
+        .scroll-indicator {
+            width: 36px;
+            height: 36px;
+            border: 1px solid #d5d9df;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 16px auto 0;
+            color: #172b45;
+            font-size: 23px;
+            background-color: white;
+        }
+
+        /* ---- 頁尾 ---- */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #8996a8;
+        }
+
+        /* ---- 手機版 ---- */
+        @media (max-width: 720px) {
+            header {
+                padding: 16px 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            header h1 {
+                font-size: 28px;
+            }
+
+            nav {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 12px;
+            }
+
+            nav a {
+                margin-left: 0;
+                font-size: 14px;
+            }
+
+            .hero {
+                padding: 45px 15px;
+            }
+
+            .hero h2 {
+                font-size: 34px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+
+            .abstract-section {
+                padding: 22px 16px;
+            }
+
+            .abstract-heading h2 {
+                font-size: 23px;
+            }
+
+            .abstract-content {
+                font-size: 15px;
+                line-height: 1.9;
+            }
+        }
+    </style>
 </head>
+
 <body>
-	<header>
-		<h1><a href="index.html">MLB SALARY LAB</a></h1>
-		<nav><a href="index.html" class="active">首頁</a><a href="analytics.html">薪資分析</a><a href="players.html">球員資料</a><a href="predictor.html">薪資預測</a><a href="methodology.html">研究方法</a></nav>
-	</header>
-	<section class="hero">
-		<h2>MLB Salary Analysis</h2>
-		<p>Exploring the Relationship Between<br>Player Performance and Salary</p>
-		<p>透過數據分析，探索美國職棒球員薪資的影響因素。</p>
-		<button onclick="showMessage()">開始探索</button>
-	</section>
-	<script>
-		function showMessage() {
-			alert("Welcome to MLB Salary Lab!");
-		}
-	</script>
-	<footer>MLB Salary Lab © 2026</footer>
+
+    <!-- 導覽列 -->
+    <header>
+        <h1>
+            <a href="index.html">MLB SALARY LAB</a>
+        </h1>
+
+        <nav>
+            <a href="index.html" class="active">首頁</a>
+            <a href="analytics.html">薪資分析</a>
+            <a href="players.html">球員資料</a>
+            <a href="predictor.html">薪資預測</a>
+            <a href="methodology.html">研究方法</a>
+        </nav>
+    </header>
+
+    <!-- 首頁主視覺 -->
+    <section class="hero">
+        <h2>MLB Salary Analysis</h2>
+
+        <p>
+            Exploring the Relationship Between<br>
+            Player Performance and Salary
+        </p>
+
+        <p>
+            透過數據分析，探索美國職棒球員薪資的影響因素。
+        </p>
+
+        <button onclick="showMessage()">開始探索</button>
+    </section>
+
+    <!-- 專題摘要 -->
+    <section class="abstract-section">
+
+        <div class="abstract-container">
+
+            <div class="abstract-heading">
+                <h2>PROJECT ABSTRACT</h2>
+                <h3>專題摘要</h3>
+                <div class="abstract-line"></div>
+            </div>
+
+            <div class="abstract-content">
+                MLB球員薪資受年資、出賽及打擊表現影響，少量樣本難以建立可靠模型。本研究先以14位2026年球員比較四種回歸方法，因樣本不足，改用1993年353位球員建立優化OLS、Gamma GLM及集成模型，並進行交叉驗證與2026年跨期驗證。結果顯示，優化OLS的RMSE(log)為0.411，集成模型為0.427，均優於基準模型。但2026年樣本有限，且跨年代薪資制度與市場環境不同，模型仍難完整衡量傷病及商業價值。
+            </div>
+
+            <div class="abstract-group">
+                第37組｜MLB Salary Analysis
+            </div>
+
+            <div class="scroll-indicator">
+                ↓
+            </div>
+
+        </div>
+
+    </section>
+
+    <script>
+        function showMessage() {
+            alert("Welcome to MLB Salary Lab!");
+        }
+    </script>
+
+    <footer>
+        MLB Salary Lab © 2026
+    </footer>
+
 </body>
 </html>
+```
