@@ -1,1 +1,276 @@
 
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>專題資訊 | MLB Salary Lab</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, "Microsoft JhengHei", sans-serif;
+            background-color: #0b1424;
+            color: white;
+        }
+
+        /* 導覽列 */
+        header {
+            background-color: #101e33;
+            padding: 14px 45px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            color: #e63946;
+            margin: 0;
+            font-size: 36px;
+        }
+
+        header h1 a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: #e63946;
+        }
+
+        /* 頁面主視覺 */
+        .hero {
+            text-align: center;
+            padding: 65px 20px;
+        }
+
+        .hero h2 {
+            font-size: 46px;
+            margin: 0 0 15px;
+        }
+
+        .hero p {
+            color: #b8c4d6;
+            font-size: 18px;
+        }
+
+        /* 主要內容 */
+        main {
+            background-color: #f1f3f6;
+            color: #172b45;
+            padding: 45px 20px 60px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .section-title h2 {
+            font-size: 28px;
+            margin: 0 0 10px;
+        }
+
+        .section-title p {
+            color: #52657d;
+            margin: 0;
+        }
+
+        .title-line {
+            width: 55px;
+            height: 3px;
+            background-color: #e63946;
+            margin: 12px auto;
+            border-radius: 3px;
+        }
+
+        /* 四個資訊區塊 */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .info-card {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            border-left: 6px solid #e63946;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            transition: transform 0.2s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .info-number {
+            color: #e63946;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .info-card h3 {
+            font-size: 23px;
+            margin: 12px 0;
+        }
+
+        .info-card p {
+            color: #52657d;
+            line-height: 1.8;
+            margin-bottom: 0;
+        }
+
+        /* 頁尾 */
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #8996a8;
+        }
+
+        /* 手機版 */
+        @media (max-width: 720px) {
+            header {
+                padding: 16px 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            header h1 {
+                font-size: 28px;
+            }
+
+            nav {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 12px;
+            }
+
+            nav a {
+                margin-left: 0;
+                font-size: 14px;
+            }
+
+            .hero {
+                padding: 45px 15px;
+            }
+
+            .hero h2 {
+                font-size: 34px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-card {
+                padding: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 導覽列 -->
+    <header>
+        <h1>
+            <a href="index.html">MLB SALARY LAB</a>
+        </h1>
+
+        <nav>
+            <a href="index.html">首頁</a>
+            <a href="project.html" class="active">專題資訊</a>
+            <a href="analytics.html">薪資分析</a>
+            <a href="players.html">球員資料</a>
+            <a href="predictor.html">薪資預測</a>
+            <a href="methodology.html">研究方法</a>
+        </nav>
+    </header>
+
+    <!-- 主視覺 -->
+    <section class="hero">
+        <h2>PROJECT INFORMATION</h2>
+        <p>第37組｜MLB Salary Analysis</p>
+        <p>專題成果、團隊合作與研究歷程</p>
+    </section>
+
+    <!-- 四大資訊區塊 -->
+    <main>
+        <div class="container">
+
+            <div class="section-title">
+                <h2>PROJECT DETAILS</h2>
+                <p>專題相關資訊</p>
+                <div class="title-line"></div>
+            </div>
+
+            <div class="info-grid">
+
+                <!-- 01 簡報與影片 -->
+                <section class="info-card">
+                    <div class="info-number">01 / PRESENTATION</div>
+                    <h3>簡報與影片</h3>
+                    <p>
+                        放置本次專題的期末報告簡報，
+                        以及專題介紹或成果展示影片。
+                    </p>
+                </section>
+
+                <!-- 02 組員與分工 -->
+                <section class="info-card">
+                    <div class="info-number">02 / TEAM</div>
+                    <h3>組員與分工</h3>
+                    <p>
+                        介紹第37組的四位組員，
+                        並說明各組員負責的研究內容、
+                        程式設計及網站製作工作。
+                    </p>
+                </section>
+
+                <!-- 03 合作歷程 -->
+                <section class="info-card">
+                    <div class="info-number">03 / TIMELINE</div>
+                    <h3>合作歷程</h3>
+                    <p>
+                        紀錄專題從資料蒐集、模型建立、
+                        數據分析到網站完成的過程，
+                        並整理重要會議與討論事項。
+                    </p>
+                </section>
+
+                <!-- 04 AI 協作 -->
+                <section class="info-card">
+                    <div class="info-number">04 / AI COLLABORATION</div>
+                    <h3>AI 協作</h3>
+                    <p>
+                        說明本專題使用的 AI 工具、
+                        協助的工作項目，以及團隊
+                        如何檢查、修改與應用 AI 產出。
+                    </p>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        MLB Salary Lab © 2026
+    </footer>
+
+</body>
+</html>
+
