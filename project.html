@@ -7,6 +7,10 @@
     <title>專題資訊（報告要求資料） | MLB Salary Lab</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
             font-family: Arial, "Microsoft JhengHei", sans-serif;
@@ -38,6 +42,7 @@
             color: white;
             text-decoration: none;
             margin-left: 25px;
+            transition: color 0.2s;
         }
 
         nav a:hover,
@@ -45,7 +50,7 @@
             color: #e63946;
         }
 
-        /* 頁面主視覺 */
+        /* 主視覺 */
         .hero {
             text-align: center;
             padding: 65px 20px;
@@ -59,14 +64,15 @@
         .hero p {
             color: #b8c4d6;
             font-size: 18px;
+            line-height: 1.7;
         }
 
-        /* 主要內容 */
+        /* 主要內容區 */
         main {
-            background-color: #f1f3f6;
-            color: #172b45;
-            padding: 45px 20px 60px;
-            min-height: 400px;
+            background-color: #0b1424;
+            color: white;
+            padding: 45px 20px 70px;
+            min-height: 450px;
         }
 
         .container {
@@ -82,10 +88,11 @@
         .section-title h2 {
             font-size: 28px;
             margin: 0 0 10px;
+            color: white;
         }
 
         .section-title p {
-            color: #52657d;
+            color: #b8c4d6;
             margin: 0;
         }
 
@@ -97,7 +104,7 @@
             border-radius: 3px;
         }
 
-        /* 資訊卡片 */
+        /* 四大資訊卡片 */
         .info-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -105,16 +112,18 @@
         }
 
         .info-card {
-            background-color: white;
+            background-color: #ffffff;
+            color: #172b45;
             padding: 30px;
             border-radius: 10px;
-            border-left: 6px solid #e63946;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
-            transition: transform 0.2s;
+            border-top: 5px solid #e63946;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
         }
 
         .info-card:hover {
             transform: translateY(-5px);
+            box-shadow: 0 9px 22px rgba(0,0,0,0.3);
         }
 
         .info-number {
@@ -126,6 +135,7 @@
         .info-card h3 {
             font-size: 23px;
             margin: 12px 0;
+            color: #172b45;
         }
 
         .info-card > p {
@@ -135,18 +145,19 @@
         }
 
         /* 可點擊卡片 */
-        .info-card.clickable {
+        button.info-card.clickable {
             width: 100%;
-            border: 0;
-            border-left: 6px solid #e63946;
             text-align: left;
             font: inherit;
-            color: inherit;
+            color: #172b45;
             cursor: pointer;
+            border-left: 0;
+            border-right: 0;
+            border-bottom: 0;
             display: block;
         }
 
-        .info-card.clickable:focus-visible {
+        button.info-card.clickable:focus-visible {
             outline: 3px solid #e63946;
             outline-offset: 4px;
         }
@@ -162,11 +173,12 @@
         /* 詳細內容頁 */
         .detail-view {
             display: none;
-            background-color: white;
-            padding: 32px;
-            border-radius: 10px;
-            border-left: 6px solid #e63946;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            background-color: #101e33;
+            color: white;
+            padding: 35px;
+            border-radius: 12px;
+            border-left: 5px solid #e63946;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.25);
         }
 
         .detail-view.active {
@@ -176,62 +188,76 @@
         .back-button {
             background: transparent;
             border: 0;
-            color: #e63946;
+            color: #ffffff;
             font-size: 15px;
             font-weight: bold;
             cursor: pointer;
             padding: 0;
-            margin-bottom: 22px;
+            margin-bottom: 28px;
+            transition: color 0.2s;
+        }
+
+        .back-button:hover {
+            color: #e63946;
         }
 
         .detail-view h3 {
-            margin: 0 0 10px;
-            font-size: 28px;
+            margin: 10px 0;
+            font-size: 30px;
+            color: white;
         }
 
         .detail-intro {
-            color: #52657d;
+            color: #b8c4d6;
             line-height: 1.8;
-            margin: 0 0 25px;
+            margin: 0 0 30px;
         }
 
-        /* 組員與分工 */
+        /* 組員分工卡片 */
         .team-list {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 18px;
+            gap: 20px;
         }
 
         .team-member {
-            background-color: #f1f3f6;
-            padding: 22px;
-            border-radius: 8px;
-            border-top: 3px solid #e63946;
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 9px;
+            border-top: 4px solid #e63946;
+            transition: transform 0.2s;
+        }
+
+        .team-member:hover {
+            transform: translateY(-4px);
         }
 
         .team-member h4 {
-            margin: 0 0 12px;
-            font-size: 20px;
+            margin: 0 0 15px;
+            font-size: 21px;
             color: #172b45;
         }
 
         .team-member p {
-            margin: 7px 0;
+            margin: 9px 0;
             font-size: 15px;
             line-height: 1.7;
             color: #52657d;
         }
 
-        /* 合作歷程 */
+        /* 合作歷程時間軸 */
         .timeline {
             margin-top: 25px;
             border-left: 3px solid #e63946;
-            padding-left: 22px;
+            padding-left: 25px;
         }
 
         .timeline-item {
             position: relative;
-            margin-bottom: 30px;
+            margin-bottom: 32px;
+            background-color: #ffffff;
+            padding: 22px 25px;
+            border-radius: 8px;
         }
 
         .timeline-item:last-child {
@@ -241,18 +267,19 @@
         .timeline-item::before {
             content: "";
             position: absolute;
-            left: -30px;
-            top: 5px;
-            width: 12px;
-            height: 12px;
+            left: -34px;
+            top: 27px;
+            width: 13px;
+            height: 13px;
             background-color: #e63946;
+            border: 3px solid #101e33;
             border-radius: 50%;
         }
 
         .timeline-item h4 {
-            margin: 0 0 8px;
+            margin: 0 0 10px;
             color: #172b45;
-            font-size: 18px;
+            font-size: 19px;
         }
 
         .timeline-item p {
@@ -267,6 +294,7 @@
             text-align: center;
             padding: 25px;
             color: #8996a8;
+            background-color: #0b1424;
         }
 
         /* 手機版 */
@@ -299,6 +327,10 @@
 
             .hero h2 {
                 font-size: 34px;
+            }
+
+            .hero p {
+                font-size: 16px;
             }
 
             .info-grid {
@@ -351,6 +383,7 @@
 
             <!-- 專題資訊首頁 -->
             <div id="overview">
+
                 <div class="section-title">
                     <h2>PROJECT DETAILS</h2>
                     <p>專題相關資訊</p>
@@ -458,7 +491,6 @@
                     <div class="team-member">
                         <h4>李孟轅</h4>
                         <p>・研究方法二</p>
-                        <p>・網站製作</p>
                     </div>
 
                 </div>
