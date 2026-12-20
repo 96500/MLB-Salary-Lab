@@ -66,6 +66,7 @@
             background-color: #f1f3f6;
             color: #172b45;
             padding: 45px 20px 60px;
+            min-height: 400px;
         }
 
         .container {
@@ -133,30 +134,90 @@
             margin-bottom: 0;
         }
 
+        /* 可點擊卡片 */
+        .info-card.clickable {
+            width: 100%;
+            border: 0;
+            border-left: 6px solid #e63946;
+            text-align: left;
+            font: inherit;
+            color: inherit;
+            cursor: pointer;
+            display: block;
+        }
+
+        .info-card.clickable:focus-visible {
+            outline: 3px solid #e63946;
+            outline-offset: 4px;
+        }
+
+        .card-hint {
+            display: inline-block;
+            margin-top: 18px;
+            color: #e63946;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* 詳細內容頁 */
+        .detail-view {
+            display: none;
+            background-color: white;
+            padding: 32px;
+            border-radius: 10px;
+            border-left: 6px solid #e63946;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .detail-view.active {
+            display: block;
+        }
+
+        .back-button {
+            background: transparent;
+            border: 0;
+            color: #e63946;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 0;
+            margin-bottom: 22px;
+        }
+
+        .detail-view h3 {
+            margin: 0 0 10px;
+            font-size: 28px;
+        }
+
+        .detail-intro {
+            color: #52657d;
+            line-height: 1.8;
+            margin: 0 0 25px;
+        }
+
         /* 組員與分工 */
         .team-list {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-            margin-top: 20px;
+            gap: 18px;
         }
 
         .team-member {
             background-color: #f1f3f6;
-            padding: 18px;
+            padding: 22px;
             border-radius: 8px;
             border-top: 3px solid #e63946;
         }
 
         .team-member h4 {
-            margin: 0 0 10px;
-            font-size: 19px;
+            margin: 0 0 12px;
+            font-size: 20px;
             color: #172b45;
         }
 
         .team-member p {
-            margin: 5px 0;
-            font-size: 14px;
+            margin: 7px 0;
+            font-size: 15px;
             line-height: 1.7;
             color: #52657d;
         }
@@ -170,7 +231,7 @@
 
         .timeline-item {
             position: relative;
-            margin-bottom: 28px;
+            margin-bottom: 30px;
         }
 
         .timeline-item:last-child {
@@ -191,14 +252,14 @@
         .timeline-item h4 {
             margin: 0 0 8px;
             color: #172b45;
-            font-size: 17px;
+            font-size: 18px;
         }
 
         .timeline-item p {
             margin: 0;
             color: #52657d;
             line-height: 1.8;
-            font-size: 14px;
+            font-size: 15px;
         }
 
         /* 頁尾 */
@@ -251,6 +312,10 @@
             .team-list {
                 grid-template-columns: 1fr;
             }
+
+            .detail-view {
+                padding: 23px;
+            }
         }
     </style>
 </head>
@@ -284,122 +349,177 @@
     <main>
         <div class="container">
 
-            <div class="section-title">
-                <h2>PROJECT DETAILS</h2>
-                <p>專題相關資訊</p>
-                <div class="title-line"></div>
+            <!-- 專題資訊首頁 -->
+            <div id="overview">
+                <div class="section-title">
+                    <h2>PROJECT DETAILS</h2>
+                    <p>專題相關資訊</p>
+                    <div class="title-line"></div>
+                </div>
+
+                <div class="info-grid">
+
+                    <!-- 01 簡報與影片 -->
+                    <section class="info-card">
+                        <div class="info-number">01 / PRESENTATION</div>
+                        <h3>簡報與影片</h3>
+                        <p>
+                            放置本次專題的期末報告簡報，
+                            以及專題介紹或成果展示影片。
+                            後續將補上相關檔案與觀看連結。
+                        </p>
+                    </section>
+
+                    <!-- 02 組員與分工 -->
+                    <button type="button"
+                            class="info-card clickable"
+                            onclick="showDetail('team-detail')"
+                            aria-label="查看組員與分工詳細內容">
+
+                        <div class="info-number">02 / TEAM</div>
+                        <h3>組員與分工</h3>
+                        <p>
+                            統計三｜第37組<br>
+                            張博程、項飛皓、黃子昊、李孟轅
+                        </p>
+                        <span class="card-hint">查看詳細分工 →</span>
+                    </button>
+
+                    <!-- 03 合作歷程 -->
+                    <button type="button"
+                            class="info-card clickable"
+                            onclick="showDetail('timeline-detail')"
+                            aria-label="查看合作歷程詳細內容">
+
+                        <div class="info-number">03 / TIMELINE</div>
+                        <h3>合作歷程</h3>
+                        <p>
+                            從主題確立、研究方法討論，
+                            到資料分析、網站與簡報完成。
+                        </p>
+                        <span class="card-hint">查看完整歷程 →</span>
+                    </button>
+
+                    <!-- 04 AI 協作 -->
+                    <section class="info-card">
+                        <div class="info-number">04 / AI COLLABORATION</div>
+                        <h3>AI 協作</h3>
+                        <p>
+                            說明本專題使用的 AI 工具、
+                            協助的工作項目，以及團隊
+                            如何檢查、修改與應用 AI 產出。
+                            後續將補充實際使用紀錄。
+                        </p>
+                    </section>
+
+                </div>
             </div>
 
-            <div class="info-grid">
+            <!-- 組員與分工詳細頁 -->
+            <section id="team-detail"
+                     class="detail-view"
+                     aria-labelledby="team-title">
 
-                <!-- 01 簡報與影片 -->
-                <section class="info-card">
-                    <div class="info-number">01 / PRESENTATION</div>
-                    <h3>簡報與影片</h3>
-                    <p>
-                        放置本次專題的期末報告簡報，
-                        以及專題介紹或成果展示影片。
-                        後續將補上相關檔案與觀看連結。
-                    </p>
-                </section>
+                <button type="button"
+                        class="back-button"
+                        onclick="showOverview()">
+                    ← 返回專題資訊
+                </button>
 
-                <!-- 02 組員與分工 -->
-                <section class="info-card">
-                    <div class="info-number">02 / TEAM</div>
-                    <h3>組員與分工</h3>
-                    <p>統計三｜第37組</p>
+                <div class="info-number">02 / TEAM</div>
+                <h3 id="team-title">組員與分工</h3>
+                <p class="detail-intro">
+                    統計三｜第37組｜MLB Salary Analysis
+                </p>
 
-                    <div class="team-list">
+                <div class="team-list">
 
-                        <div class="team-member">
-                            <h4>張博程</h4>
-                            <p>・研究方法二</p>
-                            <p>・簡報製作</p>
-                            <p>・運動產業數據分析運用介紹</p>
-                        </div>
-
-                        <div class="team-member">
-                            <h4>項飛皓</h4>
-                            <p>・研究方法一</p>
-                            <p>・整體 UI 與文字整理</p>
-                            <p>・資料查找（協助）</p>
-                        </div>
-
-                        <div class="team-member">
-                            <h4>黃子昊</h4>
-                            <p>・資料查找（主要負責）</p>
-                            <p>・網站架設</p>
-                            <p>・網站內容編輯</p>
-                        </div>
-
-                        <div class="team-member">
-                            <h4>李孟轅</h4>
-                            <p>・研究方法二</p>
-                        </div>
-
+                    <div class="team-member">
+                        <h4>張博程</h4>
+                        <p>・研究方法二</p>
+                        <p>・簡報製作</p>
+                        <p>・運動產業的數據分析運用介紹</p>
                     </div>
-                </section>
 
-                <!-- 03 合作歷程 -->
-                <section class="info-card">
-                    <div class="info-number">03 / TIMELINE</div>
-                    <h3>合作歷程</h3>
-                    <p>
-                        記錄本專題從主題討論、研究方法選擇，
-                        到資料分析與網站完成的過程。
-                    </p>
-
-                    <div class="timeline">
-
-                        <div class="timeline-item">
-                            <h4>11/29｜第一次開會</h4>
-                            <p>
-                                確定專題研究主題與方向，
-                                並進行初步工作分配。
-                            </p>
-                        </div>
-
-                        <div class="timeline-item">
-                            <h4>12/04｜第二次開會</h4>
-                            <p>
-                                完成資料查找，討論兩種研究方法的執行方式。
-                                經討論後，方法一不可行，
-                                最終決定採用方法二。
-                            </p>
-                        </div>
-
-                        <div class="timeline-item">
-                            <h4>12/18｜第三次開會</h4>
-                            <p>
-                                完成方法二的執行、程式碼與圖表，
-                                並完成網站初稿架設。
-                            </p>
-                        </div>
-
-                        <div class="timeline-item">
-                            <h4>12/19－12/20｜網站與簡報製作</h4>
-                            <p>
-                                持續編輯網站內容，包括程式、圖表、
-                                研究結論及各分頁，並完成簡報。
-                            </p>
-                        </div>
-
+                    <div class="team-member">
+                        <h4>項飛皓</h4>
+                        <p>・研究方法一</p>
+                        <p>・整體 UI 與文字整理</p>
+                        <p>・資料查找（協助）</p>
                     </div>
-                </section>
 
-                <!-- 04 AI 協作 -->
-                <section class="info-card">
-                    <div class="info-number">04 / AI COLLABORATION</div>
-                    <h3>AI 協作</h3>
-                    <p>
-                        說明本專題使用的 AI 工具、
-                        協助的工作項目，以及團隊
-                        如何檢查、修改與應用 AI 產出。
-                        後續將補充實際使用紀錄。
-                    </p>
-                </section>
+                    <div class="team-member">
+                        <h4>黃子昊</h4>
+                        <p>・資料查找（主要負責）</p>
+                        <p>・網站架設</p>
+                        <p>・網站內容編輯</p>
+                    </div>
 
-            </div>
+                    <div class="team-member">
+                        <h4>李孟轅</h4>
+                        <p>・研究方法二</p>
+                        <p>・網站製作</p>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 合作歷程詳細頁 -->
+            <section id="timeline-detail"
+                     class="detail-view"
+                     aria-labelledby="timeline-title">
+
+                <button type="button"
+                        class="back-button"
+                        onclick="showOverview()">
+                    ← 返回專題資訊
+                </button>
+
+                <div class="info-number">03 / TIMELINE</div>
+                <h3 id="timeline-title">合作歷程</h3>
+                <p class="detail-intro">
+                    記錄本專題從主題討論、研究方法選擇，
+                    到資料分析與網站完成的過程。
+                </p>
+
+                <div class="timeline">
+
+                    <div class="timeline-item">
+                        <h4>11/29｜第一次開會</h4>
+                        <p>
+                            確定專題研究主題與方向，
+                            並進行初步工作分配。
+                        </p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h4>12/04｜第二次開會</h4>
+                        <p>
+                            完成資料查找，討論兩種研究方法的執行方式。
+                            經討論後，方法一不可行，
+                            最終決定採用方法二。
+                        </p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h4>12/18｜第三次開會</h4>
+                        <p>
+                            完成方法二的執行、程式碼與圖表，
+                            並完成網站初稿架設。
+                        </p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h4>12/19－12/20｜網站與簡報製作</h4>
+                        <p>
+                            持續編輯網站內容，包括程式、圖表、
+                            研究結論及各分頁，並完成簡報。
+                        </p>
+                    </div>
+
+                </div>
+            </section>
+
         </div>
     </main>
 
@@ -407,6 +527,37 @@
     <footer>
         MLB Salary Lab © 2026
     </footer>
+
+    <!-- 頁面切換功能 -->
+    <script>
+        function showDetail(detailId) {
+            document.getElementById("overview").style.display = "none";
+
+            document.querySelectorAll(".detail-view").forEach(function (view) {
+                view.classList.remove("active");
+            });
+
+            document.getElementById(detailId).classList.add("active");
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        }
+
+        function showOverview() {
+            document.querySelectorAll(".detail-view").forEach(function (view) {
+                view.classList.remove("active");
+            });
+
+            document.getElementById("overview").style.display = "block";
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        }
+    </script>
 
 </body>
 </html>
