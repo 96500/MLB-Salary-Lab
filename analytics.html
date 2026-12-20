@@ -35,6 +35,7 @@
 		.intro a:hover { text-decoration: underline; }
 
 		/* ---- 定義說明橫幅 ---- */
+		.legend-line { font-size: 13px; color: #8996a8; margin: -6px 0 18px; }
 		.legend-banner {
 			background-color: #101e33;
 			border: 1px solid #24344d;
@@ -370,28 +371,17 @@
 	<main>
 		<h2>2026 MLB 球員實際薪資 vs. 模型預測分析</h2>
 		<p class="intro">
-			本頁使用最終採用的「<a href="methodology.html">研究方法二（Ensemble v2：OLS v2 + Gamma GLM v2 集成模型）</a>」，
-			針對 2026 年 13 位樣本外 MLB 球員比較其<b>實際年薪</b>與<b>模型跨期預測薪資</b>，
-			評估每位球員在市場上屬於「高估（溢價）」、「低估（折價）」或「符合模型估值」，並結合數據特徵與棒球實務解析背後原因。
-			若想自行試算其他球員，可前往「<a href="predictor.html">薪資預測</a>」互動工具。
+			本頁用「<a href="methodology.html">研究方法二</a>」的集成模型預測 2026 年 13 位球員的薪資，和他們的實際年薪比較，並說明差距的原因。
+			想自己試算其他球員，可以到「<a href="predictor.html">薪資預測</a>」。
 		</p>
-
-		<!-- 評估標準說明 -->
-		<div class="legend-banner">
-			<b>高估／低估判定基準（以市場實際薪資相對於模型合理估值之溢折價比例定義）：</b>
-			<div class="legend-pills">
-				<span><span class="verdict-pill over">市場高估（實薪 &gt; 預測）</span> 實際年薪高於模型估值 <b>+15% 以上</b>（球團支付溢價，或含模型未計入之守備／制度／商業價值）</span>
-				<span><span class="verdict-pill fair">估值合理（±15% 內）</span> 實際年薪與模型估值差距在 <b>±15% 以內</b>（市場定價與生涯數據高度吻合）</span>
-				<span><span class="verdict-pill under">市場低估（實薪 &lt; 預測）</span> 實際年薪低於模型估值 <b>−15% 以上</b>（球團折價簽約，多反映高齡退化、近期低潮或傷病風險）</span>
-			</div>
-		</div>
+		<p class="legend-line">判定方式：實際年薪和預測差距在 ±15% 內算「估值合理」，高出 15% 以上算「市場高估」，低 15% 以上算「市場低估」。</p>
 
 		<!-- KPI 摘要卡片 -->
 		<section class="kpi-grid">
 			<div class="kpi-card">
 				<div class="kpi-label">2026 驗證球員總數</div>
 				<div class="kpi-value" id="kpi-total">13 位</div>
-				<div class="kpi-sub" id="kpi-metrics">MAE 396.1 萬 ｜ 中位數誤差 277.5 萬</div>
+				<div class="kpi-sub" id="kpi-metrics">平均差距 396.1 萬 ｜ 一半球員差距在 277.5 萬內</div>
 			</div>
 			<div class="kpi-card over">
 				<div class="kpi-label">市場高估（實薪 &gt; 預測 +15%）</div>
@@ -419,15 +409,15 @@
 				<button type="button" class="filter-btn" data-filter="under" onclick="setFilter('under')">市場低估（實薪 &lt; 預測）</button>
 			</div>
 			<div class="select-group">
-				<label for="model-select">預測口徑：</label>
+				<label for="model-select">預測方式：</label>
 				<select id="model-select" onchange="renderAll()">
-					<option value="ens" selected>Ensemble v2（AP 跨期基準）</option>
-					<option value="fa">Ensemble v2 + FA 市場校準（LOOCV）</option>
+					<option value="ens" selected>集成模型</option>
+					<option value="fa">集成模型 + 自由球員校準</option>
 				</select>
 				<label for="sort-select">排序：</label>
 				<select id="sort-select" onchange="renderAll()">
-					<option value="pct_desc" selected>溢折價幅度（高估 → 低估）</option>
-					<option value="abs_desc">誤差絕對值（大 → 小）</option>
+					<option value="pct_desc" selected>差距比例（高估 → 低估）</option>
+					<option value="abs_desc">差距金額（大 → 小）</option>
 					<option value="actual_desc">2026 實際薪資（高 → 低）</option>
 					<option value="pred_desc">模型預測薪資（高 → 低）</option>
 				</select>
@@ -440,7 +430,7 @@
 			<p class="panel-sub">點選任一球員列，即可跳轉至下方詳細評估與理由說明。</p>
 			<div class="chart-legend">
 				<span><i class="swatch actual"></i> 2026 實際年薪（萬美元）</span>
-				<span><i class="swatch pred"></i> <b id="chart-pred-label" style="font-weight:normal;">Ensemble v2 預測年薪（萬美元）</b></span>
+				<span><i class="swatch pred"></i> <b id="chart-pred-label" style="font-weight:normal;">集成模型預測年薪（萬美元）</b></span>
 			</div>
 			<div class="bar-chart" id="bar-chart"></div>
 		</section>
@@ -459,7 +449,7 @@
 							<th>2026 實際薪資</th>
 							<th>模型預測薪資</th>
 							<th>差額（實 − 預）</th>
-							<th>溢折價比例</th>
+							<th>差距比例</th>
 							<th>評估結論</th>
 						</tr>
 					</thead>
@@ -467,7 +457,7 @@
 				</table>
 			</div>
 			<p class="note">
-				註：所有預測值皆由 1993 年 353 位 MLB 球員大樣本模型直接跨期換算（AP 2026／1993 倍率 4.9624x），完全未以 2026 薪資訓練迴歸係數；切換至「FA 校準」則為留一交叉驗證（LOOCV）自由球員截距修正結果。
+				註：所有預測都是用 1993 年 353 位球員建立的模型，再乘上 2026 年與 1993 年的平均薪資比（約 4.96 倍）換算，完全沒有用到 2026 年的薪資；選「集成模型 + 自由球員校準」時，會再依自由球員市場調整薪資。
 			</p>
 		</section>
 
@@ -508,7 +498,7 @@
 					<h4>4. 傷病史與短期證明約的風險貼水</h4>
 					<p>
 						<b>Ha-Seong Kim（−29.3%）</b> 雖剛滿 6 年取得 FA 資格且生涯出賽與盜壘穩定，但因肩膀手術與出賽不確定性，
-						球團給予較低保障的短期合約以控管風險。相對地，健康且處於常態主力曲線的 <b>Gleyber Torres（+4.7%）</b>、<b>Gary Sanchez（+6.3%）</b> 與 <b>Luis Arraez（+10.4%，FA 校準後僅 +0.1%）</b>，模型估值皆極為精準。
+						球團給予較低保障的短期合約以控管風險。相對地，健康且處於常態主力曲線的 <b>Gleyber Torres（+4.7%）</b>、<b>Gary Sanchez（+6.3%）</b> 與 <b>Luis Arraez（+10.4%，自由球員校準後僅 +0.1%）</b>，模型估值皆極為精準。
 					</p>
 				</div>
 			</div>
@@ -649,7 +639,7 @@
 				pred_ens: 9795165,
 				pred_fa: 10707091,
 				reasons: [
-					"<b>長打與出賽支撐基礎身價</b>：雖然打擊率僅 0.226 且未入選全明星，但純長打力 ISO 0.191 與年均 112.6 場穩定出賽，使模型估計約 980 萬美元（套用 FA 校準後更達 1,071 萬，僅差 +12.1%）。",
+					"<b>長打與出賽支撐基礎身價</b>：雖然打擊率僅 0.226 且未入選全明星，但純長打力 ISO 0.191 與年均 112.6 場穩定出賽，使模型估計約 980 萬美元（套用自由球員校準後更達 1,071 萬，僅差 +12.1%）。",
 					"<b>全聯盟頂尖中外野守備溢價</b>：Varsho 的防守貢獻屬於金手套級別，本模型未納入射程與守備省分指標，實薪多出的約 220 萬美元可視為合理的「頂級防守溢價」。"
 				]
 			},
@@ -672,7 +662,7 @@
 				pred_fa: 14986384,
 				reasons: [
 					"<b>高全明星率與穩定出賽精準平衡低長打</b>：雖純長打力（ISO 0.098）為全組最低並受二壘位置折價影響，但他高達 50% 的全明星入選率（多屆打擊王）與年均 123.9 場出賽為模型帶來大幅加分。",
-					"<b>與市場定價高度吻合</b>：基準模型預測 1,359 萬（+10.4%），套用 FA 市場校準後更達 1,499 萬（僅差 1.4 萬美元／+0.1%），屬於定價極為合理的指標案例。"
+					"<b>與市場定價高度吻合</b>：集成模型預測 1,359 萬（+10.4%），套用自由球員校準後更達 1,499 萬（僅差 1.4 萬美元／+0.1%），屬於定價極為合理的指標案例。"
 				]
 			},
 			{
@@ -716,7 +706,7 @@
 				pred_fa: 12692867,
 				reasons: [
 					"<b>各項場上數據最均衡的標準主力模板</b>：年均出賽 125.4 場、OBP≈ 0.352、ISO 0.164、年均 18 轟搭配 33.3% 全明星率，完美落在大樣本模型的常態主力區間。",
-					"<b>幾乎完全命中實薪</b>：1,200 萬美元實際年薪恰好落在基準預測（1,146 萬，+4.7%）與 FA 校準（1,269 萬，−5.5%）正中央，屬於極高合理性的市場定價。"
+					"<b>幾乎完全命中實薪</b>：1,200 萬美元實際年薪恰好落在集成模型預測（1,146 萬，+4.7%）與自由球員校準（1,269 萬，−5.5%）正中央，屬於極高合理性的市場定價。"
 				]
 			},
 			{
@@ -737,7 +727,7 @@
 				pred_ens: 11334162,
 				pred_fa: 12732950,
 				reasons: [
-					"<b>穩定出賽與明星資歷支撐千萬以上身價</b>：年資 7 年、年均出賽 124.9 場、打擊率 0.274 且入選過全明星（14.3%），基準模型估計約 1,133 萬美元。",
+					"<b>穩定出賽與明星資歷支撐千萬以上身價</b>：年資 7 年、年均出賽 124.9 場、打擊率 0.274 且入選過全明星（14.3%），集成模型估計約 1,133 萬美元。",
 					"<b>實薪略低但仍屬合理區間</b>：因三壘角落守位市場對純長打力要求較高（Bohm 的 ISO 0.136 偏中庸），使實際年薪 1,000 萬略低於模型（−11.8%），具輕微性價比優勢。"
 				]
 			},
@@ -781,7 +771,7 @@
 				pred_ens: 12185616,
 				pred_fa: 14106530,
 				reasons: [
-					"<b>昔日明星表現拉高生涯累計均值</b>：早中期累積了年均出賽 121.6 場、打擊率 0.267 與 12.5% 全明星入選率，加上 Gamma GLM v2 對一壘手給予正向調整，將模型推升至 1,219 萬美元。",
+					"<b>昔日明星表現拉高生涯累計均值</b>：早中期累積了年均出賽 121.6 場、打擊率 0.267 與 12.5% 全明星入選率，加上優化 Gamma 迴歸對一壘手給予正向調整，將模型推升至 1,219 萬美元。",
 					"<b>近況明顯下滑引發市場大幅砍價</b>：近年火力退步並歷經轉隊與非續約（non-tender）壓力；由於模型採用生涯等權平均、未對近期成績加權，導致市場實際給薪（750 萬）遠低於模型估值（−38.5%）。"
 				]
 			},
@@ -803,7 +793,7 @@
 				pred_ens: 16219688,
 				pred_fa: 19126215,
 				reasons: [
-					"<b>名人堂級生涯履歷支撐高模型估值</b>：年資 16 年、全明星率高達 43.8%（7 度入選）、生涯年均 136.2 場出賽、OBP≈ 0.388 與年均 24.4 轟，即便方法二已透過年資上限 16 年將估值從基準模型的 3,478 萬大幅壓低至 1,622 萬，累積光環仍相當驚人。",
+					"<b>名人堂級生涯履歷支撐高模型估值</b>：年資 16 年、全明星率高達 43.8%（7 度入選）、生涯年均 136.2 場出賽、OBP≈ 0.388 與年均 24.4 轟，即便方法二已透過年資上限 16 年將估值從簡單迴歸（OLS）的 3,478 萬大幅壓低至 1,622 萬，累積光環仍相當驚人。",
 					"<b>高齡一年短約的典型衰退折價</b>：年近不惑面臨明顯的體能老化與長打衰退風險，球團改以 800 萬美元短期約降低風險，造成實薪較生涯累計模型估值低 50.7%，凸顯「歷史累計 vs. 未來預期」的定價落差。"
 				]
 			}
@@ -848,8 +838,8 @@
 
 			document.getElementById("chart-pred-label").textContent =
 				mode === "fa"
-					? "Ensemble v2 + FA 校準（LOOCV）預測年薪（萬美元）"
-					: "Ensemble v2（AP 跨期基準）預測年薪（萬美元）";
+					? "集成模型 + 自由球員校準 預測年薪（萬美元）"
+					: "集成模型預測年薪（萬美元）";
 
 			// 計算全部 13 人的動態指標
 			const enriched = PLAYERS_2026.map(p => {
@@ -869,12 +859,12 @@
 
 			document.getElementById("kpi-total").textContent = enriched.length + " 位";
 			document.getElementById("kpi-metrics").textContent =
-				"MAE " + fmtWan(mae) + " ｜ 中位數誤差 " + fmtWan(medae);
+				"平均差距 " + fmtWan(mae) + " ｜ 一半球員差距在 " + fmtWan(medae) + "內";
 
 			document.getElementById("kpi-over").textContent = overList.length + " 位";
 			document.getElementById("kpi-over-sub").textContent = overList.length
 				? "最高溢價：" + overList[0].name + " (+" + overList[0].cls.pct.toFixed(1) + "%)"
-				: "此口徑無超過 +15% 球員";
+				: "這個預測方式下沒有超過 +15% 的球員";
 
 			document.getElementById("kpi-fair").textContent = fairList.length + " 位";
 			document.getElementById("kpi-fair-sub").textContent = fairList.length
@@ -884,7 +874,7 @@
 			document.getElementById("kpi-under").textContent = underList.length + " 位";
 			document.getElementById("kpi-under-sub").textContent = underList.length
 				? "最大折價：" + underList[0].name + " (" + underList[0].cls.pct.toFixed(1) + "%)"
-				: "此口徑無低於 −15% 球員";
+				: "這個預測方式下沒有低於 −15% 的球員";
 
 			// 篩選與排序
 			let visible = activeFilter === "all"
@@ -954,7 +944,7 @@
 						'<div class="pc-nums">' +
 							'<div class="pc-num-box"><div class="lbl">2026 實際年薪</div><div class="val">' + fmtWan(p.actual) + '</div></div>' +
 							'<div class="pc-num-box"><div class="lbl">模型預測年薪</div><div class="val" style="color:#93c5fd;">' + fmtWan(p.pred) + '</div></div>' +
-							'<div class="pc-num-box"><div class="lbl">溢折價（實 − 預）</div><div class="val ' + clsDiff + '">' + signD + fmtWan(Math.abs(p.cls.diff)) + ' (' + signP + p.cls.pct.toFixed(1) + '%)</div></div>' +
+							'<div class="pc-num-box"><div class="lbl">差距（實 − 預）</div><div class="val ' + clsDiff + '">' + signD + fmtWan(Math.abs(p.cls.diff)) + ' (' + signP + p.cls.pct.toFixed(1) + '%)</div></div>' +
 						'</div>' +
 						'<div class="pc-stats">' +
 							'<span class="stat-chip">年均出賽 ' + p.gamesyr.toFixed(1) + '</span>' +

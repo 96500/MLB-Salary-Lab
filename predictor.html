@@ -389,6 +389,17 @@
 		.derived-item .dv { font-size: 16px; font-weight: bold; color: #e2e8f0; margin-top: 2px; }
 
 		/* ---- 提醒與預設值說明 ---- */
+		.caveat {
+			margin: 14px 0 4px; padding: 10px 14px; border-left: 3px solid #ffd166;
+			background: rgba(255, 209, 102, 0.08); color: #e6dcc0; font-size: 14px; line-height: 1.6;
+		}
+		.caveat a { color: #ffd166; }
+		.submodels-details { margin: 18px 0 8px; }
+		.submodels-details > summary {
+			cursor: pointer; color: #b8c4d6; font-size: 15px; padding: 8px 0; user-select: none;
+		}
+		.submodels-details > summary:hover { color: #fff; }
+		.submodels-details[open] > summary { margin-bottom: 10px; }
 		.notes-box {
 			background-color: #0d1a2c;
 			border: 1px solid #24344d;
@@ -434,78 +445,78 @@
 	<main>
 		<h2>2026 MLB 球員薪資預測器</h2>
 		<p class="intro">
-			本工具直接內建「<a href="methodology.html">研究方法二（OLS v2 + Gamma GLM v2 集成模型）</a>」以 353 位 MLB 球員訓練所得之精確係數與 95% 預測區間矩陣。
-			數值型資料請直接填入數字、類別型資料請使用下拉式選單選擇；<b>若部分或全部欄位未填寫／未選擇，系統將自動以訓練集聯盟平均預設值進行計算</b>。
+			本工具使用「<a href="methodology.html">研究方法二</a>」的模型：以 1993 年 353 位 MLB 球員的資料建立，再換算成 2026 年的薪資水準。
+			數字欄位直接填數字，其他用下拉選單選擇；<b>沒填的欄位會自動用聯盟平均值代入</b>。
 		</p>
 
 		<!-- 快速帶入 2026 真實球員範例 -->
 		<div class="preset-bar">
 			<span class="preset-label">快速測試範例：</span>
-			<button type="button" class="preset-btn" onclick="loadPreset('suzuki')">Seiya Suzuki（外野・FA）</button>
-			<button type="button" class="preset-btn" onclick="loadPreset('bauers')">Jake Bauers（一壘・自動）</button>
-			<button type="button" class="preset-btn" onclick="loadPreset('arraez')">Luis Arraez（二壘・率值）</button>
-			<button type="button" class="preset-btn" onclick="loadPreset('goldschmidt')">Paul Goldschmidt（一壘・資深）</button>
-			<button type="button" class="preset-btn clear-btn" onclick="resetAllDefaults()">清空（全部使用預設值計算）</button>
+			<button type="button" class="preset-btn" onclick="loadPreset('suzuki')">Seiya Suzuki（外野・年資 5 年）</button>
+			<button type="button" class="preset-btn" onclick="loadPreset('bauers')">Jake Bauers（一壘・年資 7 年）</button>
+			<button type="button" class="preset-btn" onclick="loadPreset('arraez')">Luis Arraez（二壘・年資 8 年）</button>
+			<button type="button" class="preset-btn" onclick="loadPreset('goldschmidt')">Paul Goldschmidt（一壘・年資 16 年）</button>
+			<button type="button" class="preset-btn clear-btn" onclick="resetAllDefaults()">清空（全部用聯盟平均）</button>
 		</div>
 
 		<!-- 表單卡片 -->
 		<section class="panel">
 			<h3>球員基本資料與模型設定</h3>
-			<p class="panel-sub">支援「簡易年均與率值」與「完整生涯累計數據（精算 OBP / ISO）」兩種模式，與 1001.R 運算邏輯完全一致。</p>
+			<p class="panel-sub">可以選「簡易輸入」（填每年平均與打擊率）或「完整生涯數據」（填生涯累計數字，算得較精確）兩種方式，計算方式和 1001.R 相同。</p>
 
 			<form id="predictor-form" onsubmit="event.preventDefault(); runPrediction();">
 				<!-- 區塊一：基本資料與類別型下拉選單 -->
-				<h4 class="sub-heading">一、基本資料與類別型選項 <span class="badge-pill">下拉式選單</span></h4>
+				<h4 class="sub-heading">一、基本資料與設定</h4>
 				<div class="form-grid">
 					<div class="field">
-						<label for="player_name">球員姓名（選填）<span class="var-code">name</span></label>
-						<input type="text" id="player_name" placeholder="預設：未命名球員（聯盟平均範例）">
+						<label for="player_name">球員姓名（選填）</label>
+						<input type="text" id="player_name" placeholder="可不填">
 					</div>
 
 					<div class="field">
-						<label for="pos">守備位置 <span class="var-code">pos</span></label>
+						<label for="pos">守備位置</label>
 						<select id="pos">
-							<option value="unknown" selected>不選擇（預設：聯盟平均守位）</option>
-							<option value="1B">一壘手（1B / First Base）</option>
-							<option value="2B">二壘手（2B / Second Base）</option>
-							<option value="SS">游擊手（SS / Shortstop）</option>
-							<option value="3B">三壘手（3B / Third Base）</option>
-							<option value="OF">外野手（OF / LF・CF・RF）</option>
-							<option value="C">捕手（C / Catcher，基準組）</option>
-							<option value="DH">指定打擊（DH → 1B 基準）</option>
+							<option value="unknown" selected>不選擇（用聯盟平均）</option>
+							<option value="1B">一壘手（1B）</option>
+							<option value="2B">二壘手（2B）</option>
+							<option value="SS">游擊手（SS）</option>
+							<option value="3B">三壘手（3B）</option>
+							<option value="OF">外野手（OF）</option>
+							<option value="C">捕手（C）</option>
+							<option value="DH">指定打擊（DH，比照一壘手）</option>
 						</select>
 					</div>
 
 					<div class="field">
-						<label for="market_mode">市場口徑 <span class="var-code">market_mode</span></label>
+						<label for="market_mode">薪資市場</label>
 						<select id="market_mode">
-							<option value="auto" selected>自動判斷（預設：≥6 年套 FA）</option>
-							<option value="fa">自由球員校準（FA，×1.103）</option>
-							<option value="league">全聯盟基準（AP 2026/1993）</option>
+							<option value="auto" selected>自動判斷（滿 6 年算自由球員）</option>
+							<option value="fa">自由球員市場（薪資再乘 1.103 倍）</option>
+							<option value="league">全聯盟平均（不另外調整）</option>
 						</select>
 					</div>
 
 					<div class="field">
-						<label for="model_type">預測模型 <span class="var-code">model_type</span></label>
+						<label for="model_type">預測模型</label>
 						<select id="model_type">
-							<option value="ensemble" selected>Ensemble v2（OLS+Gamma）</option>
-							<option value="ols">OLS v2（含 Smearing）</option>
-							<option value="gamma">Gamma GLM v2（Log Link）</option>
+							<option value="ensemble" selected>集成模型（優化 OLS + 優化 Gamma）</option>
+							<option value="ols">優化 OLS</option>
+							<option value="gamma">優化 Gamma 迴歸</option>
 						</select>
 					</div>
 
 					<div class="field">
-						<label for="input_mode">數據輸入模式 <span class="var-code">mode</span></label>
+						<label for="input_mode">輸入方式</label>
 						<select id="input_mode" onchange="toggleInputMode()">
-							<option value="simple" selected>模式 B：簡易年均與率值（預設）</option>
-							<option value="raw">模式 A：完整生涯累計（精算）</option>
+							<option value="simple" selected>簡易輸入：每年平均與打擊率（預設）</option>
+							<option value="raw">完整生涯數據：生涯累計數字（較精確）</option>
 						</select>
 					</div>
 
 					<div class="field">
-						<label for="years">大聯盟年資（年）<span class="var-code">years</span></label>
+						<label for="years">大聯盟年資（年）</label>
 						<input type="number" id="years" step="any" min="0.1" max="30" placeholder="預設：6.33 年">
-						<span class="hint">年資 ≥ 6 具自由球員資格；超過 16 年以 16 年上限計</span>
+						<span class="hint">滿 6 年可成為自由球員；超過 16 年一律以 16 年計算</span>
 					</div>
 				</div>
 
@@ -513,101 +524,101 @@
 
 				<!-- 區塊二（模式 B）：簡易年均與率值 -->
 				<div id="mode-simple-fields">
-					<h4 class="sub-heading">二、打擊與出賽表現（數值填寫 — 簡易率值模式） <span class="badge-pill">留空自動套用預設值</span></h4>
+					<h4 class="sub-heading">二、打擊與出賽表現（簡易輸入） <span class="badge-pill">沒填就用聯盟平均</span></h4>
 					<div class="form-grid">
 						<div class="field">
-							<label for="gamesyr">平均每年出賽（場）<span class="var-code">gamesyr</span></label>
+							<label for="gamesyr">平均每年出賽（場）</label>
 							<input type="number" id="gamesyr" step="any" min="0" max="165" placeholder="預設：90.1 場">
 						</div>
 
 						<div class="field">
-							<label for="bavg">生涯打擊率 AVG <span class="var-code">bavg</span></label>
-							<input type="number" id="bavg" step="any" min="0" max="1000" placeholder="預設：0.259（支援 0.270 或 270）">
+							<label for="bavg">生涯打擊率</label>
+							<input type="number" id="bavg" step="any" min="0" max="1000" placeholder="例：0.265（也可填 265）">
 						</div>
 
 						<div class="field">
-							<label for="slugavg">生涯長打率 SLG <span class="var-code">slugavg</span></label>
-							<input type="number" id="slugavg" step="any" min="0" max="4000" placeholder="預設：0.395（支援 0.450 或 45）">
+							<label for="slugavg">生涯長打率</label>
+							<input type="number" id="slugavg" step="any" min="0" max="4000" placeholder="例：0.450（也可填 450）">
 						</div>
 
 						<div class="field">
-							<label for="bbyr">平均每年保送（次）<span class="var-code">bbyr</span></label>
+							<label for="bbyr">平均每年保送（次）</label>
 							<input type="number" id="bbyr" step="any" min="0" max="250" placeholder="預設：28.3 次">
 						</div>
 
 						<div class="field">
-							<label for="sbasesyr">平均每年盜壘（次）<span class="var-code">sbasesyr</span></label>
+							<label for="sbasesyr">平均每年盜壘（次）</label>
 							<input type="number" id="sbasesyr" step="any" min="0" max="150" placeholder="預設：8.5 次">
 						</div>
 
 						<div class="field">
-							<label for="allstar">全明星入選率（%）<span class="var-code">allstar</span></label>
-							<input type="number" id="allstar" step="any" min="0" max="100" placeholder="預設：9.24%（如 0 或 25）">
-							<span class="hint">支援小數（如 0.25）或百分比（如 25）</span>
+							<label for="allstar">全明星入選率（%）</label>
+							<input type="number" id="allstar" step="any" min="0" max="100" placeholder="例：25（代表 25%）">
+							<span class="hint">入選全明星的年數 ÷ 年資，填 0.25 或 25 都可以</span>
 						</div>
 
 						<div class="field">
-							<label for="atbatsyr">平均每年打數（選填）<span class="var-code">atbatsyr</span></label>
-							<input type="number" id="atbatsyr" step="any" min="1" max="800" placeholder="留空依 年均出賽 × 3.063 推估">
+							<label for="atbatsyr">平均每年打數（選填）</label>
+							<input type="number" id="atbatsyr" step="any" min="1" max="800" placeholder="沒填會依出賽場數估算">
 						</div>
 					</div>
 				</div>
 
 				<!-- 區塊二（模式 A）：完整生涯累計數據 -->
 				<div id="mode-raw-fields" class="hidden">
-					<h4 class="sub-heading">二、完整生涯累計數據（數值填寫 — 精算模式） <span class="badge-pill">留空自動套用預設值</span></h4>
+					<h4 class="sub-heading">二、打擊與出賽表現（完整生涯數據） <span class="badge-pill">沒填就用聯盟平均</span></h4>
 					<div class="form-grid">
 						<div class="field">
-							<label for="games">生涯總出賽（場）<span class="var-code">games</span></label>
-							<input type="number" id="games" step="any" min="1" placeholder="預設：依年資 × 90.1 推估">
+							<label for="games">生涯總出賽（場）</label>
+							<input type="number" id="games" step="any" min="1" placeholder="沒填會依年資估算">
 						</div>
 
 						<div class="field">
-							<label for="atbats">生涯總打數 <span class="var-code">atbats</span></label>
-							<input type="number" id="atbats" step="any" min="1" placeholder="預設：依場數 × 3.063 推估">
+							<label for="atbats">生涯總打數</label>
+							<input type="number" id="atbats" step="any" min="1" placeholder="沒填會依出賽場數估算">
 						</div>
 
 						<div class="field">
-							<label for="hits">生涯總安打 <span class="var-code">hits</span></label>
+							<label for="hits">生涯總安打</label>
 							<input type="number" id="hits" step="any" min="0" placeholder="預設：依聯盟平均打擊率推估">
 						</div>
 
 						<div class="field">
-							<label for="doubles">生涯二壘安打 <span class="var-code">doubles</span></label>
+							<label for="doubles">生涯二壘安打</label>
 							<input type="number" id="doubles" step="any" min="0" placeholder="預設：依聯盟平均長打比例推估">
 						</div>
 
 						<div class="field">
-							<label for="triples">生涯三壘安打 <span class="var-code">triples</span></label>
+							<label for="triples">生涯三壘安打</label>
 							<input type="number" id="triples" step="any" min="0" placeholder="預設：依聯盟平均長打比例推估">
 						</div>
 
 						<div class="field">
-							<label for="hruns">生涯全壘打 <span class="var-code">hruns</span></label>
+							<label for="hruns">生涯全壘打</label>
 							<input type="number" id="hruns" step="any" min="0" placeholder="預設：依聯盟平均長打比例推估">
 						</div>
 
 						<div class="field">
-							<label for="bb">生涯總保送 <span class="var-code">bb</span></label>
-							<input type="number" id="bb" step="any" min="0" placeholder="預設：依年資 × 28.3 推估">
+							<label for="bb">生涯總保送</label>
+							<input type="number" id="bb" step="any" min="0" placeholder="沒填會依年資估算">
 						</div>
 
 						<div class="field">
-							<label for="sbases">生涯總盜壘 <span class="var-code">sbases</span></label>
-							<input type="number" id="sbases" step="any" min="0" placeholder="預設：依年資 × 8.5 推估">
+							<label for="sbases">生涯總盜壘</label>
+							<input type="number" id="sbases" step="any" min="0" placeholder="沒填會依年資估算">
 						</div>
 
 						<div class="field">
-							<label for="yrsallst">入選全明星次數 <span class="var-code">yrsallst</span></label>
-							<input type="number" id="yrsallst" step="any" min="0" placeholder="預設：依年資 × 9.24% 推估">
+							<label for="yrsallst">入選全明星次數</label>
+							<input type="number" id="yrsallst" step="any" min="0" placeholder="沒填會依年資估算">
 						</div>
 					</div>
 				</div>
 
 				<div class="actions">
 					<button type="submit" class="btn-primary">計算 2026 預測薪資</button>
-					<button type="button" class="btn-secondary" onclick="resetAllDefaults()">重設為預設值</button>
-					<span class="auto-hint">未填寫或未選擇的欄位將自動使用 353 人訓練集預設值</span>
+					<button type="button" class="btn-secondary" onclick="resetAllDefaults()">全部清空</button>
+					<span class="auto-hint">沒填的欄位會自動用聯盟平均值</span>
 				</div>
 
 				<div id="error-box" class="error-box"></div>
@@ -619,29 +630,31 @@
 			<div class="result-header">
 				<h3 id="res-title" style="margin: 0;">預測結果：未命名球員（聯盟平均預設值）</h3>
 				<div class="result-badges">
-					<span class="badge-pill red" id="res-model-badge">Ensemble v2</span>
-					<span class="badge-pill" id="res-mode-badge">簡易率值數據（推估模式）</span>
-					<span class="badge-pill gold" id="res-market-badge">自動判斷 → FA 市場校準</span>
+					<span class="badge-pill red" id="res-model-badge">集成模型（優化 OLS + 優化 Gamma）</span>
+					<span class="badge-pill" id="res-mode-badge">簡易輸入</span>
+					<span class="badge-pill gold" id="res-market-badge">自動判斷 → 自由球員市場</span>
 				</div>
 			</div>
 
 			<div class="hero-salary-box">
 				<div>
-					<div class="salary-main-label" id="res-main-label">建議預估 2026 年薪（Ensemble v2）</div>
+					<div class="salary-main-label" id="res-main-label">預估 2026 年薪</div>
 					<div class="salary-main-value" id="res-main-usd">$8,301,368</div>
-					<div class="salary-twd-sub" id="res-main-wan">約 830.1 萬美元 ／ 基準 1993 估值 × 跨期總倍率 5.472x</div>
+					<div class="salary-twd-sub" id="res-main-wan">約 830.1 萬美元</div>
 				</div>
 				<div class="actual-compare" id="actual-compare">
-					<div class="ac-label">2026 實際年薪（範例參考）</div>
+					<div class="ac-label">2026 實際年薪（對照）</div>
 					<div class="ac-val" id="ac-val">—</div>
 					<div class="ac-diff" id="ac-diff">—</div>
 				</div>
 			</div>
 
+			<p class="caveat">⚠ 這個模型是用 1993 年的資料建立的，拿來預測 2026 年時，準確度只比「每個人都猜平均薪資」好一點，結果請當作參考。詳見<a href="methodology.html">研究方法</a>。</p>
+
 			<!-- 95% 預測區間 -->
 			<div class="pi-box">
 				<div class="pi-top">
-					<span class="pi-title">OLS v2 95% 預測區間（Prediction Interval，含 t = 1.967 精確槓桿修正）</span>
+					<span class="pi-title">合理薪資範圍：實際年薪約有 95% 機會落在這之間</span>
 					<span class="pi-range-text" id="res-pi-text">$1,978,905 ~ $22,899,854</span>
 				</div>
 				<div class="pi-track">
@@ -649,33 +662,37 @@
 					<div class="pi-marker" id="pi-marker" style="left: 52%;"></div>
 				</div>
 				<div class="pi-ticks">
-					<span id="pi-tick-low">下界：$1,978,905</span>
-					<span id="pi-tick-mid">建議估值：$8,301,368</span>
-					<span id="pi-tick-high">上界：$22,899,854</span>
+					<span id="pi-tick-low">最低：$1,978,905</span>
+					<span id="pi-tick-mid">預估：$8,301,368</span>
+					<span id="pi-tick-high">最高：$22,899,854</span>
 				</div>
 			</div>
 
-			<!-- 各模型細項 -->
+			<!-- 各模型細項（預設收起） -->
+			<details class="submodels-details">
+			<summary>看各模型的估值</summary>
 			<div class="submodels-grid">
 				<div class="submodel-card" id="card-ols-med">
-					<div class="submodel-name">OLS v2 中位數估值（未套 Smearing）</div>
+					<div class="submodel-name">優化 OLS（中位數，未修正）</div>
 					<div class="submodel-val" id="res-ols-med">$6,731,763</div>
 					<div class="submodel-sub" id="res-ols-med-wan">約 673.2 萬美元</div>
 				</div>
 				<div class="submodel-card" id="card-ols-avg">
-					<div class="submodel-name">OLS v2 平均數估值（含 Smearing ×1.220）</div>
+					<div class="submodel-name">優化 OLS（已修正換算回美元的低估）</div>
 					<div class="submodel-val" id="res-ols-avg">$8,210,494</div>
 					<div class="submodel-sub" id="res-ols-avg-wan">約 821.0 萬美元</div>
 				</div>
 				<div class="submodel-card" id="card-gamma-avg">
-					<div class="submodel-name">Gamma GLM v2 估值（Log Link）</div>
+					<div class="submodel-name">優化 Gamma 迴歸</div>
 					<div class="submodel-val" id="res-gamma-avg">$8,392,242</div>
 					<div class="submodel-sub" id="res-gamma-avg-wan">約 839.2 萬美元</div>
 				</div>
 			</div>
 
+			</details>
+
 			<!-- 衍生特徵摘要 -->
-			<h4 class="sub-heading" style="color: #b8c4d6; margin-bottom: 10px;">模型衍生特徵摘要（實際送入迴歸之變數）</h4>
+			<h4 class="sub-heading" style="color: #b8c4d6; margin-bottom: 10px;">模型實際使用的數據</h4>
 			<div class="derived-grid" id="derived-grid"></div>
 
 			<!-- 模型提醒與預設值明細 -->
@@ -833,11 +850,11 @@
 				"SS": { vec: [0, 0, 1, 0, 0], label: "游擊手 (SS)", note: null },
 				"3B": { vec: [0, 0, 0, 1, 0], label: "三壘手 (3B)", note: null },
 				"OF": { vec: [0, 0, 0, 0, 1], label: "外野手 (OF)", note: null },
-				"C":  { vec: [0, 0, 0, 0, 0], label: "捕手 (C，基準組)", note: null },
-				"DH": { vec: [1, 0, 0, 0, 0], label: "指定打擊 (DH→1B)", note: "1993 國聯無 DH，依 1001.R 規則以進攻定位接近的一壘 (1B) 基準估算。" }
+				"C":  { vec: [0, 0, 0, 0, 0], label: "捕手 (C)", note: null },
+				"DH": { vec: [1, 0, 0, 0, 0], label: "指定打擊（比照一壘手）", note: "1993 年的資料沒有指定打擊，所以比照一壘手計算。" }
 			};
 			if (map[posKey]) return map[posKey];
-			return { vec: MODEL.AVG_POS.slice(), label: "聯盟平均守位（預設）", note: null, isDefault: true };
+			return { vec: MODEL.AVG_POS.slice(), label: "聯盟平均（未選守位）", note: null, isDefault: true };
 		}
 
 		function toggleInputMode() {
@@ -984,7 +1001,7 @@
 					slg_val = (hits + doubles + 2 * triples + 3 * hruns) / atbats;
 					obp_val = (hits + bb) / (atbats + bb);
 					iso_val = slg_val - avg_val;
-					modeLabel = "完整累計數據（精算模式）";
+					modeLabel = "完整生涯數據";
 				} else if (noneHitPresent) {
 					avg_val = D.bavg;
 					slg_val = D.slugavg;
@@ -993,7 +1010,7 @@
 					obp_val = (hits_yr + D.bbyr) / (ab_yr + D.bbyr);
 					iso_val = slg_val - avg_val;
 					defaultsUsed.push("打數／安打／長打／保送");
-					modeLabel = "完整累計數據（空白欄位套用預設值）";
+					modeLabel = "完整生涯數據（沒填的用聯盟平均）";
 				} else {
 					// 部分填寫：對缺漏欄位補上訓練集平均比例
 					const ab_use = atbats !== null ? atbats : g_yr * MODEL.AVG_AB_PER_GAME * years;
@@ -1013,7 +1030,7 @@
 					slg_val = (h_use + d2_use + 2 * d3_use + 3 * hr_use) / ab_use;
 					obp_val = (h_use + bb_use) / (ab_use + bb_use);
 					iso_val = slg_val - avg_val;
-					modeLabel = "完整累計數據（部分欄位套用預設值）";
+					modeLabel = "完整生涯數據（部分用聯盟平均）";
 				}
 			} else {
 				// 模式 B：簡易年均與率值（完全對齊 1001.R）
@@ -1057,23 +1074,23 @@
 				const hits_yr = avg_val * ab_yr;
 				obp_val = (hits_yr + bb_yr) / (ab_yr + bb_yr);
 				iso_val = slg_val - avg_val;
-				modeLabel = "簡易率值數據（推估模式）";
+				modeLabel = "簡易輸入";
 			}
 
 			// 邊界防呆（與 1001.R 一致）
 			as_pct = Math.min(Math.max(as_pct, 0), 100);
 			if (iso_val < 0) {
-				notes.push("長打率 (SLG) 小於打擊率 (AVG)，已將純長打力 ISO 下修至 0。");
+				notes.push("長打率小於打擊率，已把「純長打力」當作 0 計算。");
 				iso_val = 0;
 			}
 			obp_val = Math.min(Math.max(obp_val, 0), 1);
 			iso_val = Math.min(Math.max(iso_val, 0), 1.5);
 
 			if (years > 16) {
-				notes.push("年資超過 16 年，已以 years_cap = 16 防範極端外插。");
+				notes.push("年資超過 16 年，一律以 16 年計算，避免預測過高。");
 			}
 			if (avg_val < 0.200 || avg_val > 0.350) {
-				notes.push("打擊率 " + avg_val.toFixed(3) + " 偏離 1993 樣本常態區間（0.200～0.350），預測不確定性較高。");
+				notes.push("打擊率 " + avg_val.toFixed(3) + " 不在常見範圍（0.200～0.350），預測可能比較不準。");
 			}
 
 			// 守位解析
@@ -1085,17 +1102,17 @@
 			let fa_mult, mktLabel;
 			if (marketMode === "fa") {
 				fa_mult = MODEL.FA_MULT_GLOBAL;
-				mktLabel = "自由球員市場校準 (FA)";
+				mktLabel = "自由球員市場";
 			} else if (marketMode === "league") {
 				fa_mult = 1.0;
-				mktLabel = "全聯盟基準倍率 (AP 2026 / 1993)";
+				mktLabel = "全聯盟平均";
 			} else {
 				if (years >= 6) {
 					fa_mult = MODEL.FA_MULT_GLOBAL;
-					mktLabel = "自動判斷 → FA 市場校準 (年資 ≥ 6)";
+					mktLabel = "自動判斷 → 自由球員市場（年資滿 6 年）";
 				} else {
 					fa_mult = 1.0;
-					mktLabel = "自動判斷 → 全聯盟基準倍率 (年資 < 6)";
+					mktLabel = "自動判斷 → 全聯盟平均（年資未滿 6 年）";
 				}
 			}
 
@@ -1109,7 +1126,7 @@
 				posInfo.vec[0], posInfo.vec[1], posInfo.vec[2], posInfo.vec[3], posInfo.vec[4]
 			];
 
-			// OLS v2 與 95% 預測區間
+			// 優化 OLS 與 95% 預測區間
 			const eta_ols = dot(x, MODEL.coef_ols_v2);
 			const h = quadForm(x, MODEL.xtx_inv_ols);
 			const se_pred = MODEL.sigma_ols * Math.sqrt(1 + Math.max(h, 0));
@@ -1122,7 +1139,7 @@
 			const pi95_low     = Math.max(Math.exp(lwr) * totalMult, MODEL.MIN_SAL_2026);
 			const pi95_high    = Math.max(Math.exp(upr) * totalMult, MODEL.MIN_SAL_2026);
 
-			// Gamma GLM v2
+			// 優化 Gamma 迴歸
 			const eta_gam = dot(x, MODEL.coef_gamma_v2);
 			const pred_gam_raw = Math.exp(eta_gam);
 			const pred_gam_avg = Number.isFinite(pred_gam_raw)
@@ -1131,9 +1148,9 @@
 
 			// 建議估值
 			const modelNames = {
-				ensemble: "Ensemble v2（OLS + Gamma 平均）",
-				ols: "OLS v2（含 Smearing）",
-				gamma: "Gamma GLM v2"
+				ensemble: "集成模型（優化 OLS + 優化 Gamma）",
+				ols: "優化 OLS",
+				gamma: "優化 Gamma 迴歸"
 			};
 			let pred_rec;
 			if (modelType === "ols") pred_rec = pred_ols_avg;
@@ -1141,7 +1158,7 @@
 			else pred_rec = 0.5 * (pred_ols_avg + pred_gam_avg);
 
 			if (pred_rec <= MODEL.MIN_SAL_2026) {
-				notes.push("原始估值低於 2026 MLB 最低年薪，已自動夾擠至 " + fmtUSD(MODEL.MIN_SAL_2026) + "。");
+				notes.push("估算結果低於 2026 年 MLB 最低年薪，已改為最低年薪 " + fmtUSD(MODEL.MIN_SAL_2026) + "。");
 			}
 
 			// ---- 更新介面 ----
@@ -1152,11 +1169,10 @@
 			document.getElementById("res-mode-badge").textContent = modeLabel;
 			document.getElementById("res-market-badge").textContent = mktLabel;
 
-			document.getElementById("res-main-label").textContent = "建議預估 2026 年薪（" + modelNames[modelType] + "）";
+			document.getElementById("res-main-label").textContent = "預估 2026 年薪";
 			document.getElementById("res-main-usd").textContent = fmtUSD(pred_rec);
 			document.getElementById("res-main-wan").textContent =
-				"約 " + fmtWan(pred_rec) + " ｜ 2026/1993 AP 倍率 " + MODEL.MULT_AP.toFixed(4) +
-				"x" + (fa_mult > 1 ? " × FA 校準 " + fa_mult.toFixed(4) + "x" : "");
+				"約 " + fmtWan(pred_rec);
 
 			// 範例實際薪資對照
 			const acBox = document.getElementById("actual-compare");
@@ -1174,9 +1190,9 @@
 
 			// 95% 預測區間與視覺標記位置（對數比例較平滑）
 			document.getElementById("res-pi-text").textContent = fmtUSD(pi95_low) + " ~ " + fmtUSD(pi95_high);
-			document.getElementById("pi-tick-low").textContent = "下界：" + fmtUSD(pi95_low);
-			document.getElementById("pi-tick-mid").textContent = "建議估值：" + fmtUSD(pred_rec);
-			document.getElementById("pi-tick-high").textContent = "上界：" + fmtUSD(pi95_high);
+			document.getElementById("pi-tick-low").textContent = "最低：" + fmtUSD(pi95_low);
+			document.getElementById("pi-tick-mid").textContent = "預估：" + fmtUSD(pred_rec);
+			document.getElementById("pi-tick-high").textContent = "最高：" + fmtUSD(pi95_high);
 
 			const logLo = Math.log(pi95_low);
 			const logHi = Math.log(pi95_high);
@@ -1198,30 +1214,30 @@
 
 			// 衍生特徵格
 			const derivedItems = [
-				["大聯盟年資（上限 16）", years.toFixed(years % 1 === 0 ? 0 : 2) + " 年（計 " + y_cap.toFixed(y_cap % 1 === 0 ? 0 : 2) + "）"],
-				["自由球員資格（≥ 6 年）", fa_elig ? "是（滿 6 年後 +" + post_fa.toFixed(post_fa % 1 === 0 ? 0 : 2) + " 年）" : "否（仲裁／新秀期）"],
+				["大聯盟年資（最多算 16 年）", years.toFixed(years % 1 === 0 ? 0 : 2) + " 年（計 " + y_cap.toFixed(y_cap % 1 === 0 ? 0 : 2) + "）"],
+				["自由球員資格（滿 6 年）", fa_elig ? "是（滿 6 年後 +" + post_fa.toFixed(post_fa % 1 === 0 ? 0 : 2) + " 年）" : "否（還沒滿 6 年）"],
 				["平均每年出賽", g_yr.toFixed(1) + " 場"],
-				["打擊率 AVG", avg_val.toFixed(3)],
-				["近似上壘率 OBP≈", obp_val.toFixed(3)],
-				["長打率 SLG ／ 純長打 ISO", slg_val.toFixed(3) + " ／ " + iso_val.toFixed(3)],
+				["打擊率", avg_val.toFixed(3)],
+				["上壘率（估算）", obp_val.toFixed(3)],
+				["長打率 ／ 純長打力", slg_val.toFixed(3) + " ／ " + iso_val.toFixed(3)],
 				["年均盜壘 ／ 全明星率", sb_yr.toFixed(1) + " 次 ／ " + as_pct.toFixed(1) + "%"],
-				["守備位置口徑", posInfo.label]
+				["守備位置", posInfo.label]
 			];
 			document.getElementById("derived-grid").innerHTML = derivedItems
 				.map(([k, v]) => '<div class="derived-item"><div class="dk">' + k + '</div><div class="dv">' + v + '</div></div>')
 				.join("");
 
 			// 提醒與預設值明細
-			let notesHtml = "<b>計算說明與提醒：</b><ul>";
+			let notesHtml = "<b>計算說明：</b><ul>";
 			if (defaultsUsed.length > 0) {
-				notesHtml += "<li>本次有未填寫／未選擇之欄位，已自動套用 353 人訓練集預設值：" + defaultsUsed.join("、") + "。</li>";
+				notesHtml += "<li>以下欄位沒填，已用聯盟平均值代入：" + defaultsUsed.join("、") + "。</li>";
 			} else {
-				notesHtml += "<li>所有必要欄位皆已由使用者指定數值與類別進行計算。</li>";
+				notesHtml += "<li>所有欄位都使用你填的數值。</li>";
 			}
 			notes.forEach(nt => {
-				notesHtml += '<li class="warn-item">[模型提醒] ' + nt + "</li>";
+				notesHtml += '<li class="warn-item">提醒：' + nt + "</li>";
 			});
-			notesHtml += "<li>預測結果係依據 1993 年 353 位 MLB 球員模型，乘以 2026／1993 AP 開季平均薪資倍率（4.9624 倍）換算，並以 2026 MLB 最低年薪 $780,000 為下限。</li>";
+			notesHtml += "<li>預測是用 1993 年 353 位球員建立的模型，再乘上 2026 年與 1993 年的平均薪資比（約 4.96 倍）換算；最低不會低於 2026 年 MLB 最低年薪 $780,000。</li>";
 			notesHtml += "</ul>";
 			document.getElementById("notes-box").innerHTML = notesHtml;
 		}
