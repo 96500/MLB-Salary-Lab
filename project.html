@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>專題資訊 | MLB Salary Lab</title>
+    <title>專題資訊（報告要求資料） | MLB Salary Lab</title>
 
     <style>
         body {
@@ -96,7 +96,7 @@
             border-radius: 3px;
         }
 
-        /* 四個資訊區塊 */
+        /* 資訊卡片 */
         .info-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -127,10 +127,78 @@
             margin: 12px 0;
         }
 
-        .info-card p {
+        .info-card > p {
             color: #52657d;
             line-height: 1.8;
             margin-bottom: 0;
+        }
+
+        /* 組員與分工 */
+        .team-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .team-member {
+            background-color: #f1f3f6;
+            padding: 18px;
+            border-radius: 8px;
+            border-top: 3px solid #e63946;
+        }
+
+        .team-member h4 {
+            margin: 0 0 10px;
+            font-size: 19px;
+            color: #172b45;
+        }
+
+        .team-member p {
+            margin: 5px 0;
+            font-size: 14px;
+            line-height: 1.7;
+            color: #52657d;
+        }
+
+        /* 合作歷程 */
+        .timeline {
+            margin-top: 25px;
+            border-left: 3px solid #e63946;
+            padding-left: 22px;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 28px;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -30px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            background-color: #e63946;
+            border-radius: 50%;
+        }
+
+        .timeline-item h4 {
+            margin: 0 0 8px;
+            color: #172b45;
+            font-size: 17px;
+        }
+
+        .timeline-item p {
+            margin: 0;
+            color: #52657d;
+            line-height: 1.8;
+            font-size: 14px;
         }
 
         /* 頁尾 */
@@ -179,6 +247,10 @@
             .info-card {
                 padding: 23px;
             }
+
+            .team-list {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -208,7 +280,7 @@
         <p>專題成果、團隊合作與研究歷程</p>
     </section>
 
-    <!-- 四大資訊區塊 -->
+    <!-- 主要內容 -->
     <main>
         <div class="container">
 
@@ -227,6 +299,7 @@
                     <p>
                         放置本次專題的期末報告簡報，
                         以及專題介紹或成果展示影片。
+                        後續將補上相關檔案與觀看連結。
                     </p>
                 </section>
 
@@ -234,11 +307,37 @@
                 <section class="info-card">
                     <div class="info-number">02 / TEAM</div>
                     <h3>組員與分工</h3>
-                    <p>
-                        介紹第37組的四位組員，
-                        並說明各組員負責的研究內容、
-                        程式設計及網站製作工作。
-                    </p>
+                    <p>統計三｜第37組</p>
+
+                    <div class="team-list">
+
+                        <div class="team-member">
+                            <h4>張博程</h4>
+                            <p>・研究方法二</p>
+                            <p>・簡報製作</p>
+                            <p>・運動產業數據分析運用介紹</p>
+                        </div>
+
+                        <div class="team-member">
+                            <h4>項飛皓</h4>
+                            <p>・研究方法一</p>
+                            <p>・整體 UI 與文字整理</p>
+                            <p>・資料查找（協助）</p>
+                        </div>
+
+                        <div class="team-member">
+                            <h4>黃子昊</h4>
+                            <p>・資料查找（主要負責）</p>
+                            <p>・網站架設</p>
+                            <p>・網站內容編輯</p>
+                        </div>
+
+                        <div class="team-member">
+                            <h4>李孟轅</h4>
+                            <p>・研究方法二</p>
+                        </div>
+
+                    </div>
                 </section>
 
                 <!-- 03 合作歷程 -->
@@ -246,10 +345,46 @@
                     <div class="info-number">03 / TIMELINE</div>
                     <h3>合作歷程</h3>
                     <p>
-                        紀錄專題從資料蒐集、模型建立、
-                        數據分析到網站完成的過程，
-                        並整理重要會議與討論事項。
+                        記錄本專題從主題討論、研究方法選擇，
+                        到資料分析與網站完成的過程。
                     </p>
+
+                    <div class="timeline">
+
+                        <div class="timeline-item">
+                            <h4>11/29｜第一次開會</h4>
+                            <p>
+                                確定專題研究主題與方向，
+                                並進行初步工作分配。
+                            </p>
+                        </div>
+
+                        <div class="timeline-item">
+                            <h4>12/04｜第二次開會</h4>
+                            <p>
+                                完成資料查找，討論兩種研究方法的執行方式。
+                                經討論後，方法一不可行，
+                                最終決定採用方法二。
+                            </p>
+                        </div>
+
+                        <div class="timeline-item">
+                            <h4>12/18｜第三次開會</h4>
+                            <p>
+                                完成方法二的執行、程式碼與圖表，
+                                並完成網站初稿架設。
+                            </p>
+                        </div>
+
+                        <div class="timeline-item">
+                            <h4>12/19－12/20｜網站與簡報製作</h4>
+                            <p>
+                                持續編輯網站內容，包括程式、圖表、
+                                研究結論及各分頁，並完成簡報。
+                            </p>
+                        </div>
+
+                    </div>
                 </section>
 
                 <!-- 04 AI 協作 -->
@@ -260,6 +395,7 @@
                         說明本專題使用的 AI 工具、
                         協助的工作項目，以及團隊
                         如何檢查、修改與應用 AI 產出。
+                        後續將補充實際使用紀錄。
                     </p>
                 </section>
 
@@ -267,10 +403,10 @@
         </div>
     </main>
 
+    <!-- 頁尾 -->
     <footer>
         MLB Salary Lab © 2026
     </footer>
 
 </body>
 </html>
-
