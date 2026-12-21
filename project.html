@@ -249,6 +249,44 @@
             color: #0b1424;
         }
 
+        /* PDF 檔案卡片 */
+        .file-card {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 9px;
+            border-top: 4px solid #e63946;
+            max-width: 650px;
+        }
+
+        .file-card h4 {
+            margin: 0 0 12px;
+            color: #0b1424;
+            font-size: 21px;
+        }
+
+        .file-card p {
+            color: #0b1424;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .pdf-link {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 12px 20px;
+            background-color: #e63946;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        .pdf-link:hover {
+            background-color: #b92532;
+        }
+
         /* 合作歷程時間軸 */
         .timeline {
             margin-top: 25px;
@@ -401,15 +439,19 @@
                 <div class="info-grid">
 
                     <!-- 01 簡報與影片 -->
-                    <section class="info-card">
+                    <button type="button"
+                            class="info-card clickable"
+                            onclick="showDetail('presentation-detail')"
+                            aria-label="查看簡報與影片">
+
                         <div class="info-number">01 / PRESENTATION</div>
                         <h3>簡報與影片</h3>
                         <p>
                             放置本次專題的期末報告簡報，
                             以及專題介紹或成果展示影片。
-                            後續將補上相關檔案與觀看連結。
                         </p>
-                    </section>
+                        <span class="card-hint">查看簡報與影片 →</span>
+                    </button>
 
                     <!-- 02 組員與分工 -->
                     <button type="button"
@@ -456,7 +498,41 @@
                 </div>
             </div>
 
-            <!-- 組員與分工詳細頁 -->
+            <!-- 01 簡報與影片詳細頁 -->
+            <section id="presentation-detail"
+                     class="detail-view"
+                     aria-labelledby="presentation-title">
+
+                <button type="button"
+                        class="back-button"
+                        onclick="showOverview()">
+                    ← 返回專題資訊
+                </button>
+
+                <div class="info-number">01 / PRESENTATION</div>
+                <h3 id="presentation-title">簡報與影片</h3>
+
+                <p class="detail-intro">
+                    統計三｜第37組｜MLB Salary Analysis
+                    <br>
+                    本專題期末報告簡報與相關成果資料。
+                </p>
+
+                <div class="file-card">
+                    <h4>期末報告簡報</h4>
+                    <p>MLB Salary Analysis｜第37組</p>
+
+                    <a href="files/MLB_Salary_期末簡報.pdf"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="pdf-link">
+                        <span>開啟 PDF 簡報 ↗</span>
+                    </a>
+                </div>
+
+            </section>
+
+            <!-- 02 組員與分工詳細頁 -->
             <section id="team-detail"
                      class="detail-view"
                      aria-labelledby="team-title">
@@ -469,6 +545,7 @@
 
                 <div class="info-number">02 / TEAM</div>
                 <h3 id="team-title">組員與分工</h3>
+
                 <p class="detail-intro">
                     統計三｜第37組｜MLB Salary Analysis
                 </p>
@@ -499,13 +576,13 @@
                     <div class="team-member">
                         <h4>李孟轅</h4>
                         <p>・研究方法二</p>
-                        <p>・研究方法二、網站製作</p>
+                        <p>・網站製作</p>
                     </div>
 
                 </div>
             </section>
 
-            <!-- 合作歷程詳細頁 -->
+            <!-- 03 合作歷程詳細頁 -->
             <section id="timeline-detail"
                      class="detail-view"
                      aria-labelledby="timeline-title">
@@ -518,6 +595,7 @@
 
                 <div class="info-number">03 / TIMELINE</div>
                 <h3 id="timeline-title">合作歷程</h3>
+
                 <p class="detail-intro">
                     記錄本專題從主題討論、研究方法選擇，
                     到資料分析與網站完成的過程。
