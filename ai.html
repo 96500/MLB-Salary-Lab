@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MLB Salary Lab 第37組 AI 工具應用、協作流程與成果驗證紀錄">
     <title>AI 協作 | MLB Salary Lab</title>
 
     <style>
@@ -25,12 +26,14 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 20px;
         }
 
         header h1 {
             color: #e63946;
             margin: 0;
-            font-size: 36px;
+            font-size: 32px;
+            white-space: nowrap;
         }
 
         header h1 a {
@@ -38,10 +41,18 @@
             text-decoration: none;
         }
 
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 12px 22px;
+        }
+
         nav a {
             color: white;
             text-decoration: none;
-            margin-left: 25px;
+            font-size: 15px;
+            transition: color 0.2s;
         }
 
         nav a:hover,
@@ -52,12 +63,13 @@
         /* 主視覺 */
         .hero {
             text-align: center;
-            padding: 55px 20px 45px;
+            padding: 65px 20px 50px;
         }
 
         .hero h2 {
             font-size: 44px;
             margin: 0 0 15px;
+            letter-spacing: 1px;
         }
 
         .hero p {
@@ -90,9 +102,10 @@
 
         .section-number {
             color: #e63946;
-            font-size: 19px;
+            font-size: 17px;
             font-weight: bold;
             margin-bottom: 12px;
+            letter-spacing: 1px;
         }
 
         .section-card h3 {
@@ -109,17 +122,17 @@
 
         .section-card p {
             color: #263b56;
-            font-size: 17px;
+            font-size: 16px;
             line-height: 1.9;
             margin: 8px 0;
         }
 
-        /* 工具卡片 */
+        /* AI 工具卡片 */
         .tool-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 18px;
-            margin-top: 20px;
+            margin-top: 22px;
         }
 
         .tool-card {
@@ -130,7 +143,7 @@
         }
 
         .tool-card h4 {
-            margin: 0 0 10px;
+            margin: 0 0 12px;
             font-size: 21px;
         }
 
@@ -152,17 +165,25 @@
             width: 85%;
             background-color: #edf1f6;
             color: #172b45;
-            padding: 18px;
+            padding: 19px;
             border-radius: 8px;
             text-align: center;
-            font-size: 17px;
+            font-size: 16px;
             font-weight: bold;
             border-left: 4px solid #e63946;
         }
 
+        .workflow-step span {
+            display: block;
+            color: #52647b;
+            font-size: 14px;
+            font-weight: normal;
+            margin-top: 5px;
+        }
+
         .workflow-arrow {
             color: #e63946;
-            font-size: 25px;
+            font-size: 24px;
             font-weight: bold;
         }
 
@@ -171,16 +192,49 @@
             border-left-color: #172b45;
         }
 
-        /* 文件區塊 */
-        .document-box {
-            background-color: #f0f3f7;
-            padding: 22px;
-            border-radius: 8px;
-            margin-top: 15px;
+        /* 文件卡片 */
+        .document-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-top: 22px;
         }
 
-        .document-box p {
-            margin: 5px 0;
+        .document-card {
+            background-color: #f0f3f7;
+            padding: 23px;
+            border-radius: 9px;
+            border-top: 4px solid #e63946;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .document-card h4 {
+            margin: 0 0 10px;
+            font-size: 19px;
+        }
+
+        .document-card p {
+            font-size: 15px;
+            margin: 0 0 18px;
+            flex-grow: 1;
+        }
+
+        .document-button {
+            display: inline-block;
+            background-color: #e63946;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        .document-button:hover {
+            background-color: #b92532;
         }
 
         /* 對話紀錄 */
@@ -188,7 +242,7 @@
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 18px;
-            margin-top: 20px;
+            margin-top: 22px;
         }
 
         .record-card {
@@ -223,6 +277,7 @@
             color: #e63946;
             font-weight: bold;
             margin-top: 15px;
+            font-size: 14px;
         }
 
         /* 決策與驗證 */
@@ -230,23 +285,37 @@
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 16px;
-            margin-top: 20px;
+            margin-top: 22px;
         }
 
         .detail-item {
             background-color: #f0f3f7;
-            padding: 20px;
+            padding: 21px;
             border-radius: 8px;
         }
 
         .detail-item h4 {
-            margin: 0 0 8px;
+            margin: 0 0 10px;
             color: #10233d;
-            font-size: 19px;
+            font-size: 18px;
         }
 
         .detail-item p {
             font-size: 15px;
+            margin: 0;
+        }
+
+        /* 補充說明 */
+        .notice {
+            background-color: #f0f3f7;
+            border-left: 4px solid #172b45;
+            border-radius: 6px;
+            padding: 17px 20px;
+            margin-top: 20px;
+        }
+
+        .notice p {
+            font-size: 14px;
             margin: 0;
         }
 
@@ -276,30 +345,36 @@
             text-align: center;
             padding: 25px;
             color: #8996a8;
+            font-size: 14px;
         }
 
-        /* 手機版 */
-        @media (max-width: 720px) {
+        /* 平板與手機版 */
+        @media (max-width: 900px) {
             header {
-                padding: 16px 20px;
+                padding: 18px 25px;
                 flex-direction: column;
-                gap: 15px;
-            }
-
-            header h1 {
-                font-size: 28px;
             }
 
             nav {
-                display: flex;
-                flex-wrap: wrap;
                 justify-content: center;
-                gap: 12px;
+            }
+
+            .tool-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 720px) {
+            header h1 {
+                font-size: 27px;
+            }
+
+            nav {
+                gap: 12px 16px;
             }
 
             nav a {
-                margin-left: 0;
-                font-size: 14px;
+                font-size: 13px;
             }
 
             .hero {
@@ -310,6 +385,14 @@
                 font-size: 32px;
             }
 
+            .hero p {
+                font-size: 15px;
+            }
+
+            main {
+                padding: 15px 12px 45px;
+            }
+
             .section-card {
                 padding: 24px 20px;
             }
@@ -318,15 +401,21 @@
                 font-size: 23px;
             }
 
+            .section-card p {
+                font-size: 15px;
+            }
+
             .tool-grid,
             .record-grid,
-            .detail-list {
+            .detail-list,
+            .document-grid {
                 grid-template-columns: 1fr;
             }
 
             .workflow-step {
                 width: 100%;
                 font-size: 15px;
+                padding: 16px 12px;
             }
         }
     </style>
@@ -366,31 +455,45 @@
                 <h3>AI 工具清單</h3>
                 <p>
                     本專題運用不同人工智慧工具協助資料整理、
-                    程式設計、研究討論及網站製作，
-                    並依照各項任務需求選擇適合的工具。
+                    統計分析、程式設計、研究討論及網站製作。
+                    各工具依照任務需求提供輔助，
+                    最終內容仍由組員檢查與確認。
                 </p>
 
                 <div class="tool-grid">
+
                     <div class="tool-card">
                         <h4>Gemini</h4>
                         <p>
-                            協助研究資料整理、問題討論及內容規劃。
+                            協助研究資料整理、問題討論、
+                            研究方向規劃及內容發想。
                         </p>
                     </div>
 
                     <div class="tool-card">
                         <h4>Claude</h4>
                         <p>
-                            協助內容整理、程式與互動成果製作。
+                            協助內容整理、程式撰寫、
+                            網頁互動功能及成果製作。
                         </p>
                     </div>
 
                     <div class="tool-card">
                         <h4>ChatGPT</h4>
                         <p>
-                            協助統計概念說明、程式除錯及網站編輯。
+                            協助統計概念釐清、R 與 Python
+                            程式解釋及除錯、HTML 與 CSS 網站編輯。
                         </p>
                     </div>
+
+                </div>
+
+                <div class="notice">
+                    <p>
+                        <strong>使用原則：</strong>
+                        AI 工具主要提供分析、整理及技術上的協助，
+                        並不直接取代組員的研究判斷與成果確認。
+                    </p>
                 </div>
             </section>
 
@@ -399,56 +502,101 @@
                 <div class="section-number">02 / WORKFLOW</div>
                 <h3>AI 協作流程圖</h3>
                 <p>
-                    本專題將 AI 作為輔助工具，透過組員提出需求、
-                    AI 協助處理及人工檢查修正，逐步完成研究成果。
+                    本專題採取人機協作的方式，
+                    由組員提出明確需求，再利用 AI 協助處理，
+                    最後透過實際執行、資料比對與人工檢查，
+                    確認成果是否符合研究需求。
                 </p>
 
                 <div class="workflow">
+
                     <div class="workflow-step">
-                        組員提出研究或製作需求
+                        01｜確認研究或製作需求
+                        <span>由組員提出問題，設定任務目標。</span>
                     </div>
 
                     <div class="workflow-arrow">↓</div>
 
                     <div class="workflow-step">
-                        使用 AI 工具協助分析、整理或撰寫
+                        02｜提供資料與背景資訊
+                        <span>提供研究資料、程式碼或相關需求。</span>
                     </div>
 
                     <div class="workflow-arrow">↓</div>
 
                     <div class="workflow-step">
-                        組員檢查 AI 產出內容
+                        03｜AI 協助分析、整理或撰寫
+                        <span>依照任務使用適合的 AI 工具。</span>
                     </div>
 
                     <div class="workflow-arrow">↓</div>
 
                     <div class="workflow-step">
-                        比對資料、討論並進行修正
+                        04｜組員檢查 AI 產出
+                        <span>檢視內容、程式及分析建議是否合理。</span>
+                    </div>
+
+                    <div class="workflow-arrow">↓</div>
+
+                    <div class="workflow-step">
+                        05｜實際執行、比對與修正
+                        <span>透過原始資料、程式執行及討論進行驗證。</span>
                     </div>
 
                     <div class="workflow-arrow">↓</div>
 
                     <div class="workflow-step final">
-                        人工確認後應用於專題成果
+                        06｜人工確認並應用於專題成果
+                        <span>由組員決定是否採用，完成最終內容。</span>
                     </div>
+
                 </div>
             </section>
 
             <!-- 03 技能文件 -->
             <section class="section-card">
                 <div class="section-number">03 / SKILL DOCUMENTS</div>
-                <h3>技能文件</h3>
+                <h3>AI 技能文件</h3>
                 <p>
-                    本區整理專題執行過程中使用的 AI 指引、
-                    提示詞、任務需求及相關操作文件，
-                    供團隊成員參考與檢視。
+                    本區整理專題執行過程中使用的 AI 工具、
+                    提示詞設計原則、協作方式及成果驗證流程，
+                    作為專題 AI 應用的補充紀錄。
                 </p>
 
-                <div class="document-box">
-                    <h4>相關文件</h4>
-                    <p>
-                        目前尚未整理成正式文件，後續將視實際使用紀錄補充。
-                    </p>
+                <div class="document-grid">
+
+                    <div class="document-card">
+                        <h4>AI 工具應用與提示詞整理</h4>
+                        <p>
+                            整理 Gemini、Claude 與 ChatGPT
+                            在專題中的應用方式，
+                            並介紹提示詞撰寫原則及實際範例。
+                        </p>
+                        <a
+                            href="documents/ai-tools-and-prompts.pdf"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="document-button">
+                            查看 PDF 文件 →
+                        </a>
+                    </div>
+
+                    <div class="document-card">
+                        <h4>AI 協作流程與成果驗證</h4>
+                        <p>
+                            說明專題中的 AI 協作流程、
+                            組員的人為決策，以及研究成果的
+                            資料、程式與模型驗證方式。
+                        </p>
+                        <a
+                            href="documents/ai-collaboration-and-validation.pdf"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="document-button">
+                            查看 PDF 文件 →
+                        </a>
+                    </div>
+
                 </div>
             </section>
 
@@ -458,14 +606,16 @@
                 <h3>公開對話紀錄</h3>
                 <p>
                     以下為本專題使用 AI 工具的部分公開對話及成果紀錄，
-                    點擊卡片即可查看相關內容。
+                    呈現團隊在研究討論、內容整理及成果製作過程中的
+                    AI 協作情形。點擊卡片即可查看相關內容。
                 </p>
 
                 <div class="record-grid">
 
                     <a class="record-card"
                        href="https://gemini.google.com/share/3c906f24ece7bc449dea8361e9df1c4d?skid=974e4f0b-4aa2-476b-aaf3-4e599027067e"
-                       target="_blank" rel="noopener noreferrer">
+                       target="_blank"
+                       rel="noopener noreferrer">
                         <h4>01 / Gemini</h4>
                         <p>Gemini 公開對話紀錄（一）</p>
                         <span class="record-link">查看對話紀錄 →</span>
@@ -473,7 +623,8 @@
 
                     <a class="record-card"
                        href="https://gemini.google.com/share/108efeb24624f50df24a82fccfbc6ed9?skid=bfb56a49-bced-4dcf-839a-05ede78b9561"
-                       target="_blank" rel="noopener noreferrer">
+                       target="_blank"
+                       rel="noopener noreferrer">
                         <h4>02 / Gemini</h4>
                         <p>Gemini 公開對話紀錄（二）</p>
                         <span class="record-link">查看對話紀錄 →</span>
@@ -481,7 +632,8 @@
 
                     <a class="record-card"
                        href="https://claude.ai/artifact/JgcA7WD84PNMSHtoyadEBw#1d7357aa-d8fe"
-                       target="_blank" rel="noopener noreferrer">
+                       target="_blank"
+                       rel="noopener noreferrer">
                         <h4>03 / Claude</h4>
                         <p>Claude Artifact 成果紀錄</p>
                         <span class="record-link">查看成果紀錄 →</span>
@@ -489,12 +641,20 @@
 
                     <a class="record-card"
                        href="https://chatgpt.com/c/6b262a76-87ac-83ee-81a5-111d6e541157"
-                       target="_blank" rel="noopener noreferrer">
+                       target="_blank"
+                       rel="noopener noreferrer">
                         <h4>04 / ChatGPT</h4>
                         <p>ChatGPT 專題對話紀錄</p>
                         <span class="record-link">查看對話紀錄 →</span>
                     </a>
 
+                </div>
+
+                <div class="notice">
+                    <p>
+                        公開紀錄為部分 AI 協作案例，
+                        並不代表專題所有討論及決策皆由 AI 完成。
+                    </p>
                 </div>
             </section>
 
@@ -503,8 +663,9 @@
                 <div class="section-number">05 / HUMAN DECISIONS</div>
                 <h3>人為決策</h3>
                 <p>
-                    AI 提供研究建議與技術協助，但專題的研究方向、
-                    方法選擇及最終成果仍由組員討論與決定。
+                    AI 可以提供研究建議、資料整理及技術協助，
+                    但研究方向、方法選擇、模型設定與最終成果，
+                    仍由組員根據資料特性及實際分析結果進行討論與決定。
                 </p>
 
                 <div class="detail-list">
@@ -512,32 +673,36 @@
                     <div class="detail-item">
                         <h4>研究方法選擇</h4>
                         <p>
-                            經過組員討論與評估後，決定放棄不可行的
-                            研究方法一，改採研究方法二。
+                            經過組員討論與評估後，
+                            判斷原先的研究方法一不可行，
+                            因此改採研究方法二進行後續分析。
                         </p>
                     </div>
 
                     <div class="detail-item">
                         <h4>資料樣本決定</h4>
                         <p>
-                            決定使用清理後的 1993 年 353 位球員資料，
-                            並選取 2026 年 14 位球員作為跨年度驗證參考。
+                            由組員決定以清理後的 1993 年
+                            353 位球員資料作為主要建模資料，
+                            並選取 2026 年 14 位球員進行跨年度驗證。
                         </p>
                     </div>
 
                     <div class="detail-item">
                         <h4>模型與分析方向</h4>
                         <p>
-                            依據資料特性及實際分析結果，
-                            由組員討論模型設定與分析方式。
+                            依據資料特性、模型評估指標及實際分析結果，
+                            由組員討論模型設定與分析方式，
+                            並決定最終採用的分析成果。
                         </p>
                     </div>
 
                     <div class="detail-item">
                         <h4>網站與成果呈現</h4>
                         <p>
-                            網站架構、內容編排、圖表呈現及最終文字，
-                            由組員依照專題需求進行整理與確認。
+                            網站架構、內容編排、圖表呈現、
+                            簡報製作及最終文字，
+                            均由組員依照專題需求進行整理與確認。
                         </p>
                     </div>
 
@@ -549,9 +714,10 @@
                 <div class="section-number">06 / VALIDATION</div>
                 <h3>驗證與修正</h3>
                 <p>
-                    為確保 AI 協助產出的內容能夠符合研究需求，
-                    團隊會透過資料比對、程式執行及成果檢查，
-                    確認內容的正確性與適用性。
+                    為確保 AI 協助產出的內容符合研究需求，
+                    團隊透過原始資料比對、程式實際執行、
+                    模型評估及網站檢查等方式，
+                    確認成果的正確性與適用性。
                 </p>
 
                 <div class="detail-list">
@@ -560,34 +726,47 @@
                         <h4>資料驗證</h4>
                         <p>
                             檢查球員資料、薪資數值及資料整理結果，
-                            避免錯誤資訊影響分析。
+                            並比對資料來源，避免錯誤資訊
+                            影響後續統計分析。
                         </p>
                     </div>
 
                     <div class="detail-item">
                         <h4>程式驗證</h4>
                         <p>
-                            實際執行 R、Python 程式，
-                            檢查程式錯誤及輸出結果。
+                            實際執行 R 與 Python 程式，
+                            檢查程式錯誤、資料處理流程
+                            及輸出結果是否符合預期。
                         </p>
                     </div>
 
                     <div class="detail-item">
                         <h4>模型驗證</h4>
                         <p>
-                            透過模型指標及交叉驗證結果，
-                            評估模型的分析與預測表現。
+                            透過模型評估指標、交叉驗證
+                            及跨年度資料驗證，
+                            檢視模型的分析與預測表現。
                         </p>
                     </div>
 
                     <div class="detail-item">
-                        <h4>內容修正</h4>
+                        <h4>網站與內容修正</h4>
                         <p>
-                            針對 AI 產出的文字、程式及網站內容，
-                            由組員檢查並依照實際需求修改。
+                            檢查網站連結、頁面顯示、
+                            圖表及文字內容，
+                            並由組員依照實際需求進行修改。
                         </p>
                     </div>
 
+                </div>
+
+                <div class="notice">
+                    <p>
+                        <strong>最終確認：</strong>
+                        AI 產出不會直接視為正確答案。
+                        所有正式採用的研究內容與成果，
+                        均須經過組員檢查、討論及必要的實際驗證。
+                    </p>
                 </div>
             </section>
 
