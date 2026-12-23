@@ -135,9 +135,9 @@
 		<nav>
     <a href="index.html">首頁</a>
     <a href="project.html">專題資訊（報告要求資料）</a>
-    <a href="analytics.html">薪資分析</a>
+    <a href="analytics.html">溢價分析</a>
     <a href="players.html">球員資料</a>
-    <a href="predictor.html">薪資預測</a>
+    <a href="predictor.html">薪資試算</a>
     <a href="methodology.html" class="active">研究方法</a>
 </nav>
 	</header>
@@ -157,6 +157,12 @@
 			[id^="sec-"] { scroll-margin-top: 16px; }
 			.back-top { display: block; text-align: right; font-size: 13px; color: #8996a8; text-decoration: none; margin-top: 14px; }
 			.back-top:hover { color: #ffd166; }
+			.fold { margin-top: 18px; }
+			.fold > summary { display: inline-block; list-style: none; background: #2a6f97; color: #ffffff; padding: 10px 18px; border-radius: 5px; font-size: 15px; }
+			.fold > summary::-webkit-details-marker { display: none; }
+			.fold > summary:hover { background: #1f5574; }
+			.fold > summary::before { content: "▼ 展開比對結果與程式碼"; }
+			.fold[open] > summary::before { content: "▲ 收合"; }
 		</style>
 		<nav class="toc" id="sec-top">
 			<b>目錄</b>
@@ -166,6 +172,7 @@
 			<a href="#sec-m2-result">方法二結果</a>
 			<a href="#sec-m2-why">為什麼採用方法二</a>
 			<a href="#sec-code">R 程式碼與資料</a>
+			<a href="#sec-python">Python 交叉檢核</a>
 		</nav>
 
 		<!-- ===== 方法一：未採用 ===== -->
@@ -239,7 +246,7 @@
 			<h4>做法</h4>
 			<p>在 353 位大樣本資料上比較下列模型，並以常數模型作為最低標準：</p>
 			<ol start="0">
-				<li><b>常數模型</b>：統一使用訓練集平均數猜測球員薪資</li>
+				<li><b>常數模型</b>：統一使用訓練集 log 薪資的平均猜測球員薪資（和方法一相同）</li>
 				<li><b>簡單迴歸（OLS）</b>：沿用方法一的 5 個變數，並加上 Duan's Smearing 因子，修正對數薪資換回美元時的低估偏誤</li>
 				<li><b>優化 OLS</b>：納入 6 年 FA 分段年資、OBP 近似值、純長打力 ISO、年均盜壘、全明星入選率與守備位置虛擬變數，並套用 Smearing 修正（1.220）</li>
 				<li><b>優化 Gamma 迴歸</b>：改用 Gamma 廣義線性模型（GLM），直接對原始薪資建模，不需要 Smearing 修正</li>
@@ -254,7 +261,7 @@
 			<p><b>一、1993 大樣本（N = 353）10-Fold 交叉驗證結果（1993 年幣值）</b></p>
 			<table>
 				<tr><th>模型</th><th>RMSE（log）</th><th>平均絕對誤差（萬美元）</th><th>中位數誤差（萬美元）</th><th>MAPE（%）</th><th>MdAPE（%）</th></tr>
-				<tr class="baseline"><td>常數模型（基準）</td><td>1.339</td><td>116.7</td><td>106.4</td><td>278.4%</td><td>94.7%</td></tr>
+				<tr class="baseline"><td>常數模型（基準）</td><td>1.186</td><td>104.5</td><td>55.8</td><td>142.3%</td><td>77.6%</td></tr>
 				<tr><td>簡單迴歸（OLS）</td><td>0.781</td><td>76.3</td><td>35.9</td><td>99.2%</td><td>52.8%</td></tr>
 				<tr><td>優化 OLS</td><td>0.667</td><td>65.6</td><td>34.6</td><td>74.2%</td><td>41.0%</td></tr>
 				<tr><td>優化 Gamma 迴歸</td><td>0.668</td><td>63.1</td><td>36.5</td><td>73.4%</td><td>42.3%</td></tr>
@@ -262,7 +269,7 @@
 			</table>
 			<p class="note">
 				全樣本（N = 353）配適下，優化 OLS 解釋力達 <b>R² = 0.736（調整後 R² = 0.726，F = 72.76，p &lt; 2.2 × 10⁻¹⁶）</b>，
-				較簡單迴歸（R² = 0.628）大幅提升，10-Fold CV 的 RMSE(log) 更較常數基準下降 <b>50.2%</b>。
+				較簡單迴歸（R² = 0.628）大幅提升，10-Fold CV 的 RMSE(log) 較常數基準下降約 <b>44%</b>。
 			</p>
 
 			<p style="margin-top: 22px;"><b>二、2026 年 13 位樣本外球員跨期預測對比（2026 年幣值，與方法一同指標對照）</b></p>
@@ -299,9 +306,9 @@
 			<h4 id="sec-m2-why">為什麼採用（如何解決方法一數據量不足的問題）</h4>
 			<ul>
 				<li><b>拒絕方法一的核心原因在於數據量太少</b>：方法一僅靠 14 位球員估計多組參數，樣本嚴重不足導致 Lasso 刪除所有變數、KNN 找不到真正相似的球員，且簡單迴歸的年資係數方向違背常理，無法提出具有統計說服力的結論。</li>
-				<li><b>方法二擁有 353 筆大樣本作為充分證明</b>：樣本數擴大至方法一的 25 倍後，模型整體解釋力達 R² = 0.736，10-Fold CV 誤差較常數模型大幅降低 50.2%，足以穩健證明各項場上表現與年資對薪資的真實影響。</li>
+				<li><b>方法二擁有 353 筆大樣本作為充分證明</b>：樣本數擴大至方法一的 25 倍後，模型整體解釋力達 R² = 0.736，10-Fold CV 誤差較常數模型低約 44%，足以穩健證明各項場上表現與年資對薪資的真實影響。</li>
 				<li><b>變數方向完全符合 MLB 薪資制度與棒球直覺</b>：在大樣本支持下，模型清楚分離出「前 6 年仲裁期薪資快速成長」與「滿 6 年進入自由市場後隨年資平緩修正」的非線性軌跡，並驗證年均出賽、純長打力與全明星資歷皆具顯著正向溢價。</li>
-				<li><b>有效修正高年資外插</b>：相較簡單迴歸將 16 年資歷的 Paul Goldschmidt 過度外插至 3,478 萬美元，方法二透過年資上限與集成架構大幅收斂誤差，跨期套用至 2026 樣本外球員時，RMSE(log) 為 0.411～0.427、中位數誤差為 252～278 萬美元，在同樣 13 位球員上略優於方法一，並具備完整的 95% 預測區間與雙模式輸入彈性，可直接用於「<a href="predictor.html" style="color: #ffd166;">薪資預測</a>」互動工具。</li>
+				<li><b>有效修正高年資外插</b>：相較簡單迴歸將 16 年資歷的 Paul Goldschmidt 過度外插至 3,478 萬美元，方法二透過年資上限與集成架構大幅收斂誤差，跨期套用至 2026 樣本外球員時，RMSE(log) 為 0.411～0.427、中位數誤差為 252～278 萬美元，在同樣 13 位球員上略優於方法一，並具備完整的 95% 預測區間與雙模式輸入彈性，可直接用於「<a href="predictor.html" style="color: #ffd166;">薪資試算</a>」互動工具。</li>
 			</ul>
 			<a class="back-top" href="#sec-top">↑ 回到目錄</a>
 		</section>
@@ -1138,6 +1145,379 @@ cat(&quot;\n圖檔已存到：&quot;, getwd(), &quot;\n&quot;)
 			</details>
 			<a class="back-top" href="#sec-top">↑ 回到目錄</a>
 		</section>
+
+		<!-- ===== 補充資料：Python 交叉檢核 ===== -->
+		<section class="supplement" id="sec-python">
+			<h3>Python 交叉檢核：重算 R 的結果</h3>
+			<p>
+				為了確認 R 的結果沒有算錯，我們另外用 Python 寫了 <code>cross_check.py</code>，
+				從原始資料重新計算兩種方法，再和 R 的結果逐項比對。共比對 98 項，包含模型誤差、迴歸係數、t 值、R² 與 Smearing 修正係數，<b>98 項全部一致</b>。
+			</p>
+			<details class="fold" id="python-fold">
+			<summary></summary>
+			<table>
+				<tr><th>驗證方式</th><th>模型</th><th>RMSE（log）<br>R</th><th>RMSE（log）<br>Python</th><th>平均誤差（萬）<br>R</th><th>平均誤差（萬）<br>Python</th></tr>
+				<tr><td rowspan="4">方法一<br>14 人留一驗證</td><td>常數模型</td><td>0.502</td><td>0.502</td><td>402.3</td><td>402.3</td></tr>
+				<tr><td>簡單迴歸</td><td>0.486</td><td>0.486</td><td>369.8</td><td>369.8</td></tr>
+				<tr><td>Lasso</td><td>0.502</td><td>0.502</td><td>402.3</td><td>402.3</td></tr>
+				<tr><td>KNN</td><td>0.548</td><td>0.548</td><td>463.4</td><td>463.4</td></tr>
+				<tr><td rowspan="5">方法二<br>1993 年十折驗證</td><td>常數模型</td><td>1.186</td><td>1.186</td><td>104.5</td><td>104.5</td></tr>
+				<tr><td>簡單迴歸</td><td>0.781</td><td>0.781</td><td>76.3</td><td>76.3</td></tr>
+				<tr><td>優化 OLS</td><td>0.667</td><td>0.667</td><td>65.6</td><td>65.6</td></tr>
+				<tr><td>優化 Gamma 迴歸</td><td>0.668</td><td>0.668</td><td>63.1</td><td>63.1</td></tr>
+				<tr><td>集成模型</td><td>0.667</td><td>0.667</td><td>64.0</td><td>64.0</td></tr>
+				<tr><td rowspan="6">方法二<br>2026 年 13 人</td><td>常數模型</td><td>0.428</td><td>0.428</td><td>385.6</td><td>385.6</td></tr>
+				<tr><td>簡單迴歸</td><td>0.592</td><td>0.592</td><td>589.4</td><td>589.4</td></tr>
+				<tr><td>優化 OLS</td><td>0.411</td><td>0.411</td><td>376.5</td><td>376.4</td></tr>
+				<tr><td>優化 Gamma 迴歸</td><td>0.449</td><td>0.449</td><td>415.7</td><td>415.7</td></tr>
+				<tr><td>集成模型</td><td>0.427</td><td>0.427</td><td>396.1</td><td>396.0</td></tr>
+				<tr><td>集成模型＋自由球員校準</td><td>0.450</td><td>0.450</td><td>412.8</td><td>412.8</td></tr>
+			</table>
+			<p class="note">平均誤差為平均絕對誤差，單位是萬美元。</p>
+			<ul>
+				<li><b>怎樣算一致</b>：一般項目的差異在百萬分之一以內。Gamma 迴歸、含 Gamma 的集成模型與 2026 年預測放寬到千分之二，因為 R 的 Gamma 迴歸預設較早停止計算，而 <code>1001.R</code> 手動輸入的 2026 年球員數據只取到小數第 4 位。</li>
+				<li><b>換分組再驗證</b>：十折交叉驗證另外換 20 組隨機分組重跑，集成模型的 RMSE(log) 為 0.674～0.684，比原本分組的 0.667 略高，但每次都低於簡單迴歸的 0.777～0.788，結論不變。</li>
+				<li><b>沒有重算的部分</b>：方法一的穩健迴歸使用 R 套件 robustbase 的 MM 估計，未納入這次檢核。</li>
+			</ul>
+			<div class="downloads">
+				<a class="btn" href="cross_check.py" download>下載 Python 程式（cross_check.py）</a>
+				<a class="btn" href="cross_check_results.csv" download>下載 98 項比對結果（CSV）</a>
+				<a class="btn" href="r_reference.csv" download>下載 R 結果（r_reference.csv）</a>
+				<a class="btn" href="cv_folds_1993.csv" download>下載十折分組（cv_folds_1993.csv）</a>
+				<a class="btn" href="export_r_results.R" download>下載 R 匯出程式（export_r_results.R）</a>
+			</div>
+			<p class="note">
+				執行方式：把 cross_check.py、r_reference.csv、cv_folds_1993.csv 與上方的 mlb1.new.xlsx、players_2026.csv 放在同一個資料夾，
+				安裝套件 pip install numpy pandas openpyxl scikit-learn 後，執行 python cross_check.py。
+			</p>
+			<details>
+				<summary>點我展開完整 Python 程式碼（cross_check.py）</summary>
+				<pre><code># ============================================================
+# Python 交叉檢核：用 Python 從原始資料重算 R 的結果，再逐項比對
+#   方法一（salary_4models.R）：常數模型、簡單迴歸、Lasso、KNN
+#   方法二（1001.R）：簡單迴歸、優化 OLS、優化 Gamma 迴歸、集成模型
+# 不重算的部分：方法一的穩健迴歸（robustbase 的 MM 估計在 Python 沒有對應套件）
+#
+# 使用方式：和 players_2026.csv、mlb1.new.xlsx、r_reference.csv、cv_folds_1993.csv
+#           放在同一個資料夾，執行 python cross_check.py
+#   r_reference.csv 與 cv_folds_1993.csv 由 export_r_results.R 產生。
+#   十折交叉驗證要用同一組分組才能和 R 比，所以分組由 R 匯出；
+#   其他數字都由 Python 自己計算，r_reference.csv 只在最後比對時讀取。
+# 需要套件：pip install numpy pandas openpyxl scikit-learn
+# 輸出：cross_check_results.csv（每一項的 R 值、Python 值、差異、是否一致）
+# ============================================================
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import lasso_path
+
+HERE = Path(__file__).resolve().parent
+results = {}                       # (區塊, 項目, 指標) -&gt; Python 算出的值
+
+
+def add_errors(section, item, actual, pred):
+    &quot;&quot;&quot;RMSE 用 log 薪資；平均與中位數絕對誤差的單位是萬美元。&quot;&quot;&quot;
+    results[section, item, &quot;RMSE(log)&quot;] = np.sqrt(np.mean((np.log(pred) - np.log(actual)) ** 2))
+    results[section, item, &quot;MAE&quot;] = np.mean(np.abs(pred - actual)) / 1e4
+    results[section, item, &quot;MdAE&quot;] = np.median(np.abs(pred - actual)) / 1e4
+
+
+# ---- 共用：最小平方法與 Gamma 迴歸 ----
+def design(df, cols):
+    &quot;&quot;&quot;在解釋變數前面加上一欄 1（截距）。&quot;&quot;&quot;
+    return np.column_stack([np.ones(len(df)), df[cols].to_numpy(float)])
+
+
+def fit_ols(X, y):
+    return np.linalg.lstsq(X, y, rcond=None)[0]
+
+
+def fit_gamma(X, y, tol=1e-12):
+    &quot;&quot;&quot;Gamma 迴歸（log 連結）：反覆加權最小平方法，權重在這個組合下固定為 1。&quot;&quot;&quot;
+    beta = fit_ols(X, np.log(y))
+    for _ in range(100):
+        eta = X @ beta
+        mu = np.exp(eta)
+        new = fit_ols(X, eta + (y - mu) / mu)
+        if np.max(np.abs(new - beta)) &lt; tol:
+            return new
+        beta = new
+    raise RuntimeError(&quot;Gamma 迴歸沒有收斂&quot;)
+
+
+def smearing(X, y_log, beta):
+    &quot;&quot;&quot;Duan 的 Smearing 修正：log 薪資換回美元時補回低估的部分。&quot;&quot;&quot;
+    return np.mean(np.exp(y_log - X @ beta))
+
+
+# ============================================================
+# 方法一：14 位 2026 年球員，留一交叉驗證（LOOCV）
+# ============================================================
+p26 = pd.read_csv(HERE / &quot;players_2026.csv&quot;)
+for new, old in {&quot;gamesyr&quot;: &quot;games&quot;, &quot;atbatsyr&quot;: &quot;atbats&quot;, &quot;runsyr&quot;: &quot;runs&quot;, &quot;hrunsyr&quot;: &quot;hruns&quot;,
+                 &quot;rbisyr&quot;: &quot;rbis&quot;, &quot;sbyr&quot;: &quot;sb&quot;, &quot;bbyr&quot;: &quot;bb&quot;, &quot;soyr&quot;: &quot;so&quot;,
+                 &quot;allstar_rate&quot;: &quot;allstar&quot;}.items():
+    p26[new] = p26[old] / p26[&quot;years&quot;]
+p26[&quot;slugavg&quot;] = (p26.hits + p26.doubles + 2 * p26.triples + 3 * p26.hruns) / p26.atbats
+p26[&quot;lteamsal&quot;] = np.log(p26.teamsal)
+
+X_OLS = [&quot;years&quot;, &quot;gamesyr&quot;, &quot;bavg&quot;, &quot;hrunsyr&quot;, &quot;rbisyr&quot;]
+X_KNN = [&quot;years&quot;, &quot;bavg&quot;, &quot;slugavg&quot;, &quot;hrunsyr&quot;, &quot;rbisyr&quot;, &quot;sbyr&quot;]
+X_LASSO = [&quot;years&quot;, &quot;gamesyr&quot;, &quot;atbatsyr&quot;, &quot;runsyr&quot;, &quot;hrunsyr&quot;, &quot;rbisyr&quot;, &quot;sbyr&quot;, &quot;bbyr&quot;, &quot;soyr&quot;,
+           &quot;bavg&quot;, &quot;slugavg&quot;, &quot;fldperc&quot;, &quot;allstar_rate&quot;, &quot;lteamsal&quot;, &quot;frstbase&quot;, &quot;scndbase&quot;,
+           &quot;shrtstop&quot;, &quot;thrdbase&quot;, &quot;outfield&quot;, &quot;catcher&quot;, &quot;hispan&quot;, &quot;black&quot;]
+
+
+def knn_predict(train, y, test, k):
+    &quot;&quot;&quot;標準化後找最像的 k 位球員，取 log 薪資平均。&quot;&quot;&quot;
+    mu, sd = train.mean(axis=0), train.std(axis=0, ddof=1)
+    dist = np.sqrt((((train - mu) / sd - (test - mu) / sd) ** 2).sum(axis=1))
+    return y[np.argsort(dist, kind=&quot;stable&quot;)[:k]].mean()
+
+
+def knn_nested(train, y, test):
+    &quot;&quot;&quot;k 只用訓練資料挑（內層再做一次 LOOCV）。&quot;&quot;&quot;
+    n = len(y)
+    mse = [np.mean([(y[i] - knn_predict(np.delete(train, i, 0), np.delete(y, i), train[i], k)) ** 2
+                    for i in range(n)]) for k in range(1, 7)]
+    return knn_predict(train, y, test, int(np.argmin(mse)) + 1)
+
+
+def lasso_fit_predict(train, y, test, lambdas=None):
+    &quot;&quot;&quot;標準化後沿著一串 λ 配適 Lasso，回傳 λ 與每個 λ 的預測值。&quot;&quot;&quot;
+    mu, sd = train.mean(axis=0), train.std(axis=0)
+    keep = sd &gt; 0                  # 訓練資料中完全沒有變化的變數不放進模型
+    Z = (train[:, keep] - mu[keep]) / sd[keep]
+    if lambdas is None:            # 和 glmnet 相同：從剛好全部刪光的 λ 往下取 100 個
+        top = np.max(np.abs(Z.T @ (y - y.mean()))) / len(y)
+        lambdas = np.geomspace(top, top * 0.01, 100)
+    _, coef, _ = lasso_path(Z, y - y.mean(), alphas=lambdas, tol=1e-7, max_iter=100000)
+    return lambdas, y.mean() + ((test[keep] - mu[keep]) / sd[keep]) @ coef
+
+
+def lasso_nested(train, y, test):
+    &quot;&quot;&quot;λ 用內層 LOOCV 挑，取「一個標準誤」規則（glmnet 的 lambda.1se）。&quot;&quot;&quot;
+    n = len(y)
+    lambdas, pred = lasso_fit_predict(train, y, test)
+    err = np.array([(y[i] - lasso_fit_predict(np.delete(train, i, 0), np.delete(y, i),
+                                              train[i], lambdas)[1]) ** 2 for i in range(n)])
+    cvm, se = err.mean(axis=0), err.std(axis=0) / np.sqrt(n - 1)
+    best = np.argmin(cvm)
+    return pred[np.argmax(cvm &lt;= cvm[best] + se[best])]
+
+
+y1, sal1, n1 = np.log(p26.salary.to_numpy(float)), p26.salary.to_numpy(float), len(p26)
+XO, XK, XL = design(p26, X_OLS), p26[X_KNN].to_numpy(float), p26[X_LASSO].to_numpy(float)
+loo = {m: np.empty(n1) for m in [&quot;常數模型&quot;, &quot;簡單迴歸&quot;, &quot;Lasso&quot;, &quot;KNN&quot;]}
+for i in range(n1):
+    tr = np.arange(n1) != i
+    loo[&quot;常數模型&quot;][i] = y1[tr].mean()
+    loo[&quot;簡單迴歸&quot;][i] = XO[i] @ fit_ols(XO[tr], y1[tr])
+    loo[&quot;Lasso&quot;][i] = lasso_nested(XL[tr], y1[tr], XL[i])
+    loo[&quot;KNN&quot;][i] = knn_nested(XK[tr], y1[tr], XK[i])
+for m, pred in loo.items():
+    add_errors(&quot;方法一 LOOCV&quot;, m, sal1, np.exp(pred))
+for v, b in zip([&quot;(Intercept)&quot;] + X_OLS, fit_ols(XO, y1)):
+    results[&quot;方法一 係數&quot;, v, &quot;係數&quot;] = b
+
+# ============================================================
+# 方法二：1993 年 353 位球員
+# ============================================================
+COLS = (&quot;salary teamsal nl years games atbats runs hits doubles triples hruns rbis bavg bb so sbases &quot;
+        &quot;fldperc frstbase scndbase shrtstop thrdbase outfield catcher yrsallst hispan black whitepop &quot;
+        &quot;blackpop hisppop pcinc gamesyr hrunsyr atbatsyr allstar slugavg rbisyr sbasesyr runsyr &quot;
+        &quot;percwhte percblck perchisp blckpb hispph whtepw blckph hisppb lsalary&quot;).split()
+d = pd.read_excel(HERE / &quot;mlb1.new.xlsx&quot;, header=None, names=COLS, na_values=&quot;.&quot;)
+d = d.apply(pd.to_numeric, errors=&quot;coerce&quot;)
+d = d[(d.salary &gt; 0) &amp; (d.years &gt; 0) &amp; (d.atbats &gt; 0) &amp; (d.games &gt; 0)]
+d = d.dropna(subset=[&quot;hits&quot;, &quot;doubles&quot;, &quot;triples&quot;, &quot;hruns&quot;, &quot;bb&quot;, &quot;sbases&quot;])
+
+POS = [&quot;frstbase&quot;, &quot;scndbase&quot;, &quot;shrtstop&quot;, &quot;thrdbase&quot;, &quot;outfield&quot;]
+X_BASE = [&quot;years&quot;, &quot;gamesyr&quot;, &quot;bavg&quot;, &quot;hrunsyr&quot;, &quot;rbisyr&quot;]
+X_V2 = [&quot;years_cap&quot;, &quot;fa_eligible&quot;, &quot;post_fa_yrs&quot;, &quot;gamesyr&quot;, &quot;obp_approx&quot;, &quot;iso&quot;,
+        &quot;sbasesyr&quot;, &quot;allstar&quot;] + POS
+
+
+def add_features(df, ab, hits, bb, iso):
+    &quot;&quot;&quot;優化模型的變數：分段年資、上壘率近似值、純長打力。&quot;&quot;&quot;
+    df[&quot;years_cap&quot;] = df.years.clip(upper=16)
+    df[&quot;fa_eligible&quot;] = (df.years &gt;= 6).astype(float)
+    df[&quot;post_fa_yrs&quot;] = (df.years_cap - 6).clip(lower=0)
+    df[&quot;obp_approx&quot;] = (hits + bb) / (ab + bb)
+    df[&quot;iso&quot;] = iso.clip(lower=0)
+
+
+d[&quot;gamesyr&quot;], d[&quot;sbasesyr&quot;] = d.games / d.years, d.sbases / d.years
+add_features(d, d.atbats, d.hits, d.bb, (d.doubles + 2 * d.triples + 3 * d.hruns) / d.atbats)
+d = d.dropna(subset=X_BASE + X_V2).reset_index(drop=True)
+results[&quot;方法二 資料&quot;, &quot;1993 年樣本數&quot;, &quot;筆數&quot;] = len(d)
+
+sal = d.salary.to_numpy(float)
+ylog = np.log(sal)
+XB, XV = design(d, X_BASE), design(d, X_V2)
+
+b_base, b_ols, b_gam = fit_ols(XB, ylog), fit_ols(XV, ylog), fit_gamma(XV, sal)
+resid = ylog - XV @ b_ols
+sigma2 = resid @ resid / (len(d) - XV.shape[1])
+t_ols = b_ols / np.sqrt(sigma2 * np.diag(np.linalg.inv(XV.T @ XV)))
+for j, v in enumerate([&quot;(Intercept)&quot;] + X_V2):
+    results[&quot;方法二 優化 OLS&quot;, v, &quot;係數&quot;] = b_ols[j]
+    results[&quot;方法二 優化 OLS&quot;, v, &quot;t 值&quot;] = t_ols[j]
+    results[&quot;方法二 優化 Gamma&quot;, v, &quot;係數&quot;] = b_gam[j]
+for name, X, b in [(&quot;優化 OLS&quot;, XV, b_ols), (&quot;簡單迴歸&quot;, XB, b_base)]:
+    r2 = 1 - np.sum((ylog - X @ b) ** 2) / np.sum((ylog - ylog.mean()) ** 2)
+    results[&quot;方法二 &quot; + name, &quot;整體模型&quot;, &quot;R²&quot;] = r2
+    results[&quot;方法二 &quot; + name, &quot;整體模型&quot;, &quot;Smearing&quot;] = smearing(X, ylog, b)
+
+
+def ten_fold(folds):
+    &quot;&quot;&quot;十折交叉驗證，回傳每個模型對 353 位球員的預測薪資。&quot;&quot;&quot;
+    out = {m: np.empty(len(d)) for m in [&quot;常數模型&quot;, &quot;簡單迴歸&quot;, &quot;優化 OLS&quot;, &quot;優化 Gamma 迴歸&quot;]}
+    for f in np.unique(folds):
+        tr, te = folds != f, folds == f
+        out[&quot;常數模型&quot;][te] = np.exp(ylog[tr].mean())      # 猜 log 薪資的平均，和方法一相同
+        for name, X in [(&quot;簡單迴歸&quot;, XB), (&quot;優化 OLS&quot;, XV)]:
+            b = fit_ols(X[tr], ylog[tr])
+            out[name][te] = np.exp(X[te] @ b) * smearing(X[tr], ylog[tr], b)
+        out[&quot;優化 Gamma 迴歸&quot;][te] = np.exp(XV[te] @ fit_gamma(XV[tr], sal[tr]))
+    out[&quot;集成模型&quot;] = (out[&quot;優化 OLS&quot;] + out[&quot;優化 Gamma 迴歸&quot;]) / 2
+    return out
+
+
+cv = ten_fold(pd.read_csv(HERE / &quot;cv_folds_1993.csv&quot;).sort_values(&quot;row&quot;).fold.to_numpy())
+for m, pred in cv.items():
+    add_errors(&quot;方法二 1993 十折&quot;, m, sal, pred)
+
+# ============================================================
+# 方法二：套用到 13 位 2026 年球員（不含 Mullins）
+# ============================================================
+MULT, MIN_SAL = 5340000 / 1076089, 780000      # AP 平均薪資倍率、2026 年最低年薪
+q = p26[p26.name != &quot;cedric mullins&quot;].copy()
+a26 = q.salary.to_numpy(float)
+q[&quot;sbasesyr&quot;], q[&quot;allstar&quot;] = q.sbyr, q.allstar_rate * 100
+# 1001.R 只有 Suzuki 與 Bauers 用實際打數，其他人由出賽數推估；這裡照同樣的規則
+exact = q.name.isin([&quot;Seiya Suzuki&quot;, &quot;Jake Bauers&quot;])
+ab = q.atbatsyr.where(exact, q.gamesyr * (d.atbats / d.games).mean())
+add_features(q, ab, q.bavg * ab, q.bbyr, q.slugavg - q.bavg)
+QV = design(q, X_V2)
+QB = design(q.assign(bavg=q.bavg * 1000), X_BASE)         # 1993 年資料的打擊率以千分位記錄
+
+
+def to_2026(x):
+    return np.maximum(x * MULT, MIN_SAL)
+
+
+pred = {
+    &quot;常數模型&quot;: np.array([np.exp(np.log(np.delete(a26, i)).mean()) for i in range(len(a26))]),
+    &quot;簡單迴歸&quot;: to_2026(np.exp(QB @ b_base) * smearing(XB, ylog, b_base)),
+    &quot;優化 OLS&quot;: to_2026(np.exp(QV @ b_ols) * smearing(XV, ylog, b_ols)),
+    &quot;優化 Gamma 迴歸&quot;: to_2026(np.exp(QV @ b_gam)),
+}
+pred[&quot;集成模型&quot;] = (pred[&quot;優化 OLS&quot;] + pred[&quot;優化 Gamma 迴歸&quot;]) / 2
+gap = np.log(a26) - np.log(pred[&quot;集成模型&quot;])
+pred[&quot;集成模型＋自由球員校準&quot;] = np.maximum(
+    pred[&quot;集成模型&quot;] * np.exp([np.delete(gap, i).mean() for i in range(len(gap))]), MIN_SAL)
+for m, x in pred.items():
+    add_errors(&quot;方法二 2026 跨期&quot;, m, a26, x)
+
+# ============================================================
+# 逐項比對
+# ============================================================
+# 容許差異（相對誤差）：一般項目是百萬分之一。
+# 兩種情況放寬到千分之二，原因都查過：
+#   1. Gamma 迴歸：R 的 glm 預設在誤差變化小於 1e-8 時就停止，Python 會算到完全收斂。
+#      把 R 的 epsilon 改成 1e-15 重跑，係數就和 Python 相同。
+#   2. 2026 跨期：1001.R 手動輸入的球員數據只取到小數第 4 位，
+#      Python 則由 players_2026.csv 的累計數據直接計算。
+ref = pd.read_csv(HERE / &quot;r_reference.csv&quot;)
+ref[&quot;python&quot;] = [results.get(key, np.nan) for key in zip(ref.section, ref.item, ref.metric)]
+ref[&quot;diff&quot;] = (ref.python - ref.value).abs()
+loose = ref.section.isin([&quot;方法二 優化 Gamma&quot;, &quot;方法二 2026 跨期&quot;]) | ref.item.isin([&quot;優化 Gamma 迴歸&quot;, &quot;集成模型&quot;])
+ref[&quot;tol&quot;] = np.where(loose, 2e-3, 1e-6)
+ref[&quot;ok&quot;] = ref[&quot;diff&quot;] &lt;= ref.tol * ref.value.abs()
+ref = ref.rename(columns={&quot;value&quot;: &quot;r&quot;})
+ref.to_csv(HERE / &quot;cross_check_results.csv&quot;, index=False, encoding=&quot;utf-8-sig&quot;)
+
+print(&quot;=== 各模型 RMSE(log)：R 與 Python ===&quot;)
+for r in ref[ref.metric == &quot;RMSE(log)&quot;].itertuples():
+    print(f&quot;{r.section:&lt;12} {r.item:&lt;12}  R = {r.r:.4f}   Python = {r.python:.4f}   {&#x27;一致&#x27; if r.ok else &#x27;不一致&#x27;}&quot;)
+
+print(&quot;\n=== 各區塊比對結果 ===&quot;)
+for s, g in ref.groupby(&quot;section&quot;, sort=False):
+    print(f&quot;{s:&lt;14} {g.ok.sum():&gt;3} / {len(g):&lt;3} 一致   最大相對差異 {(g[&#x27;diff&#x27;] / g.r.abs()).max():.1e}&quot;)
+print(f&quot;\n合計 {ref.ok.sum()} / {len(ref)} 項一致&quot;)
+
+# ---- 補充一：集成模型比常數模型低多少 ----
+rmse_const = results[&quot;方法二 1993 十折&quot;, &quot;常數模型&quot;, &quot;RMSE(log)&quot;]
+rmse_ens = results[&quot;方法二 1993 十折&quot;, &quot;集成模型&quot;, &quot;RMSE(log)&quot;]
+print(f&quot;\n補充一：1993 年十折驗證，集成模型的 RMSE(log) 比常數模型（{rmse_const:.3f}）低 {1 - rmse_ens / rmse_const:.1%}&quot;)
+
+# ---- 補充二：換 20 組不同的隨機分組，看十折結果是否只是剛好 ----
+rng = np.random.default_rng(37)
+runs = [ten_fold(rng.permutation(np.arange(len(d)) % 10)) for _ in range(20)]
+print(&quot;補充二：換 20 組隨機分組的 RMSE(log) 範圍&quot;)
+for m in [&quot;簡單迴歸&quot;, &quot;優化 OLS&quot;, &quot;優化 Gamma 迴歸&quot;, &quot;集成模型&quot;]:
+    e = [np.sqrt(np.mean((np.log(r[m]) - ylog) ** 2)) for r in runs]
+    print(f&quot;  {m:&lt;12} {min(e):.3f} ～ {max(e):.3f}&quot;)
+
+sys.exit(0 if ref.ok.all() else 1)
+</code></pre>
+			</details>
+			<details>
+				<summary>點我展開程式執行結果</summary>
+				<pre><code>=== 各模型 RMSE(log)：R 與 Python ===
+方法一 LOOCV    常數模型          R = 0.5024   Python = 0.5024   一致
+方法一 LOOCV    簡單迴歸          R = 0.4856   Python = 0.4856   一致
+方法一 LOOCV    Lasso         R = 0.5024   Python = 0.5024   一致
+方法一 LOOCV    KNN           R = 0.5476   Python = 0.5476   一致
+方法二 1993 十折  常數模型          R = 1.1859   Python = 1.1859   一致
+方法二 1993 十折  簡單迴歸          R = 0.7805   Python = 0.7805   一致
+方法二 1993 十折  優化 OLS        R = 0.6674   Python = 0.6674   一致
+方法二 1993 十折  優化 Gamma 迴歸   R = 0.6678   Python = 0.6678   一致
+方法二 1993 十折  集成模型          R = 0.6665   Python = 0.6665   一致
+方法二 2026 跨期  常數模型          R = 0.4283   Python = 0.4283   一致
+方法二 2026 跨期  簡單迴歸          R = 0.5919   Python = 0.5919   一致
+方法二 2026 跨期  優化 OLS        R = 0.4105   Python = 0.4105   一致
+方法二 2026 跨期  優化 Gamma 迴歸   R = 0.4485   Python = 0.4485   一致
+方法二 2026 跨期  集成模型          R = 0.4268   Python = 0.4268   一致
+方法二 2026 跨期  集成模型＋自由球員校準   R = 0.4501   Python = 0.4501   一致
+
+=== 各區塊比對結果 ===
+方法一 LOOCV       12 / 12  一致   最大相對差異 9.2e-13
+方法一 係數           6 / 6   一致   最大相對差異 2.2e-12
+方法二 資料           1 / 1   一致   最大相對差異 0.0e+00
+方法二 優化 OLS      30 / 30  一致   最大相對差異 3.6e-12
+方法二 優化 Gamma    14 / 14  一致   最大相對差異 1.5e-03
+方法二 簡單迴歸         2 / 2   一致   最大相對差異 2.7e-12
+方法二 1993 十折     15 / 15  一致   最大相對差異 2.1e-06
+方法二 2026 跨期     18 / 18  一致   最大相對差異 3.4e-04
+
+合計 98 / 98 項一致
+
+補充一：1993 年十折驗證，集成模型的 RMSE(log) 比常數模型（1.186）低 43.8%
+補充二：換 20 組隨機分組的 RMSE(log) 範圍
+  簡單迴歸         0.777 ～ 0.788
+  優化 OLS       0.675 ～ 0.687
+  優化 Gamma 迴歸  0.671 ～ 0.685
+  集成模型         0.674 ～ 0.684
+</code></pre>
+			</details>
+			</details>
+			<a class="back-top" href="#sec-top">↑ 回到目錄</a>
+		</section>
+		<script>
+			// 從目錄點「Python 交叉檢核」時，自動展開該區塊
+			function openPython() {
+				if (location.hash === "#sec-python") document.getElementById("python-fold").open = true;
+			}
+			window.addEventListener("hashchange", openPython);
+			document.querySelector('.toc a[href="#sec-python"]').addEventListener("click", function () {
+				document.getElementById("python-fold").open = true;
+			});
+			openPython();
+		</script>
 	</main>
 	<footer>MLB Salary Lab © 2026</footer>
 </body>

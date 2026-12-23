@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>薪資分析 | MLB Salary Lab</title>
+	<title>溢價分析 | MLB Salary Lab</title>
 	<style>
 		* { box-sizing: border-box; }
 		body {
@@ -35,7 +35,7 @@
 		.intro a:hover { text-decoration: underline; }
 
 		/* ---- 定義說明橫幅 ---- */
-		.legend-line { font-size: 13px; color: #8996a8; margin: -6px 0 18px; }
+		.legend-line { font-size: 14px; color: #8996a8; margin: -6px 0 18px; }
 		.legend-banner {
 			background-color: #101e33;
 			border: 1px solid #24344d;
@@ -55,7 +55,7 @@
 		}
 		.verdict-pill {
 			display: inline-block;
-			font-size: 12px;
+			font-size: 14px;
 			font-weight: bold;
 			padding: 3px 10px;
 			border-radius: 20px;
@@ -94,9 +94,9 @@
 		.kpi-card.over { border-top-color: #e63946; }
 		.kpi-card.fair { border-top-color: #ffd166; }
 		.kpi-card.under { border-top-color: #2a9d8f; }
-		.kpi-label { font-size: 13px; color: #9fb2ca; }
+		.kpi-label { font-size: 14px; color: #9fb2ca; }
 		.kpi-value { font-size: 30px; font-weight: bold; margin: 4px 0 2px; color: #ffffff; }
-		.kpi-sub { font-size: 12px; color: #7c93b0; }
+		.kpi-sub { font-size: 14px; color: #7c93b0; }
 
 		/* ---- 控制列（模型口徑 / 篩選 / 排序）---- */
 		.controls-bar {
@@ -123,7 +123,7 @@
 			border: 1px solid #2c415e;
 			padding: 7px 14px;
 			border-radius: 6px;
-			font-size: 13px;
+			font-size: 14px;
 			cursor: pointer;
 			transition: all 0.18s;
 		}
@@ -140,14 +140,14 @@
 			gap: 10px;
 			align-items: center;
 		}
-		.select-group label { font-size: 13px; color: #9fb2ca; }
+		.select-group label { font-size: 14px; color: #9fb2ca; }
 		.select-group select {
 			background-color: #0b1424;
 			color: white;
 			border: 1px solid #2c415e;
 			border-radius: 6px;
 			padding: 7px 11px;
-			font-size: 13px;
+			font-size: 14px;
 			font-family: inherit;
 		}
 
@@ -169,7 +169,7 @@
 			display: flex;
 			flex-wrap: wrap;
 			gap: 18px;
-			font-size: 13px;
+			font-size: 14px;
 			color: #b8c4d6;
 			margin-bottom: 14px;
 		}
@@ -184,19 +184,31 @@
 		.swatch.pred { background-color: #3b82f6; }
 
 		.bar-chart { display: flex; flex-direction: column; gap: 12px; }
+		.player { background-color: #0b1424; border: 1px solid #1e304a; border-radius: 8px; }
+		.player:hover { border-color: #5b7596; }
+		.player.open { border-color: #ffd166; }
 		.bar-row {
 			display: grid;
-			grid-template-columns: 165px 1fr 145px;
+			grid-template-columns: 165px minmax(0, 1fr) 100px 20px;
 			gap: 12px;
 			align-items: center;
-			padding: 8px 10px;
-			background-color: #0b1424;
-			border: 1px solid #1e304a;
-			border-radius: 6px;
+			width: 100%;
+			padding: 10px 14px;
+			background: none;
+			border: 0;
+			border-radius: 8px;
+			color: inherit;
+			font: inherit;
+			text-align: left;
 			cursor: pointer;
-			transition: border-color 0.2s;
 		}
-		.bar-row:hover { border-color: #ffd166; }
+		.bar-row:focus-visible, .filter-btn:focus-visible, .table-details summary:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+		.chev { width: 9px; height: 9px; border-right: 2px solid #9fb2ca; border-bottom: 2px solid #9fb2ca; transform: rotate(45deg); transition: transform 0.2s; justify-self: center; }
+		.player.open .chev { transform: rotate(-135deg); }
+		.player-more { padding: 4px 18px 18px; }
+		.pc-meta { font-size: 15px; color: #cbd5e1; margin: 0 0 10px; }
+		.table-details { margin-top: 18px; }
+		.table-details summary { cursor: pointer; padding: 10px 0; font-size: 16px; color: #ffd166; }
 		.bar-name {
 			font-weight: bold;
 			font-size: 14px;
@@ -205,7 +217,7 @@
 		.bar-name small {
 			display: block;
 			font-weight: normal;
-			font-size: 12px;
+			font-size: 14px;
 			color: #7c93b0;
 		}
 		.bar-tracks { display: flex; flex-direction: column; gap: 5px; }
@@ -223,14 +235,14 @@
 		.bar-fill.actual { background: linear-gradient(90deg, #e63946, #f46671); }
 		.bar-fill.pred { background: linear-gradient(90deg, #2a6f97, #60a5fa); }
 		.bar-val {
-			font-size: 12px;
+			font-size: 14px;
 			color: #cbd5e1;
 			white-space: nowrap;
 		}
 		.bar-verdict { text-align: right; }
 		.bar-pct {
 			display: block;
-			font-size: 12px;
+			font-size: 14px;
 			margin-top: 3px;
 			font-weight: bold;
 		}
@@ -243,7 +255,7 @@
 		table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 14px; }
 		th, td { padding: 10px 10px; text-align: center; border-bottom: 1px solid #24344d; }
 		th { color: #b8c4d6; font-weight: normal; white-space: nowrap; background-color: #0d192b; }
-		tbody tr { transition: background-color 0.15s; cursor: pointer; }
+		tbody tr { transition: background-color 0.15s; }
 		tbody tr:hover { background-color: #172a45; }
 		td.left { text-align: left; }
 		td.num { font-family: Consolas, "Courier New", monospace; white-space: nowrap; }
@@ -251,69 +263,26 @@
 		.diff-neg { color: #6ee7d8; font-weight: bold; }
 		.diff-mid { color: #ffd166; font-weight: bold; }
 
-		/* ---- 逐一球員分析卡片 ---- */
-		.cards-grid {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 18px;
-		}
-		.player-card {
-			background-color: #0b1424;
-			border: 1px solid #24344d;
-			border-top: 4px solid #6b7a90;
-			border-radius: 8px;
-			padding: 18px 20px;
-			display: flex;
-			flex-direction: column;
-			gap: 12px;
-			scroll-margin-top: 24px;
-			transition: border-color 0.2s, transform 0.2s;
-		}
-		.player-card.over { border-top-color: #e63946; }
-		.player-card.under { border-top-color: #2a9d8f; }
-		.player-card.fair { border-top-color: #ffd166; }
-		.player-card.flash { box-shadow: 0 0 0 2px #ffd166; }
-
-		.pc-head {
-			display: flex;
-			justify-content: space-between;
-			align-items: flex-start;
-			gap: 10px;
-		}
-		.pc-name { font-size: 19px; font-weight: bold; color: #ffffff; margin: 0; }
-		.pc-meta { font-size: 13px; color: #8996a8; margin-top: 2px; }
-
-		.pc-nums {
-			display: grid;
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			gap: 8px;
-			background-color: #101e33;
-			border-radius: 6px;
-			padding: 10px 12px;
-		}
-		.pc-num-box .lbl { font-size: 11px; color: #8996a8; }
-		.pc-num-box .val { font-size: 15px; font-weight: bold; color: #ffffff; margin-top: 2px; }
-
+		/* ---- 展開後的球員說明 ---- */
 		.pc-stats {
 			display: flex;
 			flex-wrap: wrap;
 			gap: 6px;
 		}
 		.stat-chip {
-			font-size: 12px;
+			font-size: 14px;
 			background-color: #14243b;
 			border: 1px solid #243957;
 			color: #cbd5e1;
 			padding: 2px 8px;
 			border-radius: 4px;
-			font-family: Consolas, "Courier New", monospace;
 		}
 
 		.pc-reason {
-			font-size: 14px;
+			font-size: 15px;
+			margin-top: 12px;
 			color: #d6e0ed;
-			margin: 0;
-			line-height: 1.65;
+			line-height: 1.7;
 		}
 		.pc-reason ul {
 			margin: 4px 0 0;
@@ -345,21 +314,33 @@
 			color: #cbd5e1;
 		}
 
-		.note { color: #8996a8; font-size: 13px; margin-top: 12px; }
+		.note { color: #8996a8; font-size: 14px; margin-top: 12px; }
 		footer { text-align: center; padding: 25px; color: #8996a8; }
 
 		@media (max-width: 860px) {
 			.kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-			.cards-grid, .insight-grid { grid-template-columns: 1fr; }
+			.insight-grid { grid-template-columns: 1fr; }
 		}
 		@media (max-width: 720px) {
 			header { padding: 20px; flex-direction: column; gap: 18px; }
 			nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 			nav a { margin-left: 0; }
 			.panel { padding: 20px; }
-			.bar-row { grid-template-columns: 1fr; gap: 8px; }
-			.bar-verdict { text-align: left; }
+			.panel { padding: 18px 14px; }
+			.kpi-grid { gap: 10px; }
+			.kpi-card { padding: 12px 14px; }
+			.kpi-value { font-size: 24px; }
+			.filter-btn { min-height: 44px; }
+			.bar-chart { gap: 8px; }
+			.bar-row { grid-template-columns: minmax(0, 1fr) auto 16px; gap: 6px 10px; padding: 10px 12px; }
+			.bar-tracks { grid-column: 1 / -1; grid-row: 2; gap: 3px; }
+			.bar-verdict { display: flex; align-items: center; gap: 8px; }
+			.bar-pct { margin: 0; }
+			.bar-name small span { display: none; }
+			.bar-verdict .verdict-pill { padding: 2px 8px; }
+			.player-more { padding: 2px 12px 14px; }
 		}
+		@media (prefers-reduced-motion: reduce) { .chev, .bar-fill { transition: none; } }
 	</style>
 </head>
 <body>
@@ -368,18 +349,19 @@
 		<nav>
     <a href="index.html">首頁</a>
     <a href="project.html">專題資訊（報告要求資料）</a>
-    <a href="analytics.html" class="active">薪資分析</a>
+    <a href="analytics.html" class="active">溢價分析</a>
     <a href="players.html">球員資料</a>
-    <a href="predictor.html">薪資預測</a>
+    <a href="predictor.html">薪資試算</a>
     <a href="methodology.html">研究方法</a>
 </nav>
 	</header>
 
 	<main>
-		<h2>2026 MLB 球員實際薪資 vs. 模型預測分析</h2>
+		<h2><span style="display:inline-block">誰領多了？</span><span style="display:inline-block">誰領少了？</span></h2>
+		<p class="intro"><b>2026 年 13 位球員的實際年薪與模型預測比較</b></p>
 		<p class="intro">
 			本頁用「<a href="methodology.html">研究方法二</a>」的集成模型預測 2026 年 13 位球員的薪資，和他們的實際年薪比較，並說明差距的原因。
-			想自己試算其他球員，可以到「<a href="predictor.html">薪資預測</a>」。
+			想自己試算其他球員，可以到「<a href="predictor.html">薪資試算</a>」。
 		</p>
 		<p class="legend-line">判定方式：實際年薪和預測差距在 ±15% 內算「估值合理」，高出 15% 以上算「市場高估」，低 15% 以上算「市場低估」。</p>
 
@@ -411,9 +393,9 @@
 		<div class="controls-bar">
 			<div class="filter-group">
 				<button type="button" class="filter-btn active" data-filter="all" onclick="setFilter('all')">全部球員</button>
-				<button type="button" class="filter-btn" data-filter="over" onclick="setFilter('over')">市場高估（實薪 &gt; 預測）</button>
-				<button type="button" class="filter-btn" data-filter="fair" onclick="setFilter('fair')">估值合理（±15%）</button>
-				<button type="button" class="filter-btn" data-filter="under" onclick="setFilter('under')">市場低估（實薪 &lt; 預測）</button>
+				<button type="button" class="filter-btn" data-filter="over" onclick="setFilter('over')">市場高估</button>
+				<button type="button" class="filter-btn" data-filter="fair" onclick="setFilter('fair')">估值合理</button>
+				<button type="button" class="filter-btn" data-filter="under" onclick="setFilter('under')">市場低估</button>
 			</div>
 			<div class="select-group">
 				<label for="model-select">預測方式：</label>
@@ -431,53 +413,44 @@
 			</div>
 		</div>
 
-		<!-- 區塊一：視覺化對比長條圖 -->
+		<!-- 區塊一：長條圖，點球員就地展開原因 -->
 		<section class="panel blue">
-			<h3>一、實際薪資 vs. 預測薪資視覺化對比</h3>
-			<p class="panel-sub">點選任一球員列，即可跳轉至下方詳細評估與理由說明。</p>
+			<h3>一、點一位球員，看他領多或領少的原因</h3>
 			<div class="chart-legend">
-				<span><i class="swatch actual"></i> 2026 實際年薪（萬美元）</span>
-				<span><i class="swatch pred"></i> <b id="chart-pred-label" style="font-weight:normal;">集成模型預測年薪（萬美元）</b></span>
+				<span><i class="swatch actual"></i> 2026 實際年薪</span>
+				<span><i class="swatch pred"></i> <b id="chart-pred-label" style="font-weight:normal;">集成模型預測年薪</b></span>
 			</div>
 			<div class="bar-chart" id="bar-chart"></div>
+
+			<details class="table-details">
+				<summary>看完整數字表格</summary>
+				<p class="panel-sub">差額是「實際薪資 − 預測薪資」：紅色代表實際年薪比模型預測高，青綠色代表比模型預測低。</p>
+				<div class="table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>球員</th>
+								<th>守位</th>
+								<th>年資</th>
+								<th>2026 實際薪資</th>
+								<th>模型預測薪資</th>
+								<th>差額（實 − 預）</th>
+								<th>差距比例</th>
+								<th>評估結論</th>
+							</tr>
+						</thead>
+						<tbody id="summary-tbody"></tbody>
+					</table>
+				</div>
+				<p class="note">
+					註：所有預測都是用 1993 年 353 位球員建立的模型，再乘上 2026 年與 1993 年的平均薪資比（約 4.96 倍）換算，完全沒有用到 2026 年的薪資；選「集成模型 + 自由球員校準」時，會再依自由球員市場調整薪資。
+				</p>
+			</details>
 		</section>
 
-		<!-- 區塊二：完整數據對照表 -->
-		<section class="panel">
-			<h3>二、2026 年 13 位球員薪資比較總表</h3>
-			<p class="panel-sub">差額定義為「實際薪資 − 預測薪資」；正值（紅色）代表市場實薪高於模型估值，負值（青綠色）代表市場實薪低於模型估值。</p>
-			<div class="table-wrap">
-				<table>
-					<thead>
-						<tr>
-							<th>球員</th>
-							<th>守位</th>
-							<th>年資</th>
-							<th>2026 實際薪資</th>
-							<th>模型預測薪資</th>
-							<th>差額（實 − 預）</th>
-							<th>差距比例</th>
-							<th>評估結論</th>
-						</tr>
-					</thead>
-					<tbody id="summary-tbody"></tbody>
-				</table>
-			</div>
-			<p class="note">
-				註：所有預測都是用 1993 年 353 位球員建立的模型，再乘上 2026 年與 1993 年的平均薪資比（約 4.96 倍）換算，完全沒有用到 2026 年的薪資；選「集成模型 + 自由球員校準」時，會再依自由球員市場調整薪資。
-			</p>
-		</section>
-
-		<!-- 區塊三：逐一球員高估／低估評估與理由 -->
-		<section class="panel">
-			<h3>三、個別球員高估／低估深度解析與理由</h3>
-			<p class="panel-sub">整合每位球員的生涯核心打擊指標、年資階段、守備位置與現實球團簽約脈絡，說明實薪偏離模型估值的原因。</p>
-			<div class="cards-grid" id="player-cards"></div>
-		</section>
-
-		<!-- 區塊四：跨球員綜合洞察 -->
+		<!-- 區塊二：跨球員綜合洞察 -->
 		<section class="panel gold">
-			<h3>四、跨球員綜合歸納：為何市場實薪會偏離統計模型？</h3>
+			<h3>二、跨球員綜合歸納：為何市場實薪會偏離統計模型？</h3>
 			<p class="panel-sub">歸納 13 位 2026 球員的殘差方向，可清楚整理出四項 MLB 薪資市場結構特徵：</p>
 			<div class="insight-grid">
 				<div class="insight-item">
@@ -831,12 +804,16 @@
 			renderAll();
 		}
 
-		function jumpToCard(id) {
-			const el = document.getElementById("card-" + id);
-			if (!el) return;
-			el.scrollIntoView({ behavior: "smooth", block: "center" });
-			el.classList.add("flash");
-			setTimeout(() => el.classList.remove("flash"), 1400);
+		// 目前展開的球員；一開始先展開第一位，讓人知道可以點
+		let openId = "seiya-suzuki";
+		function togglePlayer(id) {
+			openId = openId === id ? null : id;
+			document.querySelectorAll(".player").forEach(el => {
+				const on = el.id === "player-" + openId;
+				el.classList.toggle("open", on);
+				el.querySelector(".bar-row").setAttribute("aria-expanded", on);
+				el.querySelector(".player-more").hidden = !on;
+			});
 		}
 
 		function renderAll() {
@@ -845,8 +822,8 @@
 
 			document.getElementById("chart-pred-label").textContent =
 				mode === "fa"
-					? "集成模型 + 自由球員校準 預測年薪（萬美元）"
-					: "集成模型預測年薪（萬美元）";
+					? "集成模型 + 自由球員校準 預測年薪"
+					: "集成模型預測年薪";
 
 			// 計算全部 13 人的動態指標
 			const enriched = PLAYERS_2026.map(p => {
@@ -900,9 +877,12 @@
 				const wPre = Math.max((p.pred / maxVal) * 82, 2).toFixed(1);
 				const sign = p.cls.pct >= 0 ? "+" : "";
 				const pctCls = p.cls.code === "over" ? "pos" : (p.cls.code === "under" ? "neg" : "mid");
+				const on = p.id === openId;
+				const signD = p.cls.diff >= 0 ? "多" : "少";
 				return (
-					'<div class="bar-row" onclick="jumpToCard(\'' + p.id + '\')">' +
-						'<div class="bar-name">' + p.name + '<small>' + p.zhName + ' · ' + p.pos + ' · ' + p.years + '年</small></div>' +
+					'<div class="player' + (on ? " open" : "") + '" id="player-' + p.id + '">' +
+					'<button type="button" class="bar-row" aria-expanded="' + on + '" aria-controls="more-' + p.id + '" onclick="togglePlayer(\'' + p.id + '\')">' +
+						'<div class="bar-name">' + p.name + '<small>' + p.zhName + '<span> · ' + p.pos + ' · ' + p.years + '年</span></small></div>' +
 						'<div class="bar-tracks">' +
 							'<div class="bar-line"><div class="bar-fill actual" style="width:' + wAct + '%"></div><span class="bar-val">' + fmtWan(p.actual) + '</span></div>' +
 							'<div class="bar-line"><div class="bar-fill pred" style="width:' + wPre + '%"></div><span class="bar-val">' + fmtWan(p.pred) + '</span></div>' +
@@ -911,6 +891,22 @@
 							'<span class="verdict-pill ' + p.cls.code + '">' + p.cls.shortLabel + '</span>' +
 							'<span class="bar-pct ' + pctCls + '">' + sign + p.cls.pct.toFixed(1) + '%</span>' +
 						'</div>' +
+						'<i class="chev" aria-hidden="true"></i>' +
+					'</button>' +
+					'<div class="player-more" id="more-' + p.id + '"' + (on ? "" : " hidden") + '>' +
+						'<p class="pc-meta">' + p.posZh + '，大聯盟年資 ' + p.years + ' 年。實際年薪比模型預測' + signD + ' ' + fmtWan(Math.abs(p.cls.diff)) + '美元。</p>' +
+						'<div class="pc-stats">' +
+							'<span class="stat-chip">年均出賽 ' + p.gamesyr.toFixed(1) + '</span>' +
+							'<span class="stat-chip">打擊率 ' + p.bavg.toFixed(3) + '</span>' +
+							'<span class="stat-chip">上壘率（估算） ' + p.obp.toFixed(3) + '</span>' +
+							'<span class="stat-chip">純長打力 ' + p.iso.toFixed(3) + '</span>' +
+							'<span class="stat-chip">年均全壘打 ' + p.hrunsyr.toFixed(1) + '</span>' +
+							'<span class="stat-chip">全明星入選率 ' + p.allstar.toFixed(1) + '%</span>' +
+						'</div>' +
+						'<div class="pc-reason"><ul>' +
+							p.reasons.map(r => '<li>' + r + '</li>').join("") +
+						'</ul></div>' +
+					'</div>' +
 					'</div>'
 				);
 			}).join("");
@@ -921,8 +917,8 @@
 				const signP = p.cls.pct >= 0 ? "+" : "";
 				const clsDiff = p.cls.code === "over" ? "diff-pos" : (p.cls.code === "under" ? "diff-neg" : "diff-mid");
 				return (
-					'<tr onclick="jumpToCard(\'' + p.id + '\')">' +
-						'<td class="left"><b>' + p.name + '</b><br><span style="font-size:12px;color:#8996a8;">' + p.zhName + '</span></td>' +
+					'<tr>' +
+						'<td class="left"><b>' + p.name + '</b><br><span style="font-size: 14px;color:#8996a8;">' + p.zhName + '</span></td>' +
 						'<td>' + p.pos + '</td>' +
 						'<td>' + p.years + '</td>' +
 						'<td class="num">' + fmtUSD(p.actual) + '</td>' +
@@ -934,39 +930,6 @@
 				);
 			}).join("");
 
-			// 3. 渲染逐一球員深度分析卡片
-			document.getElementById("player-cards").innerHTML = visible.map(p => {
-				const signD = p.cls.diff >= 0 ? "+" : "−";
-				const signP = p.cls.pct >= 0 ? "+" : "";
-				const clsDiff = p.cls.code === "over" ? "diff-pos" : (p.cls.code === "under" ? "diff-neg" : "diff-mid");
-				return (
-					'<article class="player-card ' + p.cls.code + '" id="card-' + p.id + '">' +
-						'<div class="pc-head">' +
-							'<div>' +
-								'<h4 class="pc-name">' + p.name + '（' + p.zhName + '）</h4>' +
-								'<div class="pc-meta">' + p.posZh + '（' + p.pos + '）｜大聯盟年資 ' + p.years + ' 年</div>' +
-							'</div>' +
-							'<span class="verdict-pill ' + p.cls.code + '">' + p.cls.label + '</span>' +
-						'</div>' +
-						'<div class="pc-nums">' +
-							'<div class="pc-num-box"><div class="lbl">2026 實際年薪</div><div class="val">' + fmtWan(p.actual) + '</div></div>' +
-							'<div class="pc-num-box"><div class="lbl">模型預測年薪</div><div class="val" style="color:#93c5fd;">' + fmtWan(p.pred) + '</div></div>' +
-							'<div class="pc-num-box"><div class="lbl">差距（實 − 預）</div><div class="val ' + clsDiff + '">' + signD + fmtWan(Math.abs(p.cls.diff)) + ' (' + signP + p.cls.pct.toFixed(1) + '%)</div></div>' +
-						'</div>' +
-						'<div class="pc-stats">' +
-							'<span class="stat-chip">年均出賽 ' + p.gamesyr.toFixed(1) + '</span>' +
-							'<span class="stat-chip">AVG ' + p.bavg.toFixed(3) + '</span>' +
-							'<span class="stat-chip">OBP≈ ' + p.obp.toFixed(3) + '</span>' +
-							'<span class="stat-chip">ISO ' + p.iso.toFixed(3) + '</span>' +
-							'<span class="stat-chip">年均HR ' + p.hrunsyr.toFixed(1) + '</span>' +
-							'<span class="stat-chip">全明星 ' + p.allstar.toFixed(1) + '%</span>' +
-						'</div>' +
-						'<div class="pc-reason"><ul>' +
-							p.reasons.map(r => '<li>' + r + '</li>').join("") +
-						'</ul></div>' +
-					'</article>'
-				);
-			}).join("");
 		}
 
 		window.addEventListener("DOMContentLoaded", renderAll);

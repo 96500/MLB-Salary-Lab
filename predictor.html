@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>薪資預測 | MLB Salary Lab</title>
+	<title>薪資試算 | MLB Salary Lab</title>
 	<style>
 		* { box-sizing: border-box; }
 		body {
@@ -442,18 +442,18 @@
 		<nav>
     <a href="index.html">首頁</a>
     <a href="project.html">專題資訊（報告要求資料）</a>
-    <a href="analytics.html">薪資分析</a>
+    <a href="analytics.html">溢價分析</a>
     <a href="players.html">球員資料</a>
-    <a href="predictor.html" class="active">薪資預測</a>
+    <a href="predictor.html" class="active">薪資試算</a>
     <a href="methodology.html">研究方法</a>
 </nav>
 	</header>
 
 	<main>
-		<h2>2026 MLB 球員薪資預測器</h2>
+		<h2>輸入成績，試算球員年薪</h2>
 		<p class="intro">
 			本工具使用「<a href="methodology.html">研究方法二</a>」的模型：以 1993 年 353 位 MLB 球員的資料建立，再換算成 2026 年的薪資水準。
-			數字欄位直接填數字，其他用下拉選單選擇；<b>沒填的欄位會自動用聯盟平均值代入</b>。
+			數字欄位直接填數字，其他用下拉選單選擇；<b>未填的欄位則自動用聯盟平均值代入</b>。
 		</p>
 
 		<!-- 快速帶入 2026 真實球員範例 -->
@@ -531,7 +531,7 @@
 
 				<!-- 區塊二（模式 B）：簡易年均與率值 -->
 				<div id="mode-simple-fields">
-					<h4 class="sub-heading">二、打擊與出賽表現（簡易輸入） <span class="badge-pill">沒填就用聯盟平均</span></h4>
+					<h4 class="sub-heading">二、打擊與出賽表現（簡易輸入） <span class="badge-pill">未填則用聯盟平均</span></h4>
 					<div class="form-grid">
 						<div class="field">
 							<label for="gamesyr">平均每年出賽（場）</label>
@@ -566,23 +566,23 @@
 
 						<div class="field">
 							<label for="atbatsyr">平均每年打數（選填）</label>
-							<input type="number" id="atbatsyr" step="any" min="1" max="800" placeholder="沒填會依出賽場數估算">
+							<input type="number" id="atbatsyr" step="any" min="1" max="800" placeholder="未填則依出賽場數估算">
 						</div>
 					</div>
 				</div>
 
 				<!-- 區塊二（模式 A）：完整生涯累計數據 -->
 				<div id="mode-raw-fields" class="hidden">
-					<h4 class="sub-heading">二、打擊與出賽表現（完整生涯數據） <span class="badge-pill">沒填就用聯盟平均</span></h4>
+					<h4 class="sub-heading">二、打擊與出賽表現（完整生涯數據） <span class="badge-pill">未填則用聯盟平均</span></h4>
 					<div class="form-grid">
 						<div class="field">
 							<label for="games">生涯總出賽（場）</label>
-							<input type="number" id="games" step="any" min="1" placeholder="沒填會依年資估算">
+							<input type="number" id="games" step="any" min="1" placeholder="未填則依年資估算">
 						</div>
 
 						<div class="field">
 							<label for="atbats">生涯總打數</label>
-							<input type="number" id="atbats" step="any" min="1" placeholder="沒填會依出賽場數估算">
+							<input type="number" id="atbats" step="any" min="1" placeholder="未填則依出賽場數估算">
 						</div>
 
 						<div class="field">
@@ -607,17 +607,17 @@
 
 						<div class="field">
 							<label for="bb">生涯總保送</label>
-							<input type="number" id="bb" step="any" min="0" placeholder="沒填會依年資估算">
+							<input type="number" id="bb" step="any" min="0" placeholder="未填則依年資估算">
 						</div>
 
 						<div class="field">
 							<label for="sbases">生涯總盜壘</label>
-							<input type="number" id="sbases" step="any" min="0" placeholder="沒填會依年資估算">
+							<input type="number" id="sbases" step="any" min="0" placeholder="未填則依年資估算">
 						</div>
 
 						<div class="field">
 							<label for="yrsallst">入選全明星次數</label>
-							<input type="number" id="yrsallst" step="any" min="0" placeholder="沒填會依年資估算">
+							<input type="number" id="yrsallst" step="any" min="0" placeholder="未填則依年資估算">
 						</div>
 					</div>
 				</div>
@@ -625,7 +625,7 @@
 				<div class="actions">
 					<button type="submit" class="btn-primary">計算 2026 預測薪資</button>
 					<button type="button" class="btn-secondary" onclick="resetAllDefaults()">全部清空</button>
-					<span class="auto-hint">沒填的欄位會自動用聯盟平均值</span>
+					<span class="auto-hint">未填的欄位則自動用聯盟平均值</span>
 				</div>
 
 				<div id="error-box" class="error-box"></div>
@@ -1017,7 +1017,7 @@
 					obp_val = (hits_yr + D.bbyr) / (ab_yr + D.bbyr);
 					iso_val = slg_val - avg_val;
 					defaultsUsed.push("打數／安打／長打／保送");
-					modeLabel = "完整生涯數據（沒填的用聯盟平均）";
+					modeLabel = "完整生涯數據（未填則用聯盟平均）";
 				} else {
 					// 部分填寫：對缺漏欄位補上訓練集平均比例
 					const ab_use = atbats !== null ? atbats : g_yr * MODEL.AVG_AB_PER_GAME * years;
@@ -1237,7 +1237,7 @@
 			// 提醒與預設值明細
 			let notesHtml = "<b>計算說明：</b><ul>";
 			if (defaultsUsed.length > 0) {
-				notesHtml += "<li>以下欄位沒填，已用聯盟平均值代入：" + defaultsUsed.join("、") + "。</li>";
+				notesHtml += "<li>以下欄位未填，已用聯盟平均值代入：" + defaultsUsed.join("、") + "。</li>";
 			} else {
 				notesHtml += "<li>所有欄位都使用你填的數值。</li>";
 			}

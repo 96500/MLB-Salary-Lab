@@ -22,10 +22,10 @@ source("1001.R", encoding = "UTF-8")
 # ---- 1. 共用計算 ----
 rmse_log <- function(actual, pred) sqrt(mean((log(pred) - log(actual))^2))
 
-# 常數模型（每一折都用訓練資料的平均薪資）：用來算「較常數模型降誤 %」
+# 常數模型（每一折都猜訓練資料 log 薪資的平均，和方法一相同）：用來算「較常數模型降誤 %」
 cv_const <- numeric(nrow(df_train))
 for (f in seq_len(k)) {
-  cv_const[folds == f] <- mean(df_train$salary[folds != f])
+  cv_const[folds == f] <- exp(mean(df_train$lsalary[folds != f]))
 }
 
 r_93 <- c(const = rmse_log(df_train$salary, cv_const),
@@ -95,7 +95,7 @@ p1 <- panel_93(cv_base, col_base,
 
 p2 <- panel_93(cv_ens, col_ens,
   sprintf("1993 大樣本 10-Fold CV（N = %d）\n集成模型　RMSE(log) = %.3f", nrow(df_train), r_93["ens"]),
-  sprintf("優化 OLS R² = %.3f（較常數模型降誤 %.1f%%）\nMAE = %.1f 萬美元（較簡單迴歸 %+.1f%%）",
+  sprintf("優化 OLS R² = %.3f（較常數模型降誤 %.0f%%）\nMAE = %.1f 萬美元（較簡單迴歸 %+.1f%%）",
           summary(model_ols_v2)$r.squared, (1 - r_93["ens"] / r_93["const"]) * 100,
           mae_93["ens"], (mae_93["ens"] / mae_93["base"] - 1) * 100))
 

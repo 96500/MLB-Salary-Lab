@@ -1,0 +1,54 @@
+﻿檔名,用途,版本,公開或受限,相對路徑,大小（位元組）,SHA-256
+.gitignore,Git 忽略清單,草稿 2026-12-24,公開,.gitignore,72,b5ad46654267b17e0fa49629b47348a6b6eb044f966fc4727683db1ad7765e70
+1001.R,方法二程式,草稿 2026-12-24,公開,1001.R,25588,7f9eaf35d4b9ded75b6ffdc7cf781916f91c8fa1ded1ac56d1cb2399914d7ae3
+style.css,樣式檔（目前頁面未使用）,草稿 2026-12-24,公開,CSS/style.css,4632,b429146dc688a9d2aa607b3660bce8a80f3fe8eeb26ae711daa2286902e2777d
+G37_Report.docx,書面報告（可編輯）,草稿 2026-12-24,公開,G37_Report.docx,591260,bb11df0a90e2e251ae8ac38c615cde310acbd859565277af420a729f23aa1c31
+G37_Report.pdf,書面報告,草稿 2026-12-24,公開,G37_Report.pdf,1037019,98d360a868d5559282d6d77c90c71867f70606617a56b0550930132ce698b723
+README.md,重現說明,草稿 2026-12-24,公開,README.md,4919,7dcef2320615c956d51db171f9a0fbc90c7122d241328c0e7bf5eea06c902ceb
+ai.html,AI 協作頁,草稿 2026-12-24,公開,ai.html,26369,5c33554a71e50d0750e22620a82c482ed899d1703322da7910ba5b061e2f3683
+analytics.html,溢價分析頁,草稿 2026-12-24,公開,analytics.html,35900,563aa8ac31e7a5b318fc649140cd5e44a55af7faecb742c84afa212fb8f8b366
+build_site.py,產生研究方法頁,草稿 2026-12-24,公開,build_site.py,29648,d7326baa6994cf33136060726436043ccf789700d844edf9fedd0b6636dce77c
+compare_4models.png,方法一比較圖,草稿 2026-12-24,公開,compare_4models.png,206399,682b331e0671ee482a93c4a7ccb5e8c2f50f1d223f5297d81e29fcee74a817f0
+compare_method2.png,方法二比較圖,草稿 2026-12-24,公開,compare_method2.png,410579,a5d8707fc38b5b205d6b0fec26ab747b948b22f90db00a65b527032513d82974
+cross_check.py,Python 交叉檢核程式,草稿 2026-12-24,公開,cross_check.py,13802,e5704a50901aa8dbf617db44b7a645c01671250569803e55383f0a0c1c59bf10
+cross_check_output.txt,交叉檢核輸出,草稿 2026-12-24,公開,cross_check_output.txt,2192,a9708644892b6d6ecfa8b3c3242efd62c1b08bca3d93140932721c594df89537
+cross_check_results.csv,交叉檢核 98 項結果,草稿 2026-12-24,公開,cross_check_results.csv,10426,aa619626c344e2e1f00b008ab2e67a96ca42ac365ddc0379e4d566878ce6fe7a
+cv_folds_1993.csv,十折分組，供比對,草稿 2026-12-24,公開,cv_folds_1993.csv,2058,7d13378459476379c4491547ca046ac454608aedbbd7ca698e612b44ebaf58cc
+DATA_DICTIONARY.md,資料字典,草稿 2026-12-24,公開,docs/DATA_DICTIONARY.md,3696,2724184454a658937f081b910ec58c9382c521fa7892d1952dfba1a40ae20ad1
+MEETING_NOTES.md,會議紀錄（有待填欄位）,草稿 2026-12-24,公開,docs/MEETING_NOTES.md,980,3a7c07d011ba53385c7faef7a8f26837900890e204f9ed0c6d9b42ac11c0bab0
+RERUN_RECORD.md,重跑紀錄（第二次待填）,草稿 2026-12-24,公開,docs/RERUN_RECORD.md,2007,a11a04981c88ee42f09b80377e409d3cc1aaa5f510709cb98d562d88bc06ce81
+SOURCES_AND_LICENSES.md,來源與授權清單（有待填欄位）,草稿 2026-12-24,公開,docs/SOURCES_AND_LICENSES.md,2601,8a835152f8eb25ac36df2b5edb2e669e34fe57848057aae51091d10928e23227
+TESTS.md,測試紀錄,草稿 2026-12-24,公開,docs/TESTS.md,3229,43a0b5752f3619994c3c7952822ae85eb97ddd46aff16cb9c7a8e3451b2453d2
+AI 協作流程與成果驗證.pdf,AI 協作文件,草稿 2026-12-24,公開,documents/AI 協作流程與成果驗證.pdf,245497,08bbb9dd98d4856bce73bf48bbfdf7ef89034a8604b4d384b99d10e41aa2ba54
+AI 工具應用與提示詞整理.pdf,AI 協作文件,草稿 2026-12-24,公開,documents/AI 工具應用與提示詞整理.pdf,204407,084945863435c5acdff87ebda86b649f571cb778b3156ed946dc4e7a7c71a9de
+AI協作歷程紀錄_第37組_MLB_Salary_Lab.docx,AI 協作文件,草稿 2026-12-24,公開,documents/AI協作歷程紀錄_第37組_MLB_Salary_Lab.docx,19334,15bbdcdcaad565dae68b8d0afb099d7b41637abffa8cbb686465e0f60135b172
+AI協作歷程紀錄_第37組_MLB_Salary_Lab.pdf,AI 協作文件,草稿 2026-12-24,公開,documents/AI協作歷程紀錄_第37組_MLB_Salary_Lab.pdf,392782,2cbd88e43f99eb1ca8bf7f26339862872cd8ee10bcab16c985d61879f3693001
+README.md,資料夾說明,草稿 2026-12-24,公開,documents/README.md,24,ef486b3bd37c6caa65ea15aeabe465f6b3b85b833e6c62643cf059e7f1b45390
+export_r_results.R,匯出 R 結果,草稿 2026-12-24,公開,export_r_results.R,3567,02e1c012f57b1f7d6f730ac1a29071fd55a63ceff7e225dc168495e2b9dad397
+index.htm,網站首頁，含猜薪資小遊戲（老師規定的檔名）,草稿 2026-12-24,公開,index.htm,22451,029b57cd8623f36cd059ae5e66c484292a2ef231bf819e5205d09c080347ee74
+index.html,網站首頁（選單與 GitHub Pages 使用）,草稿 2026-12-24,公開,index.html,22451,029b57cd8623f36cd059ae5e66c484292a2ef231bf819e5205d09c080347ee74
+methodology.html,研究方法頁,草稿 2026-12-24,公開,methodology.html,83001,c23195dcc8da025754dc0231b2adf1bf27b06e88c0f018a51c9ab4928745d256
+mlb1.new.xlsx,1993 年球員資料,草稿 2026-12-24,公開,mlb1.new.xlsx,96215,053cdf5396056822e1fa6efeb55c8211f3c88c0cc69898470dbb0b44548aff2a
+players.html,球員資料頁,草稿 2026-12-24,公開,players.html,61300,86fb69a87933dc0314a0f5910337fb32133b94da13f8e61b2894d2b08328d026
+players_2026.csv,2026 年球員資料,草稿 2026-12-24,公開,players_2026.csv,1747,92c1904150fe0a77faa7cf692841044a013a555e4b82304a0141dab623689f06
+plot_method2.R,方法二比較圖程式,草稿 2026-12-24,公開,plot_method2.R,6096,23814ebc4c229d16d0ec20f3e2ebb4414a6b24fbb5bbd12278cace41d95d16ab
+predictor.html,薪資試算頁,草稿 2026-12-24,公開,predictor.html,48349,f65a4c2c0bcd989467e5b2ae997ed040cbf9113d86e69d7181225bc75adb89c9
+project.html,專題資訊、簡報、報告、影片、分工、歷程,草稿 2026-12-24,公開,project.html,20754,325e66b2c27d3f11fe03e15d08231dada6f1f86f5461e5e844462ebcba605ab5
+r_reference.csv,R 結果，供比對,草稿 2026-12-24,公開,r_reference.csv,6080,20d8c4d15921818ce9d4294a114614724bbf9c0e7b33564e71fc7b359c04fc72
+renv.lock,R 套件版本,草稿 2026-12-24,公開,renv.lock,26331,a053b8ecde66c0986c3617a818ddf2203581f8f7319403b8b7e3fae98ec94bdb
+requirements.txt,Python 套件版本,草稿 2026-12-24,公開,requirements.txt,64,6e2157d23412392f3ad7c2594409085b37cef5c1559840f7d18f311c5a3c3b98
+run_all.R,一次跑完所有 R 程式並核對,草稿 2026-12-24,公開,run_all.R,2159,4324859ec7cb190f84ca0144897a767dfa88386404d5876858faad5aa2999d3e
+salary_4models.R,方法一程式,草稿 2026-12-24,公開,salary_4models.R,10483,f225b7220e659dc2dce763a6a3b2bdefac536749a0c798869de99e2c0205e44b
+sensitivity_1993.R,敏感度檢查程式,草稿 2026-12-24,公開,sensitivity_1993.R,2172,048a735e5aa7c975b6595c4d8dcfade8e67c5f192f4fcead0caade1570108571
+sensitivity_1993.csv,敏感度檢查結果,草稿 2026-12-24,公開,sensitivity_1993.csv,413,e4c5d7670d326866edfbc5eeb3656e78e9d70e309e74a1114cfb650eade19a98
+SKILL.md,可重用 AI 技能與測試範例,草稿 2026-12-24,公開,skills/player-data-check/SKILL.md,3482,cedd06c1e798df6a5dca782cb46cbcdabfdf89819bd31949bf59a987da39e8ee
+check_data.py,可重用 AI 技能與測試範例,草稿 2026-12-24,公開,skills/player-data-check/check_data.py,5274,4f291f7fa219a2cdd78edf00d207eeb8b1f7b130cefd543928fd56f692d18ab5
+output_1_normal.txt,可重用 AI 技能與測試範例,草稿 2026-12-24,公開,skills/player-data-check/examples/output_1_normal.txt,126,eb5c8331281c12be8d088304e525fbdf64fcce3fb6bc50c9d7f8a9fb44491989
+output_2_abnormal.txt,可重用 AI 技能與測試範例,草稿 2026-12-24,公開,skills/player-data-check/examples/output_2_abnormal.txt,655,9503e73c074dacd5488535c315301a92db1ef1dbdddaf5aaa646c7d505ed6b8c
+output_3_1993.txt,可重用 AI 技能與測試範例,草稿 2026-12-24,公開,skills/player-data-check/examples/output_3_1993.txt,735,591d05510f588e53919b229b1ad3825735da393eafb3e725df72e2ca410431fa
+players_2026_bad.csv,可重用 AI 技能與測試範例,草稿 2026-12-24,公開,skills/player-data-check/examples/players_2026_bad.csv,1836,24429dabde322d9262c0160f64a8ac9da8fe370833254d1eae876c865af8e6cb
+video_poster.jpg,影片封面,草稿 2026-12-24,公開,video_poster.jpg,57798,c6f790308c970ba51c231e666ffa7bb8da45b9e989ae8b6359b7147dcd2a0733
+程式設計期末報告.pdf,簡報 PDF,草稿 2026-12-24,公開,程式設計期末報告.pdf,2508030,3f5b4b1e88ffae56e93d64cd74c262290fd5ca10aa2accd730fc1034a56c1185
+第37組期末報告影片.mp4,成果影片（含字幕）,草稿 2026-12-24,公開,第37組期末報告影片.mp4,17360478,d5d239e1ff586d49f6788fd76d2680d953cdef7b6fa59aa1242588e60eabd2ad
+第37組期末報告影片.srt,影片字幕,草稿 2026-12-24,公開,第37組期末報告影片.srt,10631,4b3152f6ea7f7168b853f229085fb69e35a832ca29328cfe40b07080f58ae293
+第37組期末報告影片.vtt,影片字幕（網頁格式）,草稿 2026-12-24,公開,第37組期末報告影片.vtt,10196,f91b3a859b31ec77a399534f1120e2c41738d86967e61ee89cbd9f32eb08f581

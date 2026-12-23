@@ -1,0 +1,15 @@
+檔案：skills/player-data-check/examples/players_2026_bad.csv
+格式：2026
+資料列數：15
+
+錯誤 7 項
+  [錯誤] 球員姓名重複：Ty France（合併時會讓列數膨脹）
+  [錯誤] Alec Bohm：salary 不是數字（'10,000,000'）
+  [錯誤] Luis Arraez：bavg 不是數字（'#REF!'）
+  [錯誤] cedric mullins：years 必須大於 0（0）
+  [錯誤] cedric mullins：長打數合計大於安打數
+  [錯誤] cedric mullins：打擊率 385 和安打÷打數 0.478 不符
+  [錯誤] cedric mullins：守備位置欄位出現 0、1 以外的值
+提醒 0 項
+
+結果：停止。請先回到原始資料確認並修正，再開始建模。

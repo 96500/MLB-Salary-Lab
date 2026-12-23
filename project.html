@@ -121,6 +121,7 @@
             border-top: 5px solid #e63946;
             box-shadow: 0 5px 18px rgba(0,0,0,0.2);
             transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
         }
 
         .info-card:hover {
@@ -165,7 +166,8 @@
             outline-offset: 4px;
         }
 
-        .card-hint {
+        .card-hint,
+        .card-link {
             display: inline-block;
             margin-top: 18px;
             color: #c51f32;
@@ -281,6 +283,24 @@
             font-size: 16px;
             font-weight: bold;
             transition: background-color 0.2s;
+        }
+
+        /* 影片卡片 */
+        .report-card {
+            margin-top: 25px;
+        }
+
+        .video-card {
+            max-width: 900px;
+            margin-top: 22px;
+        }
+
+        .project-video {
+            display: block;
+            width: 100%;
+            margin-top: 6px;
+            border-radius: 6px;
+            background-color: #000000;
         }
 
         .pdf-link:hover {
@@ -409,9 +429,9 @@
         <nav>
             <a href="index.html">首頁</a>
             <a href="project.html" class="active">專題資訊（報告要求資料）</a>
-            <a href="analytics.html">薪資分析</a>
+            <a href="analytics.html">溢價分析</a>
             <a href="players.html">球員資料</a>
-            <a href="predictor.html">薪資預測</a>
+            <a href="predictor.html">薪資試算</a>
             <a href="methodology.html">研究方法</a>
         </nav>
     </header>
@@ -447,8 +467,8 @@
                         <div class="info-number">01 / PRESENTATION</div>
                         <h3>簡報與影片</h3>
                         <p>
-                            放置本次專題的期末報告簡報，
-                            以及專題介紹或成果展示影片。
+                            放置本次專題的期末報告簡報、
+                            書面報告，以及成果展示影片。
                         </p>
                         <span class="card-hint">查看簡報與影片 →</span>
                     </button>
@@ -515,7 +535,7 @@
                 <p class="detail-intro">
                     統計三｜第37組｜MLB Salary Analysis
                     <br>
-                    本專題期末報告簡報與相關成果資料。
+                    本專題期末報告簡報、書面報告與相關成果資料。
                 </p>
 
                 <div class="file-card">
@@ -527,6 +547,44 @@
    rel="noopener noreferrer"
    class="pdf-link">
     <span>開啟 PDF 簡報 ↗</span>
+</a>
+                </div>
+
+                <div class="file-card report-card">
+                    <h4>期末書面報告</h4>
+                    <p>數據分析在運動產業上的運用？這份合約是溢價約嗎？｜共 11 頁</p>
+
+                    <a href="G37_Report.pdf"
+   target="_blank"
+   rel="noopener noreferrer"
+   class="pdf-link">
+    <span>開啟 PDF 報告 ↗</span>
+</a>
+                    <a href="G37_Report.docx"
+   download
+   class="pdf-link">
+    <span>下載 Word 檔</span>
+</a>
+                </div>
+
+                <div class="file-card video-card">
+                    <h4>期末報告影片</h4>
+                    <p>MLB Salary Analysis｜第37組｜片長 6 分 58 秒</p>
+
+                    <video class="project-video"
+                           controls
+                           preload="metadata"
+                           poster="video_poster.jpg"
+                           playsinline>
+                        <source src="第37組期末報告影片.mp4" type="video/mp4">
+                        你的瀏覽器無法播放影片，請點下方按鈕下載觀看。
+                    </video>
+
+                    <a href="第37組期末報告影片.mp4"
+   target="_blank"
+   rel="noopener noreferrer"
+   class="pdf-link">
+    <span>另開視窗播放影片 ↗</span>
 </a>
                 </div>
 
@@ -564,6 +622,8 @@
                         <p>・研究方法一</p>
                         <p>・整體 UI 與文字整理</p>
                         <p>・資料查找（協助）</p>
+                        <p>・影片剪輯</p>
+                        <p>・報告製作</p>
                     </div>
 
                     <div class="team-member">
@@ -665,6 +725,7 @@
         }
 
         function showOverview() {
+            document.querySelectorAll("video").forEach(function (v) { v.pause(); });
             document.querySelectorAll(".detail-view").forEach(function (view) {
                 view.classList.remove("active");
             });

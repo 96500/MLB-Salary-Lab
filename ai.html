@@ -195,7 +195,7 @@
         /* 文件卡片 */
         .document-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 18px;
             margin-top: 22px;
         }
@@ -231,6 +231,10 @@
             font-size: 14px;
             font-weight: bold;
             transition: background-color 0.2s;
+        }
+
+        .document-button + .document-button {
+            margin: 8px 0 0 0;
         }
 
         .document-button:hover {
@@ -359,7 +363,8 @@
                 justify-content: center;
             }
 
-            .tool-grid {
+            .tool-grid,
+            .document-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
         }
@@ -432,9 +437,9 @@
         <nav>
             <a href="index.html">首頁</a>
             <a href="project.html">專題資訊（報告要求資料）</a>
-            <a href="analytics.html">薪資分析</a>
+            <a href="analytics.html">溢價分析</a>
             <a href="players.html">球員資料</a>
-            <a href="predictor.html">薪資預測</a>
+            <a href="predictor.html">薪資試算</a>
             <a href="methodology.html">研究方法</a>
         </nav>
     </header>
@@ -597,6 +602,49 @@
                         </a>
                     </div>
 
+                    <div class="document-card">
+                        <h4>可重用技能：球員資料檢查</h4>
+                        <p>
+                            建模前自動檢查欄位錯位、重複球員與不合理數值，
+                            有錯誤就停止。已用正常、異常與 1993 年資料
+                            各執行一次，並找出兩筆疑似登錄錯誤。
+                        </p>
+                        <a
+                            href="skills/player-data-check/SKILL.md"
+                            download
+                            class="document-button">
+                            下載 SKILL.md →
+                        </a>
+                        <a
+                            href="docs/TESTS.md"
+                            download
+                            class="document-button">
+                            下載測試紀錄 →
+                        </a>
+                    </div>
+
+                    <div class="document-card">
+                        <h4>AI 協作歷程紀錄報告書</h4>
+                        <p>
+                            李孟轅使用 Google Antigravity（Gemini）
+                            建置研究方法二與互動網站的完整紀錄，
+                            含六個協作階段、驗證方式與資安稽核。
+                        </p>
+                        <a
+                            href="documents/AI協作歷程紀錄_第37組_MLB_Salary_Lab.pdf"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="document-button">
+                            查看 PDF 文件 →
+                        </a>
+                        <a
+                            href="documents/AI協作歷程紀錄_第37組_MLB_Salary_Lab.docx"
+                            download
+                            class="document-button">
+                            下載 Word 檔 →
+                        </a>
+                    </div>
+
                 </div>
             </section>
 
@@ -631,7 +679,7 @@
                     </a>
 
                     <a class="record-card"
-                       href="https://claude.ai/artifact/JgcA7WD84PNMSHtoyadEBw#1d7357aa-d8fe"
+                       href="https://claude.ai/code/artifact/97ce7d76-92cf-41fd-bacf-7ac6428fe5f9"
                        target="_blank"
                        rel="noopener noreferrer">
                         <h4>03 / Claude</h4>
@@ -684,7 +732,7 @@
                         <p>
                             由組員決定以清理後的 1993 年
                             353 位球員資料作為主要建模資料，
-                            並選取 2026 年 14 位球員進行跨年度驗證。
+                            並選取 2026 年 13 位球員進行跨年度驗證。
                         </p>
                     </div>
 

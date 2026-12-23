@@ -153,9 +153,9 @@ LAYOUT = """<!DOCTYPE html>
 # 選單：(網址, 顯示文字)
 NAV_ITEMS = [
 	("index.html", "首頁"),
-	("analytics.html", "薪資分析"),
+	("analytics.html", "溢價分析"),
 	("players.html", "球員資料"),
-	("predictor.html", "薪資預測"),
+	("predictor.html", "薪資試算"),
 	("methodology.html", "研究方法"),
 ]
 
@@ -191,6 +191,12 @@ METHODOLOGY = """	<main>
 			[id^="sec-"] { scroll-margin-top: 16px; }
 			.back-top { display: block; text-align: right; font-size: 13px; color: #8996a8; text-decoration: none; margin-top: 14px; }
 			.back-top:hover { color: #ffd166; }
+			.fold { margin-top: 18px; }
+			.fold > summary { display: inline-block; list-style: none; background: #2a6f97; color: #ffffff; padding: 10px 18px; border-radius: 5px; font-size: 15px; }
+			.fold > summary::-webkit-details-marker { display: none; }
+			.fold > summary:hover { background: #1f5574; }
+			.fold > summary::before { content: "▼ 展開比對結果與程式碼"; }
+			.fold[open] > summary::before { content: "▲ 收合"; }
 		</style>
 		<nav class="toc" id="sec-top">
 			<b>目錄</b>
@@ -200,6 +206,7 @@ METHODOLOGY = """	<main>
 			<a href="#sec-m2-result">方法二結果</a>
 			<a href="#sec-m2-why">為什麼採用方法二</a>
 			<a href="#sec-code">R 程式碼與資料</a>
+			<a href="#sec-python">Python 交叉檢核</a>
 		</nav>
 
 		<!-- ===== 方法一：未採用 ===== -->
@@ -270,7 +277,7 @@ METHODOLOGY = """	<main>
 			<h4>做法</h4>
 			<p>在 353 位大樣本資料上比較下列模型，並以常數模型作為最低標準：</p>
 			<ol start="0">
-				<li><b>常數模型</b>：統一使用訓練集平均數猜測球員薪資</li>
+				<li><b>常數模型</b>：統一使用訓練集 log 薪資的平均猜測球員薪資（和方法一相同）</li>
 				<li><b>簡單迴歸（OLS）</b>：沿用方法一的 5 個變數，並加上 Duan's Smearing 因子，修正對數薪資換回美元時的低估偏誤</li>
 				<li><b>優化 OLS</b>：納入 6 年 FA 分段年資、OBP 近似值、純長打力 ISO、年均盜壘、全明星入選率與守備位置虛擬變數，並套用 Smearing 修正（1.220）</li>
 				<li><b>優化 Gamma 迴歸</b>：改用 Gamma 廣義線性模型（GLM），直接對原始薪資建模，不需要 Smearing 修正</li>
@@ -285,7 +292,7 @@ METHODOLOGY = """	<main>
 			<p><b>一、1993 大樣本（N = 353）10-Fold 交叉驗證結果（1993 年幣值）</b></p>
 			<table>
 				<tr><th>模型</th><th>RMSE（log）</th><th>平均絕對誤差（萬美元）</th><th>中位數誤差（萬美元）</th><th>MAPE（%）</th><th>MdAPE（%）</th></tr>
-				<tr class="baseline"><td>常數模型（基準）</td><td>1.339</td><td>116.7</td><td>106.4</td><td>278.4%</td><td>94.7%</td></tr>
+				<tr class="baseline"><td>常數模型（基準）</td><td>1.186</td><td>104.5</td><td>55.8</td><td>142.3%</td><td>77.6%</td></tr>
 				<tr><td>簡單迴歸（OLS）</td><td>0.781</td><td>76.3</td><td>35.9</td><td>99.2%</td><td>52.8%</td></tr>
 				<tr><td>優化 OLS</td><td>0.667</td><td>65.6</td><td>34.6</td><td>74.2%</td><td>41.0%</td></tr>
 				<tr><td>優化 Gamma 迴歸</td><td>0.668</td><td>63.1</td><td>36.5</td><td>73.4%</td><td>42.3%</td></tr>
@@ -293,7 +300,7 @@ METHODOLOGY = """	<main>
 			</table>
 			<p class="note">
 				全樣本（N = 353）配適下，優化 OLS 解釋力達 <b>R² = 0.736（調整後 R² = 0.726，F = 72.76，p &lt; 2.2 × 10⁻¹⁶）</b>，
-				較簡單迴歸（R² = 0.628）大幅提升，10-Fold CV 的 RMSE(log) 更較常數基準下降 <b>50.2%</b>。
+				較簡單迴歸（R² = 0.628）大幅提升，10-Fold CV 的 RMSE(log) 較常數基準下降約 <b>44%</b>。
 			</p>
 
 			<p style="margin-top: 22px;"><b>二、2026 年 13 位樣本外球員跨期預測對比（2026 年幣值，與方法一同指標對照）</b></p>
@@ -327,9 +334,9 @@ METHODOLOGY = """	<main>
 			<h4 id="sec-m2-why">為什麼採用（如何解決方法一數據量不足的問題）</h4>
 			<ul>
 				<li><b>拒絕方法一的核心原因在於數據量太少</b>：方法一僅靠 14 位球員估計多組參數，樣本嚴重不足導致 Lasso 刪除所有變數、KNN 找不到真正相似的球員，且簡單迴歸的年資係數方向違背常理，無法提出具有統計說服力的結論。</li>
-				<li><b>方法二擁有 353 筆大樣本作為充分證明</b>：樣本數擴大至方法一的 25 倍後，模型整體解釋力達 R² = 0.736，10-Fold CV 誤差較常數模型大幅降低 50.2%，足以穩健證明各項場上表現與年資對薪資的真實影響。</li>
+				<li><b>方法二擁有 353 筆大樣本作為充分證明</b>：樣本數擴大至方法一的 25 倍後，模型整體解釋力達 R² = 0.736，10-Fold CV 誤差較常數模型低約 44%，足以穩健證明各項場上表現與年資對薪資的真實影響。</li>
 				<li><b>變數方向完全符合 MLB 薪資制度與棒球直覺</b>：在大樣本支持下，模型清楚分離出「前 6 年仲裁期薪資快速成長」與「滿 6 年進入自由市場後隨年資平緩修正」的非線性軌跡，並驗證年均出賽、純長打力與全明星資歷皆具顯著正向溢價。</li>
-				<li><b>有效修正高年資外插</b>：相較簡單迴歸將 16 年資歷的 Paul Goldschmidt 過度外插至 3,478 萬美元，方法二透過年資上限與集成架構大幅收斂誤差，跨期套用至 2026 樣本外球員時，RMSE(log) 為 0.411～0.427、中位數誤差為 252～278 萬美元，在同樣 13 位球員上略優於方法一，並具備完整的 95% 預測區間與雙模式輸入彈性，可直接用於「<a href="predictor.html" style="color: #ffd166;">薪資預測</a>」互動工具。</li>
+				<li><b>有效修正高年資外插</b>：相較簡單迴歸將 16 年資歷的 Paul Goldschmidt 過度外插至 3,478 萬美元，方法二透過年資上限與集成架構大幅收斂誤差，跨期套用至 2026 樣本外球員時，RMSE(log) 為 0.411～0.427、中位數誤差為 252～278 萬美元，在同樣 13 位球員上略優於方法一，並具備完整的 95% 預測區間與雙模式輸入彈性，可直接用於「<a href="predictor.html" style="color: #ffd166;">薪資試算</a>」互動工具。</li>
 			</ul>
 			<a class="back-top" href="#sec-top">↑ 回到目錄</a>
 		</section>
@@ -367,6 +374,67 @@ METHODOLOGY = """	<main>
 			{rcode}
 			<a class="back-top" href="#sec-top">↑ 回到目錄</a>
 		</section>
+
+		<!-- ===== 補充資料：Python 交叉檢核 ===== -->
+		<section class="supplement" id="sec-python">
+			<h3>Python 交叉檢核：重算 R 的結果</h3>
+			<p>
+				為了確認 R 的結果沒有算錯，我們另外用 Python 寫了 <code>cross_check.py</code>，
+				從原始資料重新計算兩種方法，再和 R 的結果逐項比對。共比對 98 項，包含模型誤差、迴歸係數、t 值、R² 與 Smearing 修正係數，<b>98 項全部一致</b>。
+			</p>
+			<details class="fold" id="python-fold">
+			<summary></summary>
+			<table>
+				<tr><th>驗證方式</th><th>模型</th><th>RMSE（log）<br>R</th><th>RMSE（log）<br>Python</th><th>平均誤差（萬）<br>R</th><th>平均誤差（萬）<br>Python</th></tr>
+				<tr><td rowspan="4">方法一<br>14 人留一驗證</td><td>常數模型</td><td>0.502</td><td>0.502</td><td>402.3</td><td>402.3</td></tr>
+				<tr><td>簡單迴歸</td><td>0.486</td><td>0.486</td><td>369.8</td><td>369.8</td></tr>
+				<tr><td>Lasso</td><td>0.502</td><td>0.502</td><td>402.3</td><td>402.3</td></tr>
+				<tr><td>KNN</td><td>0.548</td><td>0.548</td><td>463.4</td><td>463.4</td></tr>
+				<tr><td rowspan="5">方法二<br>1993 年十折驗證</td><td>常數模型</td><td>1.186</td><td>1.186</td><td>104.5</td><td>104.5</td></tr>
+				<tr><td>簡單迴歸</td><td>0.781</td><td>0.781</td><td>76.3</td><td>76.3</td></tr>
+				<tr><td>優化 OLS</td><td>0.667</td><td>0.667</td><td>65.6</td><td>65.6</td></tr>
+				<tr><td>優化 Gamma 迴歸</td><td>0.668</td><td>0.668</td><td>63.1</td><td>63.1</td></tr>
+				<tr><td>集成模型</td><td>0.667</td><td>0.667</td><td>64.0</td><td>64.0</td></tr>
+				<tr><td rowspan="6">方法二<br>2026 年 13 人</td><td>常數模型</td><td>0.428</td><td>0.428</td><td>385.6</td><td>385.6</td></tr>
+				<tr><td>簡單迴歸</td><td>0.592</td><td>0.592</td><td>589.4</td><td>589.4</td></tr>
+				<tr><td>優化 OLS</td><td>0.411</td><td>0.411</td><td>376.5</td><td>376.4</td></tr>
+				<tr><td>優化 Gamma 迴歸</td><td>0.449</td><td>0.449</td><td>415.7</td><td>415.7</td></tr>
+				<tr><td>集成模型</td><td>0.427</td><td>0.427</td><td>396.1</td><td>396.0</td></tr>
+				<tr><td>集成模型＋自由球員校準</td><td>0.450</td><td>0.450</td><td>412.8</td><td>412.8</td></tr>
+			</table>
+			<p class="note">平均誤差為平均絕對誤差，單位是萬美元。</p>
+			<ul>
+				<li><b>怎樣算一致</b>：一般項目的差異在百萬分之一以內。Gamma 迴歸、含 Gamma 的集成模型與 2026 年預測放寬到千分之二，因為 R 的 Gamma 迴歸預設較早停止計算，而 <code>1001.R</code> 手動輸入的 2026 年球員數據只取到小數第 4 位。</li>
+				<li><b>換分組再驗證</b>：十折交叉驗證另外換 20 組隨機分組重跑，集成模型的 RMSE(log) 為 0.674～0.684，比原本分組的 0.667 略高，但每次都低於簡單迴歸的 0.777～0.788，結論不變。</li>
+				<li><b>沒有重算的部分</b>：方法一的穩健迴歸使用 R 套件 robustbase 的 MM 估計，未納入這次檢核。</li>
+			</ul>
+			<div class="downloads">
+				<a class="btn" href="cross_check.py" download>下載 Python 程式（cross_check.py）</a>
+				<a class="btn" href="cross_check_results.csv" download>下載 98 項比對結果（CSV）</a>
+				<a class="btn" href="r_reference.csv" download>下載 R 結果（r_reference.csv）</a>
+				<a class="btn" href="cv_folds_1993.csv" download>下載十折分組（cv_folds_1993.csv）</a>
+				<a class="btn" href="export_r_results.R" download>下載 R 匯出程式（export_r_results.R）</a>
+			</div>
+			<p class="note">
+				執行方式：把 cross_check.py、r_reference.csv、cv_folds_1993.csv 與上方的 mlb1.new.xlsx、players_2026.csv 放在同一個資料夾，
+				安裝套件 pip install numpy pandas openpyxl scikit-learn 後，執行 python cross_check.py。
+			</p>
+			{pycode}
+			{pyout}
+			</details>
+			<a class="back-top" href="#sec-top">↑ 回到目錄</a>
+		</section>
+		<script>
+			// 從目錄點「Python 交叉檢核」時，自動展開該區塊
+			function openPython() {
+				if (location.hash === "#sec-python") document.getElementById("python-fold").open = true;
+			}
+			window.addEventListener("hashchange", openPython);
+			document.querySelector('.toc a[href="#sec-python"]').addEventListener("click", function () {
+				document.getElementById("python-fold").open = true;
+			});
+			openPython();
+		</script>
 	</main>"""
 
 FIGURE = """			<div class="figure">
@@ -417,6 +485,8 @@ def build_page(path):
 		body = body.replace("{figure2}", FIGURE2 if has_fig2 else "")
 		body = body.replace("{rcode}", r_code_block("salary_4models.R", "點我展開方法一完整 R 程式碼（salary_4models.R）"))
 		body = body.replace("{rcode2}", r_code_block("1001.R", "點我展開方法二完整 R 程式碼（1001.R）"))
+		body = body.replace("{pycode}", r_code_block("cross_check.py", "點我展開完整 Python 程式碼（cross_check.py）"))
+		body = body.replace("{pyout}", r_code_block("cross_check_output.txt", "點我展開程式執行結果"))
 	elif path in ("/index.html", "/predictor.html", "/analytics.html", "/players.html"):
 		page_path = os.path.join(BASE_DIR, path.lstrip("/"))
 		if os.path.isfile(page_path):
@@ -449,7 +519,7 @@ class MLBPageHandler(BaseHTTPRequestHandler):
 				return
 
 		# R 程式與資料：只提供同資料夾的 .R / .csv / .xlsx 檔
-		if path.endswith((".R", ".csv")) and "/" not in path[1:]:
+		if path.endswith((".R", ".csv", ".py")) and "/" not in path[1:]:
 			file_path = os.path.join(BASE_DIR, path[1:])
 			if os.path.isfile(file_path):
 				with open(file_path, "rb") as f:
