@@ -1,0 +1,609 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 協作 | MLB Salary Lab</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, "Microsoft JhengHei", sans-serif;
+            background-color: #0b1424;
+            color: white;
+        }
+
+        /* 導覽列 */
+        header {
+            background-color: #101e33;
+            padding: 14px 45px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            color: #e63946;
+            margin: 0;
+            font-size: 36px;
+        }
+
+        header h1 a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: #e63946;
+        }
+
+        /* 主視覺 */
+        .hero {
+            text-align: center;
+            padding: 55px 20px 45px;
+        }
+
+        .hero h2 {
+            font-size: 44px;
+            margin: 0 0 15px;
+        }
+
+        .hero p {
+            color: #c5cfdd;
+            font-size: 18px;
+            line-height: 1.8;
+            margin: 8px 0;
+        }
+
+        /* 主要內容 */
+        main {
+            background-color: #0b1424;
+            padding: 25px 20px 65px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .section-card {
+            background-color: #ffffff;
+            color: #172b45;
+            border-top: 6px solid #e63946;
+            border-radius: 12px;
+            padding: 35px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+        }
+
+        .section-number {
+            color: #e63946;
+            font-size: 19px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .section-card h3 {
+            font-size: 27px;
+            margin: 0 0 15px;
+            color: #10233d;
+        }
+
+        .section-card h4 {
+            font-size: 19px;
+            color: #10233d;
+            margin: 22px 0 10px;
+        }
+
+        .section-card p {
+            color: #263b56;
+            font-size: 17px;
+            line-height: 1.9;
+            margin: 8px 0;
+        }
+
+        /* 工具卡片 */
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .tool-card {
+            background-color: #f0f3f7;
+            padding: 23px;
+            border-radius: 9px;
+            border-left: 4px solid #e63946;
+        }
+
+        .tool-card h4 {
+            margin: 0 0 10px;
+            font-size: 21px;
+        }
+
+        .tool-card p {
+            font-size: 15px;
+            margin: 0;
+        }
+
+        /* 流程圖 */
+        .workflow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .workflow-step {
+            width: 85%;
+            background-color: #edf1f6;
+            color: #172b45;
+            padding: 18px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 17px;
+            font-weight: bold;
+            border-left: 4px solid #e63946;
+        }
+
+        .workflow-arrow {
+            color: #e63946;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .workflow-step.final {
+            background-color: #e6edf5;
+            border-left-color: #172b45;
+        }
+
+        /* 文件區塊 */
+        .document-box {
+            background-color: #f0f3f7;
+            padding: 22px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .document-box p {
+            margin: 5px 0;
+        }
+
+        /* 對話紀錄 */
+        .record-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .record-card {
+            display: block;
+            background-color: #f0f3f7;
+            padding: 23px;
+            border-radius: 9px;
+            border-top: 4px solid #e63946;
+            text-decoration: none;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .record-card:hover {
+            transform: translateY(-4px);
+            background-color: #e5eaf1;
+        }
+
+        .record-card h4 {
+            color: #10233d;
+            margin: 0 0 10px;
+            font-size: 20px;
+        }
+
+        .record-card p {
+            color: #263b56;
+            font-size: 15px;
+            margin: 0;
+        }
+
+        .record-link {
+            display: inline-block;
+            color: #e63946;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        /* 決策與驗證 */
+        .detail-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .detail-item {
+            background-color: #f0f3f7;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .detail-item h4 {
+            margin: 0 0 8px;
+            color: #10233d;
+            font-size: 19px;
+        }
+
+        .detail-item p {
+            font-size: 15px;
+            margin: 0;
+        }
+
+        /* 返回按鈕 */
+        .back-area {
+            text-align: center;
+            margin-top: 35px;
+        }
+
+        .back-button {
+            display: inline-block;
+            background-color: #e63946;
+            color: white;
+            text-decoration: none;
+            padding: 13px 30px;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: background-color 0.2s;
+        }
+
+        .back-button:hover {
+            background-color: #b92532;
+        }
+
+        /* 頁尾 */
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #8996a8;
+        }
+
+        /* 手機版 */
+        @media (max-width: 720px) {
+            header {
+                padding: 16px 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            header h1 {
+                font-size: 28px;
+            }
+
+            nav {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 12px;
+            }
+
+            nav a {
+                margin-left: 0;
+                font-size: 14px;
+            }
+
+            .hero {
+                padding: 40px 15px;
+            }
+
+            .hero h2 {
+                font-size: 32px;
+            }
+
+            .section-card {
+                padding: 24px 20px;
+            }
+
+            .section-card h3 {
+                font-size: 23px;
+            }
+
+            .tool-grid,
+            .record-grid,
+            .detail-list {
+                grid-template-columns: 1fr;
+            }
+
+            .workflow-step {
+                width: 100%;
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 導覽列 -->
+    <header>
+        <h1>
+            <a href="index.html">MLB SALARY LAB</a>
+        </h1>
+
+        <nav>
+            <a href="index.html">首頁</a>
+            <a href="project.html">專題資訊（報告要求資料）</a>
+            <a href="analytics.html">薪資分析</a>
+            <a href="players.html">球員資料</a>
+            <a href="predictor.html">薪資預測</a>
+            <a href="methodology.html">研究方法</a>
+        </nav>
+    </header>
+
+    <!-- 主視覺 -->
+    <section class="hero">
+        <h2>AI COLLABORATION</h2>
+        <p>第37組｜MLB Salary Analysis</p>
+        <p>人工智慧工具於專題研究中的應用與協作紀錄</p>
+    </section>
+
+    <main>
+        <div class="container">
+
+            <!-- 01 AI 工具清單 -->
+            <section class="section-card">
+                <div class="section-number">01 / AI TOOLS</div>
+                <h3>AI 工具清單</h3>
+                <p>
+                    本專題運用不同人工智慧工具協助資料整理、
+                    程式設計、研究討論及網站製作，
+                    並依照各項任務需求選擇適合的工具。
+                </p>
+
+                <div class="tool-grid">
+                    <div class="tool-card">
+                        <h4>Gemini</h4>
+                        <p>
+                            協助研究資料整理、問題討論及內容規劃。
+                        </p>
+                    </div>
+
+                    <div class="tool-card">
+                        <h4>Claude</h4>
+                        <p>
+                            協助內容整理、程式與互動成果製作。
+                        </p>
+                    </div>
+
+                    <div class="tool-card">
+                        <h4>ChatGPT</h4>
+                        <p>
+                            協助統計概念說明、程式除錯及網站編輯。
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 02 AI 協作流程圖 -->
+            <section class="section-card">
+                <div class="section-number">02 / WORKFLOW</div>
+                <h3>AI 協作流程圖</h3>
+                <p>
+                    本專題將 AI 作為輔助工具，透過組員提出需求、
+                    AI 協助處理及人工檢查修正，逐步完成研究成果。
+                </p>
+
+                <div class="workflow">
+                    <div class="workflow-step">
+                        組員提出研究或製作需求
+                    </div>
+
+                    <div class="workflow-arrow">↓</div>
+
+                    <div class="workflow-step">
+                        使用 AI 工具協助分析、整理或撰寫
+                    </div>
+
+                    <div class="workflow-arrow">↓</div>
+
+                    <div class="workflow-step">
+                        組員檢查 AI 產出內容
+                    </div>
+
+                    <div class="workflow-arrow">↓</div>
+
+                    <div class="workflow-step">
+                        比對資料、討論並進行修正
+                    </div>
+
+                    <div class="workflow-arrow">↓</div>
+
+                    <div class="workflow-step final">
+                        人工確認後應用於專題成果
+                    </div>
+                </div>
+            </section>
+
+            <!-- 03 技能文件 -->
+            <section class="section-card">
+                <div class="section-number">03 / SKILL DOCUMENTS</div>
+                <h3>技能文件</h3>
+                <p>
+                    本區整理專題執行過程中使用的 AI 指引、
+                    提示詞、任務需求及相關操作文件，
+                    供團隊成員參考與檢視。
+                </p>
+
+                <div class="document-box">
+                    <h4>相關文件</h4>
+                    <p>
+                        目前尚未整理成正式文件，後續將視實際使用紀錄補充。
+                    </p>
+                </div>
+            </section>
+
+            <!-- 04 公開對話紀錄 -->
+            <section class="section-card">
+                <div class="section-number">04 / PUBLIC RECORDS</div>
+                <h3>公開對話紀錄</h3>
+                <p>
+                    以下為本專題使用 AI 工具的部分公開對話及成果紀錄，
+                    點擊卡片即可查看相關內容。
+                </p>
+
+                <div class="record-grid">
+
+                    <a class="record-card"
+                       href="https://gemini.google.com/share/3c906f24ece7bc449dea8361e9df1c4d?skid=974e4f0b-4aa2-476b-aaf3-4e599027067e"
+                       target="_blank" rel="noopener noreferrer">
+                        <h4>01 / Gemini</h4>
+                        <p>Gemini 公開對話紀錄（一）</p>
+                        <span class="record-link">查看對話紀錄 →</span>
+                    </a>
+
+                    <a class="record-card"
+                       href="https://gemini.google.com/share/108efeb24624f50df24a82fccfbc6ed9?skid=bfb56a49-bced-4dcf-839a-05ede78b9561"
+                       target="_blank" rel="noopener noreferrer">
+                        <h4>02 / Gemini</h4>
+                        <p>Gemini 公開對話紀錄（二）</p>
+                        <span class="record-link">查看對話紀錄 →</span>
+                    </a>
+
+                    <a class="record-card"
+                       href="https://claude.ai/artifact/JgcA7WD84PNMSHtoyadEBw#1d7357aa-d8fe"
+                       target="_blank" rel="noopener noreferrer">
+                        <h4>03 / Claude</h4>
+                        <p>Claude Artifact 成果紀錄</p>
+                        <span class="record-link">查看成果紀錄 →</span>
+                    </a>
+
+                    <a class="record-card"
+                       href="https://chatgpt.com/c/6b262a76-87ac-83ee-81a5-111d6e541157"
+                       target="_blank" rel="noopener noreferrer">
+                        <h4>04 / ChatGPT</h4>
+                        <p>ChatGPT 專題對話紀錄</p>
+                        <span class="record-link">查看對話紀錄 →</span>
+                    </a>
+
+                </div>
+            </section>
+
+            <!-- 05 人為決策 -->
+            <section class="section-card">
+                <div class="section-number">05 / HUMAN DECISIONS</div>
+                <h3>人為決策</h3>
+                <p>
+                    AI 提供研究建議與技術協助，但專題的研究方向、
+                    方法選擇及最終成果仍由組員討論與決定。
+                </p>
+
+                <div class="detail-list">
+
+                    <div class="detail-item">
+                        <h4>研究方法選擇</h4>
+                        <p>
+                            經過組員討論與評估後，決定放棄不可行的
+                            研究方法一，改採研究方法二。
+                        </p>
+                    </div>
+
+                    <div class="detail-item">
+                        <h4>資料樣本決定</h4>
+                        <p>
+                            決定使用清理後的 1993 年 353 位球員資料，
+                            並選取 2026 年 14 位球員作為跨年度驗證參考。
+                        </p>
+                    </div>
+
+                    <div class="detail-item">
+                        <h4>模型與分析方向</h4>
+                        <p>
+                            依據資料特性及實際分析結果，
+                            由組員討論模型設定與分析方式。
+                        </p>
+                    </div>
+
+                    <div class="detail-item">
+                        <h4>網站與成果呈現</h4>
+                        <p>
+                            網站架構、內容編排、圖表呈現及最終文字，
+                            由組員依照專題需求進行整理與確認。
+                        </p>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 06 驗證與修正 -->
+            <section class="section-card">
+                <div class="section-number">06 / VALIDATION</div>
+                <h3>驗證與修正</h3>
+                <p>
+                    為確保 AI 協助產出的內容能夠符合研究需求，
+                    團隊會透過資料比對、程式執行及成果檢查，
+                    確認內容的正確性與適用性。
+                </p>
+
+                <div class="detail-list">
+
+                    <div class="detail-item">
+                        <h4>資料驗證</h4>
+                        <p>
+                            檢查球員資料、薪資數值及資料整理結果，
+                            避免錯誤資訊影響分析。
+                        </p>
+                    </div>
+
+                    <div class="detail-item">
+                        <h4>程式驗證</h4>
+                        <p>
+                            實際執行 R、Python 程式，
+                            檢查程式錯誤及輸出結果。
+                        </p>
+                    </div>
+
+                    <div class="detail-item">
+                        <h4>模型驗證</h4>
+                        <p>
+                            透過模型指標及交叉驗證結果，
+                            評估模型的分析與預測表現。
+                        </p>
+                    </div>
+
+                    <div class="detail-item">
+                        <h4>內容修正</h4>
+                        <p>
+                            針對 AI 產出的文字、程式及網站內容，
+                            由組員檢查並依照實際需求修改。
+                        </p>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 返回專題資訊 -->
+            <div class="back-area">
+                <a href="project.html" class="back-button">
+                    ← 返回專題資訊
+                </a>
+            </div>
+
+        </div>
+    </main>
+
+    <footer>
+        MLB Salary Lab © 2026
+    </footer>
+
+</body>
+</html>
